@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { eventBrandLogo } from "@/lib/event-branding";
+import { findDestination } from "@/content/travel-catalog";
+import { CountryBrand } from "./CountryBrand";
 import { BrandLockup } from "./BrandLockup";
 import { HEADER_CTA, PRIMARY_NAV, type NavItem } from "@/content/nav";
 
@@ -32,6 +34,8 @@ export function SiteHeader({ headerLogo = "", eventLogo = "" }: { headerLogo?: s
   const pathname = usePathname() ?? "/";
   const [menuOpen, setMenuOpen] = useState(false);
   const experienceLogo = eventBrandLogo(pathname);
+  const countrySlug = pathname.match(/^\/destinations\/([^/]+)(?:\/|$)/)?.[1];
+  const destination = countrySlug ? findDestination(countrySlug) : undefined;
 
   /** The Events world carries the violet mark; everywhere else is orange. */
   const world = pathname.startsWith("/events") ? "events" : "general";
@@ -60,7 +64,11 @@ export function SiteHeader({ headerLogo = "", eventLogo = "" }: { headerLogo?: s
         data-menu-open={menuOpen ? "true" : undefined}
       >
         <div className="pi-header__inner">
-          <BrandLockup tone={menuOpen ? "ivory" : "ink"} world={world} height={experienceLogo ? 44 : 34} logoOverride={experienceLogo || (world === "events" ? eventLogo : headerLogo)} />
+          {destination ? (
+            <CountryBrand destination={destination} onHome={() => setMenuOpen(false)} />
+          ) : (
+            <BrandLockup tone={menuOpen ? "ivory" : "ink"} world={world} height={experienceLogo ? 44 : 34} logoOverride={experienceLogo || (world === "events" ? eventLogo : headerLogo)} />
+          )}
 
           <nav className="pi-nav" aria-label="Primary">
             {PRIMARY_NAV.map((item) => (

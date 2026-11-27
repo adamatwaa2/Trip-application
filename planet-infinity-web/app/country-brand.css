@@ -1,0 +1,65 @@
+.pi-country-turkiye { --country-accent:#205d74; --country-wash:#e5eff0; }
+.pi-country-kenya { --country-accent:#63551e; --country-wash:#f2ebd3; }
+.pi-country-lockup {
+  display:inline-flex;
+  align-items:center;
+  flex-shrink:0;
+  gap:9px;
+  color:var(--pi-ink);
+  text-decoration:none;
+  min-height:42px;
+}
+.pi-header[data-menu-open="true"] .pi-country-lockup { color:var(--pi-ivory); }
+.pi-country-lockup__mark {
+  position:relative;
+  width:32px;
+  height:32px;
+  border-radius:50%;
+  background:var(--country-wash);
+  color:var(--country-accent);
+  flex:none;
+  display:grid;
+  place-items:center;
+}
+.pi-country-lockup__mark::before {
+  content:"";
+  width:22px;
+  height:14px;
+  background:currentColor;
+  clip-path:polygon(0 100%, 34% 16%, 53% 72%, 75% 36%, 100% 100%);
+}
+.pi-country-jordan .pi-country-lockup__mark::before {
+  clip-path:polygon(0 100%,0 48%,20% 29%,24% 6%,47% 6%,55% 100%,69% 45%,90% 45%,100% 68%,100% 100%);
+}
+.pi-country-morocco .pi-country-lockup__mark::before {
+  width:15px;
+  height:19px;
+  background:transparent;
+  border:2px solid currentColor;
+  border-radius:50% 50% 4% 4% / 53% 53% 4% 4%;
+  clip-path:none;
+}
+.pi-country-georgia .pi-country-lockup__mark::before {
+  clip-path:polygon(0 100%,24% 37%,40% 65%,63% 0,100% 100%,73% 67%,64% 44%,52% 76%,40% 81%,26% 66%);
+}
+.pi-country-turkiye .pi-country-lockup__mark::before {
+  width:16px;height:16px;border-radius:50%;
+  background:transparent;box-shadow:-4px 2px 0 1px currentColor;clip-path:none;
+}
+.pi-country-kenya .pi-country-lockup__mark::before {
+  width:15px;height:15px;clip-path:none;border-radius:50%;
+  background:linear-gradient(to bottom,currentColor 72%,transparent 72%,transparent 83%,currentColor 83%);
+}
+.pi-country-lockup__words { display:flex;align-items:baseline;gap:5px; }
+.pi-country-lockup__master { font:700 20px/1 var(--pi-display);letter-spacing:-.045em;white-space:nowrap; }
+.pi-country-lockup__name { font:700 12px/1 var(--pi-body);color:var(--country-accent);white-space:nowrap; }
+.pi-country-morocco .pi-country-lockup__name { font:italic 700 14px/1 Georgia,serif; }
+.pi-country-jordan .pi-country-lockup__name { font:700 11px/1 var(--pi-body);letter-spacing:.13em;text-transform:uppercase; }
+.pi-country-georgia .pi-country-lockup__words { display:grid;gap:2px; }
+.pi-country-georgia .pi-country-lockup__name { justify-self:end;font:700 12px/1 Georgia,serif;letter-spacing:.08em; }
+.pi-country-egypt .pi-country-lockup__name { font:700 13px/1 Georgia,serif; }
+.pi-header[data-menu-open="true"] .pi-country-lockup__name { color:var(--country-wash); }
+@media (max-width:380px) {
+  .pi-country-lockup__master { font-size:18px; }
+  .pi-country-lockup { gap:6px; }
+}

@@ -16,7 +16,7 @@ assert.ok(validatePlanning({...input,travel:{...input.travel,currency:'INVALID'}
 assert.ok(validatePlanning({...input,travel:{...input.travel,flightAssistance:'yes'}}));
 assert.ok(validatePlanning({...input,category:'event',kind:'event'}));
 const {travel,...legacy}=input;assert.equal(validatePlanning(legacy),null);
-assert.equal(DESTINATIONS.length,4);assert.equal(TRAVEL_PROGRAMS.filter(p=>p.status==='enquiry').length,2);
+assert.deepEqual(DESTINATIONS.map(d=>d.slug),["egypt","jordan","morocco","georgia","turkiye","kenya"]);assert.equal(TRAVEL_PROGRAMS.filter(p=>p.status==='enquiry').length,2);
 assert.ok(TRAVEL_PROGRAMS.every(p=>p.quote===null&&p.supplier.reviewedAt===null));
 assert.equal(new Set(TRAVEL_PROGRAMS.map(p=>`${p.destination}/${p.slug}`)).size,TRAVEL_PROGRAMS.length);
 console.log('Travel catalog checks passed: date filtering, duplicate dates, global enquiries, legacy forms, and draft content.');

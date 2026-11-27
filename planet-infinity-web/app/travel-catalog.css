@@ -1,3 +1,4 @@
+@import "./country-brand.css";
 .pi-travel-section{padding:var(--pi-s6) 0;background:var(--pi-ivory)}
 .pi-travel-heading{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:32px}.pi-travel-heading h2{font:600 var(--pi-h2)/1.12 var(--pi-display);max-width:650px;margin:8px 0}.pi-travel-heading p{max-width:680px}
 .pi-destination-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}.pi-country-egypt{--country-accent:#a67127;--country-wash:#f7eddb}.pi-country-jordan{--country-accent:#a74c30;--country-wash:#f6e7df}.pi-country-morocco{--country-accent:#aa2139;--country-wash:#fae8eb}.pi-country-georgia{--country-accent:#376052;--country-wash:#e8f0e9}
@@ -13,3 +14,55 @@
 .pi-country-egypt .pi-travel-hero,.pi-country-jordan .pi-travel-hero,.pi-country-morocco .pi-travel-hero,.pi-country-georgia .pi-travel-hero{background:var(--country-wash)}
 .pi-country-egypt .pi-travel-photo img{object-fit:contain;background:var(--country-wash)}
 .pi-travel-photo-credits{color:var(--pi-soft);font-size:12px;margin-top:16px}
+
+
+.pi-destination-strip { background:var(--pi-ivory);padding:28px 0;border-block:1px solid var(--pi-line); }
+.pi-destination-strip__heading { display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px; }
+.pi-destination-strip__heading h2 { font:600 clamp(22px,3vw,32px)/1.15 var(--pi-display);margin:0; }
+.pi-destination-strip__heading a { font-size:13px; }
+.pi-destination-strip ul { list-style:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding:0;margin:0; }
+.pi-destination-strip li a { display:flex;align-items:center;gap:9px;padding:7px 6px;min-height:56px;color:var(--pi-ink);text-decoration:none;border-radius:var(--pi-r-chip); }
+.pi-destination-strip li a:hover { background:var(--country-wash); }
+.pi-destination-strip img { width:40px;height:40px;object-fit:cover;border-radius:50%;border:2px solid var(--country-accent);flex:none; }
+.pi-destination-strip li span { display:grid;gap:3px;line-height:1.1; }
+.pi-destination-strip small { font-size:10px; }
+.pi-destination-strip strong { font-size:13px; }
+.pi-country-hero { background:var(--country-wash);padding:36px 0 48px; }
+.pi-country-hero__grid { display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.28fr);align-items:center;gap:clamp(24px,5vw,72px);margin-top:20px; }
+.pi-country-brand { font:650 clamp(17px,2vw,23px)/1.1 var(--pi-display);margin:0 0 12px; }
+.pi-country-intro h1 { font:650 clamp(55px,8.5vw,118px)/.94 var(--pi-display);letter-spacing:-.055em;color:var(--country-accent);margin:0 0 18px; }
+.pi-country-morocco .pi-country-intro h1 { font-family:Georgia,serif;font-weight:700;font-style:italic;font-size:clamp(49px,7.6vw,106px); }
+.pi-country-georgia .pi-country-intro h1 { font-family:Georgia,serif;font-weight:700; }
+.pi-country-theme { font-weight:750;margin:0 0 10px; }
+.pi-country-summary { margin:0;color:var(--pi-soft);line-height:1.65;max-width:410px; }
+.pi-country-places { list-style:none;padding:0;margin:20px 0;display:flex;flex-wrap:wrap;gap:6px; }
+.pi-country-places li { padding:5px 10px;border:1px solid var(--country-accent);border-radius:var(--pi-r-pill);font-size:12px; }
+.pi-country-jump { display:inline-block;color:var(--country-accent);font-weight:700;text-underline-offset:4px; }
+.pi-country-hero .pi-travel-photo img { border-radius:var(--pi-r-card);object-fit:cover;border-bottom:5px solid var(--country-accent);aspect-ratio:5 / 3; }
+.pi-country-morocco .pi-country-hero .pi-travel-photo img { border-radius:96px 96px var(--pi-r-card) var(--pi-r-card); }
+.pi-country-jordan .pi-country-hero .pi-travel-photo img { object-position:center 57%; }
+.pi-country-georgia .pi-country-hero .pi-travel-photo img { object-position:center 44%; }
+.pi-country-page #programs { scroll-margin-top:85px; }
+.pi-destination-index-hero { padding-bottom:30px; }
+.pi-destination-index { padding-top:24px; }
+.pi-destination-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.pi-destination-card__photo { margin:0; }
+.pi-destination-card__body h2 { font:650 clamp(25px,3vw,39px)/1.1 var(--pi-display);margin:7px 0;display:flex;justify-content:space-between;gap:5px;align-items:center; }
+.pi-destination-card__body h2 span { font:600 15px var(--pi-body);color:var(--country-accent); }
+@media (max-width:930px) {
+  .pi-destination-strip ul { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .pi-country-hero__grid { gap:25px; }
+}
+@media (max-width:700px) {
+  .pi-country-hero { padding:26px 0 25px; }
+  .pi-country-hero__grid { grid-template-columns:1fr; }
+  .pi-country-hero .pi-travel-photo { grid-row:1; }
+  .pi-country-hero .pi-travel-photo img { aspect-ratio:16 / 9; }
+  .pi-country-morocco .pi-country-hero .pi-travel-photo img { border-radius:56px 56px 20px 20px; }
+  .pi-country-places { margin:14px 0; }
+  .pi-destination-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:500px) {
+  .pi-destination-strip ul { grid-template-columns:repeat(2,minmax(0,1fr));gap:5px; }
+  .pi-destination-strip__heading a { text-align:right; }
+}

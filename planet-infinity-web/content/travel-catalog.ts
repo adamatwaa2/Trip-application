@@ -1,5 +1,5 @@
 /** Editorial catalog, separate from bookable inventory. Never infer availability from these records. */
-export type Destination = { slug: string; name: string; theme: string; line: string; description: string };
+export type Destination = { slug: string; name: string; theme: string; description: string; places: readonly string[] };
 export type TravelProgram = {
   slug: string; destination: string; title: string; summary: string;
   status: "enquiry" | "coming-soon"; startingPoint: string | null;
@@ -9,10 +9,12 @@ export type TravelProgram = {
   quote: { amount: number; currency: string; validUntil: string; inclusions: string[]; exclusions: string[]; admissionRules: string[] } | null;
 };
 export const DESTINATIONS: Destination[] = [
-  { slug: "egypt", name: "Egypt", theme: "Desert & Heritage", line: "Find your own horizon.", description: "Oases, open desert, the Nile and the Red Sea. Start with Siwa and the White & Black Desert; more journeys are taking shape." },
-  { slug: "jordan", name: "Jordan", theme: "Adventure & Exploration", line: "Follow the red earth.", description: "Petra, Wadi Rum and the Red Sea. A small collection of journey ideas, being prepared for private travel." },
-  { slug: "morocco", name: "Morocco", theme: "Culture & Discovery", line: "Take the road less familiar.", description: "Medinas, mountain roads and desert horizons. These provisional routes will grow into supplier-reviewed programs." },
-  { slug: "georgia", name: "Georgia", theme: "Nature & Mountains", line: "A little closer to the sky.", description: "City stories and Caucasus landscapes. Explore our direction for Georgia while the program details are being prepared." },
+  { slug: "egypt", name: "Egypt", theme: "Pyramids, oases & the Nile", description: "From the pyramids of Giza to the salt lakes of Siwa and the White Desert.", places: ["Giza", "Siwa", "White Desert", "Luxor & Aswan"] },
+  { slug: "jordan", name: "Jordan", theme: "Red desert & ancient stone", description: "Walk Petra’s sandstone passages, explore Wadi Rum and head south to Aqaba.", places: ["Petra", "Wadi Rum", "Amman", "Aqaba"] },
+  { slug: "morocco", name: "Morocco", theme: "Marrakech, the Atlas & the Sahara", description: "Start in the medina at Jemaa el-Fna, then discover mountain villages and desert routes.", places: ["Marrakech", "Atlas Mountains", "Sahara", "Chefchaouen"] },
+  { slug: "georgia", name: "Georgia", theme: "Tbilisi & the Caucasus", description: "Explore old Tbilisi, head into the mountains around Kazbegi, or add a few days on the Black Sea.", places: ["Tbilisi", "Kazbegi", "Gudauri", "Batumi"] },
+  { slug: "turkiye", name: "Türkiye", theme: "Istanbul & Cappadocia", description: "Explore the Bosphorus and Istanbul’s old city, then head for the valleys and rock formations of Cappadocia.", places: ["Istanbul", "Cappadocia", "Göreme"] },
+  { slug: "kenya", name: "Kenya", theme: "Safari & the Rift Valley", description: "Explore safari ideas from Nairobi to the Maasai Mara and Lake Naivasha.", places: ["Nairobi", "Maasai Mara", "Lake Naivasha"] },
 ];
 const program = (destination: string, slug: string, title: string, summary: string, ideas: string[], status: TravelProgram["status"] = "coming-soon"): TravelProgram => ({ destination, slug, title, summary, ideas, status, startingPoint: null, duration: null, supplier: { documents: [], reviewedAt: null }, gallery: [], quote: null });
 export const TRAVEL_PROGRAMS: TravelProgram[] = [
@@ -33,6 +35,10 @@ export const TRAVEL_PROGRAMS: TravelProgram[] = [
   program("georgia", "tbilisi-kazbegi", "Tbilisi & Kazbegi", "City discovery and mountain horizons.", ["Tbilisi", "Kazbegi"]),
   program("georgia", "gudauri", "Gudauri Mountains", "A mountain escape with seasonal activities to confirm.", ["Gudauri", "Season-dependent experiences"]),
   program("georgia", "batumi", "Batumi Extension", "A coastal chapter for a custom Georgia itinerary.", ["Batumi", "Black Sea coast"]),
+  program("turkiye", "istanbul", "Istanbul City Break", "Explore the old city and the Bosphorus.", ["Istanbul", "Bosphorus"]),
+  program("turkiye", "istanbul-cappadocia", "Istanbul & Cappadocia", "Pair Istanbul with the valleys and rock formations around Göreme.", ["Istanbul", "Göreme"]),
+  program("kenya", "maasai-mara", "Maasai Mara Safari", "A safari concept starting in Nairobi.", ["Nairobi", "Maasai Mara"]),
+  program("kenya", "naivasha", "Lake Naivasha & the Rift Valley", "A lake and wildlife extension to a Kenya itinerary.", ["Lake Naivasha", "Rift Valley"]),
 ];
 export const findDestination = (slug: string) => DESTINATIONS.find(d => d.slug === slug);
 export const findTravelProgram = (country: string, slug: string) => TRAVEL_PROGRAMS.find(p => p.destination === country && p.slug === slug);

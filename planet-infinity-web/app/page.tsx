@@ -3,6 +3,7 @@ import { getUpcomingWorlds } from "@/lib/upcoming-catalog";
 import { UpcomingCatalogGrid } from "@/components/UpcomingCatalogGrid";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { HomeDestinations } from "@/components/HomeDestinations";
 import { HomePlanSection } from "@/components/HomePlanSection";
 import { SchoolHuntSpotlight } from "@/components/SchoolHuntPage";
 import "@/app/home-context-links.css";
@@ -72,6 +73,8 @@ export default async function HomePage() {
           {trips.length > 0 || temporarilyUnavailable ? <Grid columns={3}>{temporarilyUnavailable ? <TripContinuityCards /> : null}{trips.map((trip) => <TripCard key={trip.id} trip={trip} />)}</Grid> : <EmptyState title={copy.home_trips_empty_title} body={copy.home_trips_empty_body} />}
         </Container>
       </Section>
+
+      <HomeDestinations />
 
       <Section tone="ivory" id="events" className="pi-home-catalog pi-home-catalog--events pi-world-events">
         <Container>

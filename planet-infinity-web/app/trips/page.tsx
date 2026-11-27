@@ -70,7 +70,7 @@ export default async function TripsPage() {
         <Container>
           <div className="pi-home-catalog-actions">
             <Link href="/destinations" className="pi-btn pi-btn--secondary" prefetch={false}>Explore destinations</Link>
-            <Link href="/travel-calendar" className="pi-btn pi-btn--tertiary" prefetch={false}>Travel calendar</Link>
+            <Link href="/travel-calendar" className="pi-btn pi-btn--tertiary" prefetch={false}>Trip dates &amp; events</Link>
           </div>
         </Container>
       </Section>

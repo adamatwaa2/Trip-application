@@ -1,27 +1,30 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Container } from "./Container";
-import { ButtonLink } from "./Button";
 import { GalleryLightbox } from "./GalleryLightbox";
 import { CatalogDocumentCard } from "./CatalogDocumentCard";
 import { DESTINATIONS, type Destination, type TravelProgram } from "@/content/travel-catalog";
 import "@/app/travel-catalog.css";
 
 const DESTINATION_PHOTOS = {
-  egypt: { place: "Siwa Oasis, Egypt", author: "Volker Scherl", file: "Oase_Siwa.jpg", license: "Public domain" },
+  egypt: { asset: "giza", place: "The Pyramids of Giza, Egypt", author: "Benjamin Inbar", file: "Giza_Pyramids_Panorama.jpg", license: "CC BY-SA 4.0" },
+  siwa: { place: "Siwa Oasis, Egypt", author: "Volker Scherl", file: "Oase_Siwa.jpg", license: "Public domain" },
   jordan: { place: "Wadi Rum, Jordan", author: "Middle East Minorities", file: "Wadi_Rum_desert_landscape,_Jordan,_2018.jpg", license: "CC BY 4.0" },
-  morocco: { place: "Aït Benhaddou, Morocco", author: "Mustang Joe", file: "Aït_Benhaddou_Ksar,_Morocco.jpg", license: "CC0 1.0" },
-  georgia: { place: "Gergeti Trinity Church, Kazbegi, Georgia", author: "Stefan Wisselink", file: "Gergeti_Trinity_Church,_Kazbegi.jpg", license: "CC BY 2.0" },
+  morocco: { asset: "marrakech", place: "Jemaa el-Fna, Marrakech", author: "Jorge Franganillo", file: "Marrakech_Jemaa_el-Fna_(54257879841).jpg", license: "CC BY 2.0" },
+  georgia: { asset: "kazbegi", place: "Gergeti Trinity Church, Kazbegi, Georgia", author: "Millodarka", file: "Gergeti_Trinity_Church_2023.jpg", license: "CC BY-SA 4.0" },
+  turkiye: { place: "Cappadocia at sunrise, Türkiye", author: "Rumeysaraz", file: "Air_Balloons_and_Rock_Sites_of_Cappadocia_at_sunrise.jpg", license: "CC BY-SA 4.0" },
+  kenya: { place: "Zebras in the Maasai Mara, Kenya", author: "Daniel Case", file: "Zebra_herd,_Maasai_Mara_National_Reserve,_Kenya.jpg", license: "CC BY-SA 4.0" },
   "white-desert": { place: "White Desert rock formations, Egypt", author: "Vyacheslav Argenberg", file: "White_Desert,_Rock_formations,_Egypt.jpg", license: "CC BY 4.0" },
 };
 
-export function DestinationPhoto({ destination, whiteDesert = false }: { destination: Destination; whiteDesert?: boolean }) {
-  const id = whiteDesert ? "white-desert" : destination.slug;
+export function DestinationPhoto({ destination, program }: { destination: Destination; program?: string }) {
+  const id = program === "white-black-desert" ? "white-desert" : program === "siwa" ? "siwa" : destination.slug;
   const photo = DESTINATION_PHOTOS[id as keyof typeof DESTINATION_PHOTOS];
+  const asset = "asset" in photo ? photo.asset : id === "siwa" ? "egypt" : id;
   return (
     <figure className="pi-travel-photo">
       <Image
-        src={`/images/travel/${id}.webp`}
+        src={`/images/travel/${asset}.webp`}
         alt={photo.place}
         width={960}
         height={640}
@@ -32,29 +35,36 @@ export function DestinationPhoto({ destination, whiteDesert = false }: { destina
       <figcaption>
         {photo.place} · <a href={`https://commons.wikimedia.org/wiki/File:${encodeURIComponent(photo.file)}`}>{photo.author}</a>
         {" · "}{photo.license.startsWith("CC BY") ? (
-          <a href={photo.license === "CC BY 2.0" ? "https://creativecommons.org/licenses/by/2.0/" : "https://creativecommons.org/licenses/by/4.0/"}>{photo.license}</a>
-        ) : photo.license}{" · resized; thumbnails cropped"}
+          <a href={photo.license === "CC BY-SA 4.0" ? "https://creativecommons.org/licenses/by-sa/4.0/" : photo.license === "CC BY 2.0" ? "https://creativecommons.org/licenses/by/2.0/" : "https://creativecommons.org/licenses/by/4.0/"}>{photo.license}</a>
+        ) : photo.license}{" · resized; photo or thumbnail cropped to fit"}
       </figcaption>
     </figure>
   );
 }
 
-export function TravelModes() {
-  return <nav className="pi-travel-modes" aria-label="Ways to travel">
-    <Link href="/destinations"><span>01 / Your own dates</span><strong>Private & custom travel ↗</strong><small>Year-round enquiries · arrangements on request</small></Link>
-    <Link href="/travel-calendar#groups"><span>02 / Travel together</span><strong>Group departures ↗</strong><small>Only announced dates belong here</small></Link>
-    <Link href="/travel-calendar#themes"><span>03 / Something different</span><strong>Themed calendar ↗</strong><small>One-off experiences and special events</small></Link>
-  </nav>;
-}
-export function DestinationGrid({ compact = false }: { compact?: boolean }) {
-  return <section className="pi-travel-section"><Container><div className="pi-travel-heading"><div><p className="pi-eyebrow">One planet. Your way.</p><h2>Four worlds. One Planet Infinity.</h2></div>{compact ? <ButtonLink href="/destinations" variant="secondary">Explore destinations</ButtonLink> : null}</div>
-    <div className="pi-destination-grid">{DESTINATIONS.map((d, i) => <Link className={`pi-destination-card pi-country-${d.slug}`} href={`/destinations/${d.slug}`} key={d.slug}><div className="pi-destination-card__top"><span>0{i+1} / {d.theme}</span><span aria-hidden="true">↗</span></div><Image className="pi-destination-card__photo" src={"/images/travel/" + d.slug + "-card.webp"} alt="" width={460} height={252} unoptimized/><div className="pi-destination-card__body"><p>Planet Infinity</p><h3>{d.name}</h3><p>{d.line}</p><small>{d.slug === "egypt" ? "Siwa & desert enquiries · more coming soon" : "Provisional programs · coming soon"}</small></div></Link>)}</div>
-    <p className="pi-travel-photo-credits">Photo credits are listed on each country page.</p>
-    {!compact ? <TravelModes/> : null}
-  </Container></section>;
+export function DestinationGrid() {
+  return (
+    <section className="pi-travel-section pi-destination-index">
+      <Container>
+        <div className="pi-destination-grid">
+          {DESTINATIONS.map((destination) => (
+            <Link className={`pi-destination-card pi-country-${destination.slug}`} href={`/destinations/${destination.slug}`} key={destination.slug} prefetch={false}>
+              <Image className="pi-destination-card__photo" src={`/images/travel/${destination.slug}-card.webp`} alt="" width={460} height={252} unoptimized />
+              <div className="pi-destination-card__body">
+                <p>Planet Infinity</p>
+                <h2>{destination.name} <span aria-hidden="true">↗</span></h2>
+                <p>{destination.theme}</p>
+              </div>
+            </Link>
+          ))}
+        </div>
+        <p className="pi-travel-photo-credits">Photo credits are listed on each country page.</p>
+      </Container>
+    </section>
+  );
 }
 export function ProgramCard({ program, destination }: { program: TravelProgram; destination: Destination }) {
-  const inner = <><p className="pi-travel-status">{program.status === "enquiry" ? "Private / custom · Enquire" : "Coming soon · Provisional"}</p><h3>{program.title}</h3><p>{program.summary}</p><div className="pi-program-card__foot"><span>{program.status === "enquiry" ? "Explore the journey" : "Program in preparation"}</span>{program.status === "enquiry" ? <span aria-hidden="true">↗</span> : null}</div></>;
+  const inner = <><p className="pi-travel-status">{program.status === "enquiry" ? "Private trip" : "In development"}</p><h3>{program.title}</h3><p>{program.summary}</p><div className="pi-program-card__foot"><span>{program.status === "enquiry" ? "View trip" : ""}</span>{program.status === "enquiry" ? <span aria-hidden="true">↗</span> : null}</div></>;
   return program.status === "enquiry" ? <Link className="pi-program-card" href={`/destinations/${destination.slug}/${program.slug}`}>{inner}</Link> : <article className="pi-program-card pi-program-card--soon">{inner}</article>;
 }
 export function LandOnlyNote() {

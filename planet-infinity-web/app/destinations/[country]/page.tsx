@@ -1,9 +1,68 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import { Container } from "@/components/Container";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { DestinationPhoto, LandOnlyNote, ProgramCard, TravelModes } from "@/components/TravelCatalog";
+import { DestinationPhoto, LandOnlyNote, ProgramCard } from "@/components/TravelCatalog";
 import { DESTINATIONS, TRAVEL_PROGRAMS, findDestination } from "@/content/travel-catalog";
-export function generateStaticParams() { return DESTINATIONS.map(d=>({country:d.slug})); }
-export async function generateMetadata({params}:{params:Promise<{country:string}>}):Promise<Metadata> { const {country}=await params; const d=findDestination(country); return d ? {title:`Planet Infinity ${d.name}`,description:d.description,alternates:{canonical:`/destinations/${d.slug}`}} : {}; }
-export default async function DestinationPage({params}:{params:Promise<{country:string}>}) { const {country}=await params; const d=findDestination(country); if(!d) notFound(); const programs=TRAVEL_PROGRAMS.filter(p=>p.destination===d.slug); return <div className={`pi-country-${d.slug}`}><section className="pi-travel-hero"><Container><Breadcrumbs trail={[{label:"Travel",href:"/trips"},{label:"Destinations",href:"/destinations"},{label:d.name}]}/><div className="pi-travel-hero__grid"><div><p className="pi-eyebrow">{d.theme}</p><h1><span className="pi-travel-hero__brand">Planet Infinity</span>{d.name}</h1><p className="pi-travel-hero__lede">{d.line} {d.description}</p></div><div className="pi-travel-hero__art"><DestinationPhoto destination={d}/></div></div></Container></section><section className="pi-travel-section"><Container><div className="pi-travel-heading"><div><p className="pi-eyebrow">Your own dates / Land-only</p><h2>{d.slug==="egypt" ? "Start with the desert." : "Journeys taking shape."}</h2><p>{d.slug==="egypt" ? "Siwa and the desert are open for planning enquiries. Details and prices will be confirmed individually." : "These are provisional program ideas, not available offers. Supplier details, routes and pricing are still to be reviewed."}</p></div></div><div className="pi-program-grid">{programs.map(p=><ProgramCard key={p.slug} program={p} destination={d}/>)}</div><LandOnlyNote/><TravelModes/></Container></section></div>; }
+
+type Props = { params: Promise<{ country: string }> };
+
+export function generateStaticParams() {
+  return DESTINATIONS.map(({ slug }) => ({ country: slug }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const destination = findDestination((await params).country);
+  if (!destination) return {};
+  return {
+    title: { absolute: `Planet Infinity ${destination.name}` },
+    description: destination.description,
+    alternates: { canonical: `/destinations/${destination.slug}` },
+  };
+}
+
+export default async function DestinationPage({ params }: Props) {
+  const destination = findDestination((await params).country);
+  if (!destination) notFound();
+
+  const programs = TRAVEL_PROGRAMS.filter((program) => program.destination === destination.slug);
+
+  return (
+    <div className={`pi-country-page pi-country-${destination.slug}`}>
+      <section className="pi-country-hero">
+        <Container>
+          <Breadcrumbs trail={[{ label: "Destinations", href: "/destinations" }, { label: destination.name }]} />
+          <div className="pi-country-hero__grid">
+            <div className="pi-country-intro">
+              <p className="pi-country-brand">Planet Infinity</p>
+              <h1>{destination.name}</h1>
+              <p className="pi-country-theme">{destination.theme}</p>
+              <p className="pi-country-summary">{destination.description}</p>
+              <ul className="pi-country-places" aria-label="Places to explore">
+                {destination.places.map((place) => <li key={place}>{place}</li>)}
+              </ul>
+              <Link href="#programs" className="pi-country-jump">See programs <span aria-hidden="true">↓</span></Link>
+            </div>
+            <DestinationPhoto destination={destination} />
+          </div>
+        </Container>
+      </section>
+      <section className="pi-travel-section" id="programs">
+        <Container>
+          <div className="pi-travel-heading">
+            <div>
+              <h2>Trips in {destination.name}</h2>
+              <p>{destination.slug === "egypt" ? "Explore private trips to Siwa and the White & Black Desert." : "Preview the routes we’re developing."}</p>
+            </div>
+            <Link href="/travel-calendar#groups">Group trip dates <span aria-hidden="true">↗</span></Link>
+          </div>
+          <div className="pi-program-grid">
+            {programs.map((program) => <ProgramCard key={program.slug} program={program} destination={destination} />)}
+          </div>
+          {programs.some((program) => program.status === "enquiry") ? <LandOnlyNote /> : null}
+        </Container>
+      </section>
+    </div>
+  );
+}
