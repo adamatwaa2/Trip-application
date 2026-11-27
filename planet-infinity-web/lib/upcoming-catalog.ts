@@ -1,4 +1,5 @@
 import "server-only";
+import { publicReadSignal } from "@/lib/supabase/public-read";
 import {cache} from "react";
 import {UPCOMING_WORLDS, type UpcomingWorld} from "@/content/upcoming-worlds";
 import {createServiceClient,isSupabaseServiceConfigured} from "@/lib/supabase/service";
@@ -19,9 +20,10 @@ export const getUpcomingWorlds=cache(async():Promise<UpcomingWorld[]>=>{
  if(!isSupabaseServiceConfigured())return UPCOMING_WORLDS;
  try {
   const db=createServiceClient();
+  const signal = publicReadSignal();
   const [trips,events]=await Promise.all([
-   db.from("trips").select("slug,media").in("slug",UPCOMING_WORLDS.filter(w=>w.kind==="trip").map(w=>w.slug)),
-   db.from("events").select("slug,media").in("slug",UPCOMING_WORLDS.filter(w=>w.kind==="event").map(w=>w.slug))
+   db.from("trips").select("slug,media").in("slug",UPCOMING_WORLDS.filter(w=>w.kind==="trip").map(w=>w.slug)).abortSignal(signal),
+   db.from("events").select("slug,media").in("slug",UPCOMING_WORLDS.filter(w=>w.kind==="event").map(w=>w.slug)).abortSignal(signal)
   ]);
   // This allowlist is public preview content. Never return arbitrary drafts or raw media.
   const rows=new Map([...trips.data??[],...events.data??[]].filter(row=>row.media?.conceptPreview===true).map(row=>[row.slug,row.media]));

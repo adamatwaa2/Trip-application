@@ -6,6 +6,7 @@
  * catalogue yet. The legacy Shopify files are not imported or executed.
  */
 import "server-only";
+import { publicReadSignal } from "@/lib/supabase/public-read";
 import { eventPriceAt } from "@/lib/scheduled-event-price";
 
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -94,19 +95,20 @@ function mapEvent(row: DatabaseEvent): PlanetEvent {
   return { id: row.id, slug: row.slug, title: row.title, shortDescription: row.short_description, description: row.description ? row.description.split("\n").filter(Boolean) : [], bookingFeeEgp: Number(row.booking_fee_egp ?? 0), ticketLabel: row.ticket_label ?? undefined, category: row.category ?? "Event", venue: row.venue ?? undefined, eventDate: starts.date, startsAt: row.starts_at ?? undefined, endsAt: row.ends_at ?? undefined, startTime: starts.time, endTime: ends.time, priceEgp: eventPriceAt(row.price_egp, row.media), currency: "EGP", capacity: row.capacity ?? undefined, featured: row.is_featured, bookingMode: row.booking_mode, applicationRequired: row.application_required, ticketSelectionEnabled: Array.isArray(row.ticket_options) && row.ticket_options.length > 0, quantityEnabled: false, ticketOptions: row.ticket_options, document: row.document_url ? { url: row.document_url, label: row.document_label ?? "Event information PDF" } : undefined, media: row.media ?? {}, whatIsIncluded: row.inclusions, whatIsNotIncluded: row.exclusions, importantInformation: row.important_information };
 }
 
-async function databaseTrips(): Promise<Trip[] | null> {
+async function databaseTrips(onUnavailable?: () => void): Promise<Trip[] | null> {
   if (!isSupabaseConfigured()) return null;
   const supabase = await createClient();
+  const signal = publicReadSignal();
   const baseColumns = "id, slug, title, short_description, description, destination, duration_label, departure_at, return_at, meeting_point, departure_point, return_point, package_label, accommodation, transportation, important_information, price_egp, currency, price_unit, capacity, booking_mode, application_required, seat_selection_enabled, seat_config, booking_form_fields, payment_proof_required, document_url, document_label, is_featured, media, inclusions, exclusions, itinerary, options";
   let tripQuery = supabase.from("trips").select(`${baseColumns}, song_request_enabled`).order("departure_at", { ascending: true, nullsFirst: false });
-  tripQuery = tripQuery.eq("is_published", true);
+  tripQuery = tripQuery.eq("is_published", true).abortSignal(signal);
   let { data, error } = await tripQuery;
   // Keep the public catalogue online while a newly deployed optional field is
   // waiting for its database migration. Core trip and booking data must not
   // disappear just because the playlist toggle is not available yet.
   if (error?.code === "42703" && error.message.includes("song_request_enabled")) {
     let fallbackQuery = supabase.from("trips").select(baseColumns).order("departure_at", { ascending: true, nullsFirst: false });
-    fallbackQuery = fallbackQuery.eq("is_published", true);
+    fallbackQuery = fallbackQuery.eq("is_published", true).abortSignal(signal);
     const fallback = await fallbackQuery;
     data = fallback.data?.map((row) => ({ ...row, song_request_enabled: false })) ?? null;
     error = fallback.error;
@@ -114,21 +116,27 @@ async function databaseTrips(): Promise<Trip[] | null> {
   // An empty operational catalogue is not a valid replacement for the
   // local fallback. This keeps the public site usable immediately after the
   // database schema is created, before the team publishes its first trip.
-  if (error || !data?.length) return null;
+  if (error) {
+    onUnavailable?.();
+    console.warn("Public trip catalogue read failed", error.code || "request_failed");
+    return null;
+  }
+  if (!data?.length) return null;
   return (data as unknown as DatabaseTrip[]).map(mapTrip);
 }
 async function databaseEvents(): Promise<PlanetEvent[] | null> {
   if (!isSupabaseConfigured()) return null;
   const supabase = await createClient();
+  const signal = publicReadSignal();
   let eventQuery = supabase.from("events").select("id, slug, title, short_description, description, category, venue, starts_at, ends_at, important_information, price_egp, booking_fee_egp, ticket_label, capacity, booking_mode, application_required, document_url, document_label, is_featured, media, ticket_options, inclusions, exclusions").order("starts_at", { ascending: true, nullsFirst: false });
   if (process.env.NODE_ENV !== "development") eventQuery = eventQuery.eq("is_published", true);
-  const { data, error } = await eventQuery;
+  const { data, error } = await eventQuery.abortSignal(signal);
   // The configured catalogue controls visibility even when it has no published events.
   if (error || !data?.length) return [];
   const events=(data as unknown as DatabaseEvent[]).map(mapEvent);
   if(isSupabaseServiceConfigured()){
     await Promise.all(events.filter(e=>e.slug==="halloween-party-2026").map(async event=>{
-      const {data:summary}=await createServiceClient().rpc("event_sales_summary",{p_event_id:event.id});
+      const {data:summary}=await createServiceClient().rpc("event_sales_summary",{p_event_id:event.id}).abortSignal(signal);
       if(summary?.nextPrice)event.priceEgp=Number(summary.nextPrice);
     }));
   }
@@ -152,12 +160,13 @@ function withSocotra(trips: Trip[]): Trip[] {
   return [...trips.filter(trip => trip.slug !== SOCOTRA_TRIP.slug), socotra];
 }
 export async function getTrips(): Promise<Trip[]> { return withSocotra((await databaseTrips()) ?? TRIPS); }
-export async function getListedTrips(): Promise<{ trips: Trip[]; usingDemoData: boolean }> {
-  const items = await databaseTrips();
+export async function getListedTrips(): Promise<{ trips: Trip[]; usingDemoData: boolean; temporarilyUnavailable: boolean }> {
+  let temporarilyUnavailable = false;
+  const items = await databaseTrips(() => { temporarilyUnavailable = true; });
   // Architecture fixtures are useful for direct developer testing, but they
   // must never become public catalogue content when Supabase is unavailable.
   const trips = withSocotra(items ?? TRIPS);
-  return { trips: trips.filter((item) => (item.media.visualTheme?.channels ?? ["trips"]).includes("trips")), usingDemoData: false };
+  return { trips: trips.filter((item) => (item.media.visualTheme?.channels ?? ["trips"]).includes("trips")), usingDemoData: false, temporarilyUnavailable };
 }
 export async function getFeaturedTrips(): Promise<Trip[]> { const items = await databaseTrips(); return withSocotra(items === null ? FEATURED_TRIPS : items.filter((item) => item.featured)); }
 export async function getTripBySlug(slug: string): Promise<Trip | undefined> {

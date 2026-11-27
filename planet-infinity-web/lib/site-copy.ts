@@ -1,4 +1,5 @@
 import "server-only";
+import { publicReadSignal } from "@/lib/supabase/public-read";
 
 import { SITE_COPY_DEFAULTS, SITE_COPY_FIELDS, type SiteCopy } from "@/content/site-copy";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -18,7 +19,8 @@ export async function getSiteCopy(): Promise<SiteCopy> {
   const { data, error } = await supabase
     .from("settings")
     .select("key,value")
-    .in("key", keys);
+    .in("key", keys)
+    .abortSignal(publicReadSignal());
 
   if (error) return { ...SITE_COPY_DEFAULTS };
 

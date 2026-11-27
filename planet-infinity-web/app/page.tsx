@@ -1,5 +1,5 @@
 import { splitEvents } from "@/lib/event-archive";
-import { DestinationGrid } from "@/components/TravelCatalog";
+import { getUpcomingWorlds } from "@/lib/upcoming-catalog";
 import { UpcomingCatalogGrid } from "@/components/UpcomingCatalogGrid";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -38,6 +38,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
+  void getUpcomingWorlds();
   const [trips, allEvents, copy, presentation] = await Promise.all([getTrips(), getEvents(), getSiteCopy(), getSitePresentation()]);
   const { upcoming: events } = splitEvents(allEvents);
   return (
@@ -58,7 +59,6 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      <DestinationGrid compact />
       <SchoolHuntSpotlight />
       <Section tone="white" id="trips" className="pi-home-catalog pi-home-catalog--travel">
         <Container>

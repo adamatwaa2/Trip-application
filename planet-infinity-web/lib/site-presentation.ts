@@ -1,4 +1,5 @@
 import "server-only";
+import { publicReadSignal } from "@/lib/supabase/public-read";
 import { cache } from "react";
 import type { Metadata } from "next";
 import { PRESENTATION_DEFAULTS, PRESENTATION_KEY, validatePresentation } from "@/content/site-presentation";
@@ -7,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export const getSitePresentation = cache(async () => {
   if (!isSupabaseConfigured()) return structuredClone(PRESENTATION_DEFAULTS);
-  const { data } = await (await createClient()).from("settings").select("value").eq("key", PRESENTATION_KEY).maybeSingle();
+  const { data } = await (await createClient()).from("settings").select("value").eq("key", PRESENTATION_KEY).abortSignal(publicReadSignal()).maybeSingle();
   try {
     const value: unknown = typeof data?.value === "string" ? JSON.parse(data.value) : data?.value;
     if (validatePresentation(value)) return value;

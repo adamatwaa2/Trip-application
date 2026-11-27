@@ -44,8 +44,6 @@ export const HEADER_CTA: NavItem = {
 /** The two worlds that are actually selling today. */
 export const WORLD_NAV: NavItem[] = [
   { label: "Travel", href: "/trips", status: "ready" },
-  { label: "Destinations", href: "/destinations", status: "ready" },
-  { label: "Travel calendar", href: "/travel-calendar", status: "ready" },
   { label: "Events", href: "/events", status: "ready" },
   { label: "Themes", href: "/themes", status: "ready" },
 ];
