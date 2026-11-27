@@ -3,6 +3,8 @@ import { SchoolHuntPage } from "@/components/SchoolHuntPage";
 import { upcomingHref } from "@/content/upcoming-worlds";
 import { getUpcomingWorld } from "@/lib/upcoming-catalog";
 import type { Metadata } from "next";
+import { cache } from "react";
+import { findArchivedTrip, TripContinuityPage } from "@/components/TripContinuity";
 import { notFound } from "next/navigation";
 import { AvailabilityPill } from "@/components/AvailabilityPill";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -22,10 +24,17 @@ type Params = { params: Promise<{ slug: string }> };
 
 export const dynamic = "force-dynamic";
 
+const getTripPageData = cache(async (slug: string) => {
+  let temporarilyUnavailable = false;
+  const trip = await getTripBySlug(slug, () => { temporarilyUnavailable = true; });
+  return { trip, archived: temporarilyUnavailable ? findArchivedTrip(slug) : undefined };
+});
+
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   if (slug === "school-hunt-dahab") return { title: "Seniors Hunt · Schools & Youth Crew", description: "Bring your school to a proposed Dahab championship, or join the youth crew and create experiences with your classmates.", alternates: { canonical: "/trips/school-hunt-dahab" } };
-  const trip = await getTripBySlug(slug);
+  const { trip, archived } = await getTripPageData(slug);
+  if (archived) return { title: archived.title, description: archived.summary, alternates: { canonical: `/trips/${slug}` } };
   if (!trip) {
     const upcoming=await getUpcomingWorld(slug,"trip");
     if (upcoming && slug === "pirates-red-sea") return {
@@ -51,7 +60,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function TripPage({ params }: Params) {
   const { slug } = await params;
-  const [trip, copy] = await Promise.all([getTripBySlug(slug), getSiteCopy()]);
+  const [{ trip, archived }, copy] = await Promise.all([getTripPageData(slug), getSiteCopy()]);
+  if (archived) return <TripContinuityPage trip={archived} />;
   if (slug === "school-hunt-dahab") return <SchoolHuntPage trip={trip} />;
   if (!trip) {
     const upcoming=await getUpcomingWorld(slug,"trip");

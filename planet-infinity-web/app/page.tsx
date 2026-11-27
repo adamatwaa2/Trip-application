@@ -14,7 +14,7 @@ import { Grid } from "@/components/Grid";
 import { HomeExperienceDecks } from "@/components/HomeExperienceDecks";
 import { Section } from "@/components/Section";
 import { SectionHeading } from "@/components/SectionHeading";
-import { TripContinuity } from "@/components/TripContinuity";
+import { TripContinuityCards } from "@/components/TripContinuity";
 import { TripCard } from "@/components/TripCard";
 import { getEvents, getTripCatalogue } from "@/content/source";
 import { getSiteCopy } from "@/lib/site-copy";
@@ -65,12 +65,11 @@ export default async function HomePage() {
         <Container>
           <SectionHeading
             eyebrow="Travel"
-            title={copy.home_trips_title}
-            lede={copy.home_trips_lede}
+            title={temporarilyUnavailable ? "Explore our trips" : copy.home_trips_title}
+            lede={temporarilyUnavailable ? "Explore the trip details and contact us about future departures." : copy.home_trips_lede}
             action={<div className="pi-home-catalog-actions"><ButtonLink href="/trips" variant="secondary">{copy.home_trips_all}</ButtonLink><Link className="pi-home-special-link" href="/requests?category=senior">{copy.home_senior_cta} →</Link></div>}
           />
-          {trips.length > 0 ? <Grid columns={3}>{trips.map((trip) => <TripCard key={trip.id} trip={trip} />)}</Grid> : <EmptyState title={copy.home_trips_empty_title} body={copy.home_trips_empty_body} />}
-          {temporarilyUnavailable ? <TripContinuity /> : null}
+          {trips.length > 0 || temporarilyUnavailable ? <Grid columns={3}>{temporarilyUnavailable ? <TripContinuityCards /> : null}{trips.map((trip) => <TripCard key={trip.id} trip={trip} />)}</Grid> : <EmptyState title={copy.home_trips_empty_title} body={copy.home_trips_empty_body} />}
         </Container>
       </Section>
 

@@ -172,9 +172,9 @@ export async function getListedTrips() {
   return { trips: trips.filter((item) => (item.media.visualTheme?.channels ?? ["trips"]).includes("trips")), usingDemoData: false, temporarilyUnavailable };
 }
 export async function getFeaturedTrips(): Promise<Trip[]> { const items = await databaseTrips(); return withSocotra(items === null ? FEATURED_TRIPS : items.filter((item) => item.featured)); }
-export async function getTripBySlug(slug: string): Promise<Trip | undefined> {
+export async function getTripBySlug(slug: string, onUnavailable?: () => void): Promise<Trip | undefined> {
   if (slug === SOCOTRA_TRIP.slug) return withSocotra((await databaseTrips()) ?? []).find(trip => trip.slug === slug) ?? SOCOTRA_TRIP;
-  const items = await databaseTrips();
+  const items = await databaseTrips(onUnavailable);
   if (items === null) return findTrip(slug);
   const trip = items.find((item) => item.slug === slug);
   if (!trip?.seatBookingEnabled || !trip.seat) return trip;

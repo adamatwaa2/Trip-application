@@ -1,17 +1,23 @@
 [
   {
-    "slug": "outer-banks-sinai",
-    "title": "Outer Banks Sinai",
-    "destination": "Dahab · Sharm El Sheikh · Nuweiba"
+    "slug": "dahab-escape-september-2026",
+    "title": "Dahab",
+    "destination": "Dahab, South Sinai",
+    "summary": "Explore Dahab and the South Sinai coast.",
+    "image": "/images/travel/recovered/dahab-escape-september-2026.webp"
   },
   {
     "slug": "wadi-el-hitan-nocturne",
     "title": "Wadi El Hitan Nocturne",
-    "destination": "Wadi El Hitan, Fayoum"
+    "destination": "Wadi El Hitan, Fayoum",
+    "summary": "A desert experience in Fayoum, shaped around sunset, astronomy and sunrise.",
+    "image": "/images/travel/recovered/wadi-el-hitan-nocturne.webp"
   },
   {
-    "slug": "dahab-escape-september-2026",
-    "title": "Dahab",
-    "destination": "Dahab, South Sinai"
+    "slug": "outer-banks-sinai",
+    "title": "Outer Banks Sinai",
+    "destination": "Dahab · Sharm El Sheikh · Nuweiba",
+    "summary": "One journey across Dahab, Sharm El Sheikh and Nuweiba.",
+    "image": "/images/travel/recovered/outer-banks-sinai.webp"
   }
 ]
