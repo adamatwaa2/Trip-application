@@ -93,3 +93,6 @@
 .pi-country-kenya .pi-country-theme { border-left:5px solid var(--country-accent);padding-left:12px; }
 @media (max-width:1050px) { .pi-destination-index--travel .pi-destination-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @media (max-width:550px) { .pi-destination-index--travel .pi-destination-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+.pi-travel-entry .pi-crumbs,
+.pi-travel-entry .pi-crumbs a,
+.pi-travel-entry .pi-crumbs span { color:var(--pi-ivory); }
