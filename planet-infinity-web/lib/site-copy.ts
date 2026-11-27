@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { publicReadSignal } from "@/lib/supabase/public-read";
 
 import { SITE_COPY_DEFAULTS, SITE_COPY_FIELDS, type SiteCopy } from "@/content/site-copy";
@@ -11,7 +12,7 @@ const LEGACY_DEFAULTS: Partial<Record<keyof SiteCopy, string>> = {
   careers_lede: "We don't hire CVs. We hire people — the ones with a bit of soul, who make a bus of strangers feel like a family by hour two. Tell us who you are, what you're good at, and how you move through the world. Experience helps. Personality decides.",
 };
 
-export async function getSiteCopy(): Promise<SiteCopy> {
+export const getSiteCopy = cache(async (): Promise<SiteCopy> => {
   if (!isSupabaseConfigured()) return { ...SITE_COPY_DEFAULTS };
 
   const supabase = await createClient();
@@ -33,4 +34,4 @@ export async function getSiteCopy(): Promise<SiteCopy> {
     }
   }
   return copy;
-}
+});

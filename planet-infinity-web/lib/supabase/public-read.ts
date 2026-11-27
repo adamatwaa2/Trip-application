@@ -1,6 +1,5 @@
 import "server-only";
+import { cache } from "react";
 
-/** Bound public reads so an unavailable database cannot stall page rendering. */
-export function publicReadSignal() {
-  return AbortSignal.timeout(3_000);
-}
+/** Share the public data deadline across one render, including the footer. */
+export const publicReadSignal = cache(() => AbortSignal.timeout(3_000));
