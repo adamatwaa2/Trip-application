@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { Container } from "./Container";
 import { ButtonLink } from "./Button";
 import { GalleryLightbox } from "./GalleryLightbox";
@@ -6,14 +7,38 @@ import { CatalogDocumentCard } from "./CatalogDocumentCard";
 import { DESTINATIONS, type Destination, type TravelProgram } from "@/content/travel-catalog";
 import "@/app/travel-catalog.css";
 
-export function DestinationArt({ destination }: { destination: Destination }) {
-  return <svg className="pi-travel-art" viewBox="0 0 640 320" aria-hidden="true" focusable="false">
-    <circle cx="482" cy="83" r="34" fill="currentColor" opacity=".35" />
-    <g fill="none" stroke="currentColor" strokeWidth="2" opacity=".3"><ellipse cx="320" cy="155" rx="276" ry="116" /><ellipse cx="320" cy="155" rx="248" ry="91" /></g>
-    {destination.motif === "mountains" ? <><path d="M0 305 177 72 255 171 366 36 640 305Z" fill="currentColor" opacity=".4"/><path d="m132 130 45-58 78 99-58-27-19-32-18 30Z M316 106l50-70 81 80-54-19-26-25-20 38Z" fill="var(--pi-ivory)"/><path d="M0 320 236 170 391 256 521 147 640 260v60Z" fill="currentColor" opacity=".65"/></> : destination.motif === "canyon" ? <><path d="M0 320V142l55-24 15-59 89-9 22 113 77 25 14 132ZM388 320l9-151 47-19 13-69 100-15 35 82 48 15v157Z" fill="currentColor" opacity=".5"/><path d="m0 250 132-19 115 89H0M640 245l-150-38-102 113h252" fill="currentColor" opacity=".5"/></> : destination.motif === "arches" ? <><path d="M105 320V132q0-103 103-103t103 103v188h-51V145q0-63-52-63t-52 63v175Z M352 320V173q0-85 85-85t85 85v147h-45V181q0-49-40-49t-40 49v139Z" fill="currentColor" opacity=".6"/></> : <><path d="M0 261q130-125 304-13t336-23v95H0Z" fill="currentColor" opacity=".35"/><path d="M0 300q200-140 384-35t256-2v57H0Z" fill="currentColor" opacity=".55"/><path d="M173 265q-8-72 3-131m0 10q-51-66-91-21 54-18 91 21 45-63 89-25-43-13-89 25m0-7q-12-63-52-52 39 10 52 52 18-63 47-48-29 12-47 48" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round"/></>}
-    <path d="M0 315H640" stroke="currentColor" strokeWidth="2"/>
-  </svg>;
+const DESTINATION_PHOTOS = {
+  egypt: { place: "Siwa Oasis, Egypt", author: "Volker Scherl", file: "Oase_Siwa.jpg", license: "Public domain" },
+  jordan: { place: "Wadi Rum, Jordan", author: "Middle East Minorities", file: "Wadi_Rum_desert_landscape,_Jordan,_2018.jpg", license: "CC BY 4.0" },
+  morocco: { place: "Aït Benhaddou, Morocco", author: "Mustang Joe", file: "Aït_Benhaddou_Ksar,_Morocco.jpg", license: "CC0 1.0" },
+  georgia: { place: "Gergeti Trinity Church, Kazbegi, Georgia", author: "Stefan Wisselink", file: "Gergeti_Trinity_Church,_Kazbegi.jpg", license: "CC BY 2.0" },
+  "white-desert": { place: "White Desert rock formations, Egypt", author: "Vyacheslav Argenberg", file: "White_Desert,_Rock_formations,_Egypt.jpg", license: "CC BY 4.0" },
+};
+
+export function DestinationPhoto({ destination, whiteDesert = false }: { destination: Destination; whiteDesert?: boolean }) {
+  const id = whiteDesert ? "white-desert" : destination.slug;
+  const photo = DESTINATION_PHOTOS[id as keyof typeof DESTINATION_PHOTOS];
+  return (
+    <figure className="pi-travel-photo">
+      <Image
+        src={`/images/travel/${id}.webp`}
+        alt={photo.place}
+        width={960}
+        height={640}
+        loading="eager"
+        fetchPriority="high"
+        unoptimized
+      />
+      <figcaption>
+        {photo.place} · <a href={`https://commons.wikimedia.org/wiki/File:${encodeURIComponent(photo.file)}`}>{photo.author}</a>
+        {" · "}{photo.license.startsWith("CC BY") ? (
+          <a href={photo.license === "CC BY 2.0" ? "https://creativecommons.org/licenses/by/2.0/" : "https://creativecommons.org/licenses/by/4.0/"}>{photo.license}</a>
+        ) : photo.license}{" · resized; thumbnails cropped"}
+      </figcaption>
+    </figure>
+  );
 }
+
 export function TravelModes() {
   return <nav className="pi-travel-modes" aria-label="Ways to travel">
     <Link href="/destinations"><span>01 / Your own dates</span><strong>Private & custom travel ↗</strong><small>Year-round enquiries · arrangements on request</small></Link>
@@ -23,7 +48,8 @@ export function TravelModes() {
 }
 export function DestinationGrid({ compact = false }: { compact?: boolean }) {
   return <section className="pi-travel-section"><Container><div className="pi-travel-heading"><div><p className="pi-eyebrow">One planet. Your way.</p><h2>Four worlds. One Planet Infinity.</h2></div>{compact ? <ButtonLink href="/destinations" variant="secondary">Explore destinations</ButtonLink> : null}</div>
-    <div className="pi-destination-grid">{DESTINATIONS.map((d, i) => <Link className={`pi-destination-card pi-country-${d.slug}`} href={`/destinations/${d.slug}`} key={d.slug}><div className="pi-destination-card__top"><span>0{i+1} / {d.theme}</span><span aria-hidden="true">↗</span></div><DestinationArt destination={d}/><div className="pi-destination-card__body"><p>Planet Infinity</p><h3>{d.name}</h3><p>{d.line}</p><small>{d.slug === "egypt" ? "Siwa & desert enquiries · more coming soon" : "Provisional programs · coming soon"}</small></div></Link>)}</div>
+    <div className="pi-destination-grid">{DESTINATIONS.map((d, i) => <Link className={`pi-destination-card pi-country-${d.slug}`} href={`/destinations/${d.slug}`} key={d.slug}><div className="pi-destination-card__top"><span>0{i+1} / {d.theme}</span><span aria-hidden="true">↗</span></div><Image className="pi-destination-card__photo" src={"/images/travel/" + d.slug + "-card.webp"} alt="" width={460} height={252} unoptimized/><div className="pi-destination-card__body"><p>Planet Infinity</p><h3>{d.name}</h3><p>{d.line}</p><small>{d.slug === "egypt" ? "Siwa & desert enquiries · more coming soon" : "Provisional programs · coming soon"}</small></div></Link>)}</div>
+    <p className="pi-travel-photo-credits">Photo credits are listed on each country page.</p>
     {!compact ? <TravelModes/> : null}
   </Container></section>;
 }

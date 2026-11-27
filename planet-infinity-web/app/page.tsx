@@ -14,8 +14,9 @@ import { Grid } from "@/components/Grid";
 import { HomeExperienceDecks } from "@/components/HomeExperienceDecks";
 import { Section } from "@/components/Section";
 import { SectionHeading } from "@/components/SectionHeading";
+import { TripContinuity } from "@/components/TripContinuity";
 import { TripCard } from "@/components/TripCard";
-import { getEvents, getTrips } from "@/content/source";
+import { getEvents, getTripCatalogue } from "@/content/source";
 import { getSiteCopy } from "@/lib/site-copy";
 import { getSitePresentation } from "@/lib/site-presentation";
 
@@ -39,7 +40,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function HomePage() {
   void getUpcomingWorlds();
-  const [trips, allEvents, copy, presentation] = await Promise.all([getTrips(), getEvents(), getSiteCopy(), getSitePresentation()]);
+  const [{ trips, temporarilyUnavailable }, allEvents, copy, presentation] = await Promise.all([getTripCatalogue(), getEvents(), getSiteCopy(), getSitePresentation()]);
   const { upcoming: events } = splitEvents(allEvents);
   return (
     <>
@@ -69,6 +70,7 @@ export default async function HomePage() {
             action={<div className="pi-home-catalog-actions"><ButtonLink href="/trips" variant="secondary">{copy.home_trips_all}</ButtonLink><Link className="pi-home-special-link" href="/requests?category=senior">{copy.home_senior_cta} →</Link></div>}
           />
           {trips.length > 0 ? <Grid columns={3}>{trips.map((trip) => <TripCard key={trip.id} trip={trip} />)}</Grid> : <EmptyState title={copy.home_trips_empty_title} body={copy.home_trips_empty_body} />}
+          {temporarilyUnavailable ? <TripContinuity /> : null}
         </Container>
       </Section>
 

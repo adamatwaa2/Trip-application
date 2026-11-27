@@ -1,5 +1,5 @@
 /** Editorial catalog, separate from bookable inventory. Never infer availability from these records. */
-export type Destination = { slug: string; name: string; theme: string; line: string; description: string; motif: "oasis" | "canyon" | "arches" | "mountains" };
+export type Destination = { slug: string; name: string; theme: string; line: string; description: string };
 export type TravelProgram = {
   slug: string; destination: string; title: string; summary: string;
   status: "enquiry" | "coming-soon"; startingPoint: string | null;
@@ -9,10 +9,10 @@ export type TravelProgram = {
   quote: { amount: number; currency: string; validUntil: string; inclusions: string[]; exclusions: string[]; admissionRules: string[] } | null;
 };
 export const DESTINATIONS: Destination[] = [
-  { slug: "egypt", name: "Egypt", theme: "Desert & Heritage", line: "Find your own horizon.", description: "Oases, open desert, the Nile and the Red Sea. Start with Siwa and the White & Black Desert; more journeys are taking shape.", motif: "oasis" },
-  { slug: "jordan", name: "Jordan", theme: "Adventure & Exploration", line: "Follow the red earth.", description: "Petra, Wadi Rum and the Red Sea. A small collection of journey ideas, being prepared for private travel.", motif: "canyon" },
-  { slug: "morocco", name: "Morocco", theme: "Culture & Discovery", line: "Take the road less familiar.", description: "Medinas, mountain roads and desert horizons. These provisional routes will grow into supplier-reviewed programs.", motif: "arches" },
-  { slug: "georgia", name: "Georgia", theme: "Nature & Mountains", line: "A little closer to the sky.", description: "City stories and Caucasus landscapes. Explore our direction for Georgia while the program details are being prepared.", motif: "mountains" },
+  { slug: "egypt", name: "Egypt", theme: "Desert & Heritage", line: "Find your own horizon.", description: "Oases, open desert, the Nile and the Red Sea. Start with Siwa and the White & Black Desert; more journeys are taking shape." },
+  { slug: "jordan", name: "Jordan", theme: "Adventure & Exploration", line: "Follow the red earth.", description: "Petra, Wadi Rum and the Red Sea. A small collection of journey ideas, being prepared for private travel." },
+  { slug: "morocco", name: "Morocco", theme: "Culture & Discovery", line: "Take the road less familiar.", description: "Medinas, mountain roads and desert horizons. These provisional routes will grow into supplier-reviewed programs." },
+  { slug: "georgia", name: "Georgia", theme: "Nature & Mountains", line: "A little closer to the sky.", description: "City stories and Caucasus landscapes. Explore our direction for Georgia while the program details are being prepared." },
 ];
 const program = (destination: string, slug: string, title: string, summary: string, ideas: string[], status: TravelProgram["status"] = "coming-soon"): TravelProgram => ({ destination, slug, title, summary, ideas, status, startingPoint: null, duration: null, supplier: { documents: [], reviewedAt: null }, gallery: [], quote: null });
 export const TRAVEL_PROGRAMS: TravelProgram[] = [

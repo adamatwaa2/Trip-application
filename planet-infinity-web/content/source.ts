@@ -160,12 +160,15 @@ function withSocotra(trips: Trip[]): Trip[] {
   return [...trips.filter(trip => trip.slug !== SOCOTRA_TRIP.slug), socotra];
 }
 export async function getTrips(): Promise<Trip[]> { return withSocotra((await databaseTrips()) ?? TRIPS); }
-export async function getListedTrips(): Promise<{ trips: Trip[]; usingDemoData: boolean; temporarilyUnavailable: boolean }> {
+export async function getTripCatalogue() {
   let temporarilyUnavailable = false;
   const items = await databaseTrips(() => { temporarilyUnavailable = true; });
   // Architecture fixtures are useful for direct developer testing, but they
   // must never become public catalogue content when Supabase is unavailable.
-  const trips = withSocotra(items ?? TRIPS);
+  return { trips: withSocotra(items ?? TRIPS), temporarilyUnavailable };
+}
+export async function getListedTrips() {
+  const { trips, temporarilyUnavailable } = await getTripCatalogue();
   return { trips: trips.filter((item) => (item.media.visualTheme?.channels ?? ["trips"]).includes("trips")), usingDemoData: false, temporarilyUnavailable };
 }
 export async function getFeaturedTrips(): Promise<Trip[]> { const items = await databaseTrips(); return withSocotra(items === null ? FEATURED_TRIPS : items.filter((item) => item.featured)); }

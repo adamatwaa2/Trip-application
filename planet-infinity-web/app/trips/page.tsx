@@ -10,6 +10,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { Eyebrow } from "@/components/Eyebrow";
 import { Grid } from "@/components/Grid";
 import { Section } from "@/components/Section";
+import { TripContinuity } from "@/components/TripContinuity";
 import { TripCard } from "@/components/TripCard";
 import { CTA } from "@/content/cta";
 import { getListedTrips } from "@/content/source";
@@ -34,9 +35,6 @@ export default async function TripsPage() {
 
       <Section tone="white" id="existing-trips">
         <Container>
-          {temporarilyUnavailable ? (
-            <p role="status">Some trips are temporarily unavailable. Please check back shortly.</p>
-          ) : null}
           {usingDemoData ? (
             <div className="pi-demo-banner" role="note">
               <strong>These are architecture test cases, not real trips.</strong>{" "}
@@ -64,6 +62,7 @@ export default async function TripsPage() {
               }
             />
           )}
+          {temporarilyUnavailable ? <TripContinuity /> : null}
         </Container>
       </Section>
       <UpcomingCatalogGrid channel="trips" publishedSlugs={trips.map(trip=>trip.slug)} />
