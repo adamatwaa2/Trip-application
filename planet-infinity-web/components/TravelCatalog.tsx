@@ -42,9 +42,9 @@ export function DestinationPhoto({ destination, program }: { destination: Destin
   );
 }
 
-export function DestinationGrid() {
+export function DestinationGrid({ placement = "directory" }: { placement?: "directory" | "travel" }) {
   return (
-    <section className="pi-travel-section pi-destination-index">
+    <section className={placement === "travel" ? "pi-travel-section pi-destination-index pi-destination-index--travel" : "pi-travel-section pi-destination-index"} aria-label="Destinations">
       <Container>
         <div className="pi-destination-grid">
           {DESTINATIONS.map((destination) => (

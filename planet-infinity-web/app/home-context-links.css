@@ -1,3 +1,8 @@
 .pi-home-catalog-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
 .pi-home-special-link { color: inherit; font: 400 13px var(--pi-body); text-decoration: underline; text-underline-offset: 4px; }
 .pi-home-special-link:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+
+.pi-home-upcoming-links { display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding-block:18px;border-block:1px solid var(--pi-line);font-size:14px; }
+.pi-home-upcoming-links span { font-weight:700; }
+.pi-home-upcoming-links a { text-decoration:underline;text-underline-offset:3px; }
+#upcoming-trips,#upcoming-events { scroll-margin-top:82px; }

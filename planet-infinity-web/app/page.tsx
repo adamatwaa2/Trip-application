@@ -1,6 +1,4 @@
 import { splitEvents } from "@/lib/event-archive";
-import { getUpcomingWorlds } from "@/lib/upcoming-catalog";
-import { UpcomingCatalogGrid } from "@/components/UpcomingCatalogGrid";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { HomeDestinations } from "@/components/HomeDestinations";
@@ -40,7 +38,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  void getUpcomingWorlds();
   const [{ trips, temporarilyUnavailable }, allEvents, copy, presentation] = await Promise.all([getTripCatalogue(), getEvents(), getSiteCopy(), getSitePresentation()]);
   const { upcoming: events } = splitEvents(allEvents);
   return (
@@ -51,7 +48,7 @@ export default async function HomePage() {
             <p className="pi-home-hero__eyebrow">{copy.home_eyebrow}</p>
             <h1>{copy.home_title}</h1>
             <p className="pi-home-hero__lede">{copy.home_lede}</p>
-
+            <ButtonLink href="/explore" variant="secondary">Explore Planet Infinity</ButtonLink>
           </div>
 
           <div className="pi-home-hero__visual">
@@ -74,8 +71,6 @@ export default async function HomePage() {
         </Container>
       </Section>
 
-      <HomeDestinations />
-
       <Section tone="ivory" id="events" className="pi-home-catalog pi-home-catalog--events pi-world-events">
         <Container>
           <SectionHeading
@@ -87,8 +82,13 @@ export default async function HomePage() {
           {events.length > 0 ? <Grid columns={3}>{events.map((event) => <EventCard key={event.id} event={event} />)}</Grid> : <EmptyState title={copy.home_events_empty_title} body={copy.home_events_empty_body} />}
         </Container>
       </Section>
-      <UpcomingCatalogGrid channel="events" title="Upcoming Events" publishedSlugs={[...allEvents, ...trips].map(item => item.slug)} />
+      <Container className="pi-home-upcoming-links">
+        <span>Coming up</span>
+        <Link href="/trips#upcoming-trips">Upcoming trips</Link>
+        <Link href="/events#upcoming-events">Upcoming events</Link>
+      </Container>
       {presentation.showHomePlan ? <HomePlanSection copy={copy} /> : null}
+      <HomeDestinations />
     </>
   );
 }

@@ -71,7 +71,7 @@ export default async function EventsPage() {
           )}
         </Container>
       </Section>
-      <UpcomingCatalogGrid channel="events" title="Upcoming Events" publishedSlugs={[...events,...sharedTrips].map(item=>item.slug)} />
+      <UpcomingCatalogGrid id="upcoming-events" channel="events" title="Upcoming Events" publishedSlugs={[...events,...sharedTrips].map(item=>item.slug)} />
       <Section tone="ivory" id="past-events">
         <Container>
           <details>

@@ -7,7 +7,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ButtonLink } from "@/components/Button";
 import { Container } from "@/components/Container";
 import { EmptyState } from "@/components/EmptyState";
-import { Eyebrow } from "@/components/Eyebrow";
+import { DestinationGrid } from "@/components/TravelCatalog";
 import { Grid } from "@/components/Grid";
 import { Section } from "@/components/Section";
 import { TripContinuityCards } from "@/components/TripContinuity";
@@ -24,17 +24,24 @@ export default async function TripsPage() {
 
   return (
     <>
-      <Section tone="ivory" className="pi-listing-hero">
+      <Section tone="ivory" className="pi-listing-hero pi-travel-entry">
         <Container>
           <Breadcrumbs trail={[{ label: "Home", href: "/" }, { label: "Travel" }]} />
-          <Eyebrow>Travel</Eyebrow>
-          <h1 className="pi-listing-hero__title">{copy.trips_title}</h1>
-          <p className="pi-listing-hero__lede">{copy.trips_lede}</p>
+          <div className="pi-travel-entry__header">
+            <h1 className="pi-listing-hero__title">Destinations</h1>
+            <div className="pi-travel-entry__links">
+              <Link href="#existing-trips">Browse trips</Link>
+              <Link href="/travel-calendar" prefetch={false}>Trip dates &amp; events</Link>
+            </div>
+          </div>
         </Container>
       </Section>
 
+      <DestinationGrid placement="travel" />
+
       <Section tone="white" id="existing-trips">
         <Container>
+          <div className="pi-travel-heading"><div><h2>{temporarilyUnavailable ? "Explore trips" : copy.trips_title}</h2>{!temporarilyUnavailable ? <p>{copy.trips_lede}</p> : null}</div></div>
           {usingDemoData ? (
             <div className="pi-demo-banner" role="note">
               <strong>These are architecture test cases, not real trips.</strong>{" "}
@@ -65,15 +72,7 @@ export default async function TripsPage() {
           )}
         </Container>
       </Section>
-      <UpcomingCatalogGrid channel="trips" publishedSlugs={trips.map(trip=>trip.slug)} />
-      <Section tone="ivory">
-        <Container>
-          <div className="pi-home-catalog-actions">
-            <Link href="/destinations" className="pi-btn pi-btn--secondary" prefetch={false}>Explore destinations</Link>
-            <Link href="/travel-calendar" className="pi-btn pi-btn--tertiary" prefetch={false}>Trip dates &amp; events</Link>
-          </div>
-        </Container>
-      </Section>
+      <UpcomingCatalogGrid id="upcoming-trips" channel="trips" publishedSlugs={trips.map(trip => trip.slug)} />
     </>
   );
 }
