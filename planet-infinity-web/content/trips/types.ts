@@ -206,6 +206,8 @@ export type Trip = {
   songRequestEnabled?: boolean;
 
   meetingPoint?: string;
+  /** Published ISO departure timestamp, preserved for the travel calendar. */
+  scheduledAt?: string;
   departureTime?: string;
   returnTime?: string;
   departurePoint?: string;

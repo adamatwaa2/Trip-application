@@ -1,4 +1,5 @@
 import { UpcomingCatalogGrid } from "@/components/UpcomingCatalogGrid";
+import { DestinationGrid, TravelModes } from "@/components/TravelCatalog";
 
 import { getPageSeoMetadata } from "@/lib/site-presentation";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -24,13 +25,16 @@ export default async function TripsPage() {
         <Container>
           <Breadcrumbs trail={[{ label: "Home", href: "/" }, { label: "Travel" }]} />
           <Eyebrow>Travel</Eyebrow>
-          <h1 className="pi-listing-hero__title">{copy.trips_title}</h1>
-          <p className="pi-listing-hero__lede">{copy.trips_lede}</p>
+          <h1 className="pi-listing-hero__title">Your world. Your way.</h1>
+          <p className="pi-listing-hero__lede">Explore destinations for private travel on your own dates, join an announced group departure, or find a special experience in the calendar.</p>
+          <TravelModes />
         </Container>
       </Section>
 
-      <Section tone="white">
+      <DestinationGrid compact />
+      <Section tone="white" id="existing-trips">
         <Container>
+          <div className="pi-travel-heading"><div><p className="pi-eyebrow">Existing experiences</p><h2>Trips & journeys</h2><p>Each experience keeps its own details and booking process. Confirm dates and departure points on its page.</p></div></div>
           {usingDemoData ? (
             <div className="pi-demo-banner" role="note">
               <strong>These are architecture test cases, not real trips.</strong>{" "}

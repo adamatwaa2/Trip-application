@@ -1,4 +1,5 @@
 import { splitEvents } from "@/lib/event-archive";
+import { DestinationGrid } from "@/components/TravelCatalog";
 import { UpcomingCatalogGrid } from "@/components/UpcomingCatalogGrid";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -57,6 +58,7 @@ export default async function HomePage() {
         </Container>
       </section>
 
+      <DestinationGrid compact />
       <SchoolHuntSpotlight />
       <Section tone="white" id="trips" className="pi-home-catalog pi-home-catalog--travel">
         <Container>

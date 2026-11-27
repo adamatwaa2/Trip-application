@@ -5,12 +5,12 @@ import { submitPlanningRequest } from "@/app/actions/planning-requests";
 import { PLANNING_TYPES, PROM_VENUE_OPTIONS, planningServices, getRequestCategory, validatePlanning, type PlanningInput, type PlanningKind, type RequestCategory } from "@/content/planning-requests";
 import { PolicyAcceptance } from "./PolicyAcceptance";
 
-export function PlanningRequestForm({ kind, category, preview = false, onPreviewSubmit }: { kind: PlanningKind; category?: RequestCategory; preview?: boolean; onPreviewSubmit?: (input: PlanningInput) => string }) {
+export function PlanningRequestForm({ kind, category, preview = false, onPreviewSubmit, initialDestination = "", travelContext = false }: { kind: PlanningKind; category?: RequestCategory; preview?: boolean; onPreviewSubmit?: (input: PlanningInput) => string; initialDestination?: string; travelContext?: boolean }) {
   const info = PLANNING_TYPES[kind];
   const chosen = getRequestCategory(category);
   const needsOrganisation = kind === "organisation" || chosen?.organisationType === "Company" || chosen?.id === "prom";
   const organisationChoices = chosen?.id === "prom" || chosen?.id === "senior" ? ["School", "University", "Other"] : ["Company", "School", "University", "Other"];
-  const [values, setValues] = useState<PlanningInput>({ category, kind, fullName: "", email: "", phone: "", organisationType: chosen?.organisationType ?? "", organisationName: "", destination: "", preferredDate: "", flexible: true, guestCount: 1, budget: "", services: [], notes: "", consent: false, website: "" });
+  const [values, setValues] = useState<PlanningInput>({ category, kind, fullName: "", email: "", phone: "", organisationType: chosen?.organisationType ?? "", organisationName: "", destination: initialDestination, preferredDate: "", flexible: true, guestCount: 1, budget: "", services: [], notes: "", consent: false, website: "", ...(travelContext ? { travel: { origin: "", startingPoint: "", currency: "USD", admissionContext: "", flightAssistance: false } } : {}) });
   const [message, setMessage] = useState("");
   const [reference, setReference] = useState("");
   const [pending, startTransition] = useTransition();
@@ -38,8 +38,14 @@ export function PlanningRequestForm({ kind, category, preview = false, onPreview
         {chosen?.id === "prom" ? <label>What kind of venue do you have in mind?<select value={values.venuePreference ?? ""} onChange={e => change("venuePreference", e.target.value)}><option value="">Not decided yet</option>{PROM_VENUE_OPTIONS.map(option => <option key={option}>{option}</option>)}</select></label> : null}
         <label>{chosen?.id === "prom" ? "Venue name, area or idea (optional)" : kind === "event" ? "Event type / preferred location" : "Destination / trip idea"}<input required={chosen?.id !== "prom"} maxLength={254} value={values.destination} onChange={e => change("destination", e.target.value)} /></label>
         <label>Preferred date (optional)<input type="date" value={values.preferredDate} onChange={e => change("preferredDate", e.target.value)} /></label>
-        <label>Budget in EGP (optional)<input placeholder="e.g. per person or total — please specify" maxLength={200} value={values.budget} onChange={e => change("budget", e.target.value)} /></label>
+        <label>{travelContext ? "Budget (optional — include currency)" : "Budget in EGP (optional)"}<input placeholder="Per person or total — please specify" maxLength={200} value={values.budget} onChange={e => change("budget", e.target.value)} /></label>
       </div>
+      {values.travel ? <fieldset><legend>Join from anywhere</legend><div className="pi-admin-form__grid pi-admin-form__grid--two">
+        <label>Your departure city & country<input required maxLength={150} value={values.travel.origin} onChange={e=>change("travel",{...values.travel!,origin:e.target.value})}/></label>
+        <label>Preferred starting point in the destination (optional)<input maxLength={150} value={values.travel.startingPoint} onChange={e=>change("travel",{...values.travel!,startingPoint:e.target.value})}/></label>
+        <label>Preferred quote currency<select value={values.travel.currency} onChange={e=>change("travel",{...values.travel!,currency:e.target.value})}>{["USD","EGP","EUR","GBP","JOD","MAD","GEL"].map(c=><option key={c}>{c}</option>)}</select></label>
+        <label>Nationality / residency for admission fees (optional)<input maxLength={150} value={values.travel.admissionContext} onChange={e=>change("travel",{...values.travel!,admissionContext:e.target.value})}/></label>
+      </div><label className="pi-planning-check"><input type="checkbox" checked={values.travel.flightAssistance} onChange={e=>change("travel",{...values.travel!,flightAssistance:e.target.checked})}/>I’d like optional flight assistance</label><p className="pi-admin-help">The package is land-only. Assistance and quote currency are requests to confirm, not a flight reservation or a live currency conversion. Any applicable admission differences will be itemised in your proposal. No passport details are needed here.</p></fieldset> : null}
       <label className="pi-planning-check"><input type="checkbox" checked={values.flexible} onChange={e => change("flexible", e.target.checked)} />My dates are flexible / not decided yet</label>
       {kind === "event" ? <fieldset><legend>{chosen?.id === "prom" ? "What would you like for your prom? (optional)" : "What would you like help with? (optional)"}</legend><div className="pi-planning-services">{planningServices(category).map(service => <label key={service}><input type="checkbox" checked={values.services.includes(service)} onChange={e => change("services", e.target.checked ? [...values.services, service] : values.services.filter(item => item !== service))} />{service}</label>)}</div></fieldset> : null}
       <label>Anything else? (optional)<textarea maxLength={2000} rows={4} value={values.notes} onChange={e => change("notes", e.target.value)} /></label>

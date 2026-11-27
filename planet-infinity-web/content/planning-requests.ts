@@ -20,13 +20,21 @@ export const REQUEST_CATEGORIES = [
 export type RequestCategory = (typeof REQUEST_CATEGORIES)[number]["id"];
 export function getRequestCategory(id: unknown) { return REQUEST_CATEGORIES.find(category => category.id === id); }
 export const PROM_VENUE_OPTIONS = ["Hotel", "Outdoor venue", "We already have a venue", "Custom setting", "Suggest venues & ideas"];
-export type PlanningInput = { category?: RequestCategory; venuePreference?: string; meetingRequested?: boolean; kind: PlanningKind; fullName: string; email: string; phone: string; organisationType: string; organisationName: string; destination: string; preferredDate: string; flexible: boolean; guestCount: number; budget: string; services: string[]; notes: string; consent: boolean; website: string };
+export type TravelEnquiryContext = { origin: string; startingPoint: string; currency: string; admissionContext: string; flightAssistance: boolean };
+export type PlanningInput = { travel?: TravelEnquiryContext; category?: RequestCategory; venuePreference?: string; meetingRequested?: boolean; kind: PlanningKind; fullName: string; email: string; phone: string; organisationType: string; organisationName: string; destination: string; preferredDate: string; flexible: boolean; guestCount: number; budget: string; services: string[]; notes: string; consent: boolean; website: string };
 export const PLANNING_SERVICES = ["Venue", "Transport", "Accommodation", "Catering", "Entertainment", "Full planning"];
 export const PROM_SERVICES = ["Venue", "Decoration & theme", "DJs", "Sound & lighting", "Photography & video", "Stage & production", "Food & drinks", "Transport", "Full planning"];
 export const TEAM_BUILDING_SERVICES = ["Venue", "Team activities & facilitation", "Transport", "Catering", "Accommodation", "Full planning"];
 export function planningServices(category: unknown) { return category === "prom" ? PROM_SERVICES : category === "team-building" ? TEAM_BUILDING_SERVICES : PLANNING_SERVICES; }
 export function validatePlanning(input: PlanningInput): string | null {
   if (!input || !Object.hasOwn(PLANNING_TYPES, input.kind)) return "Choose a request type.";
+  if (input.travel !== undefined) {
+    const travel = input.travel;
+    if (!travel || input.category !== "custom" || input.kind !== "individual" || typeof travel.flightAssistance !== "boolean") return "Check your travel preferences.";
+    for (const key of ["origin", "startingPoint", "admissionContext", "currency"] as const) if (typeof travel[key] !== "string" || travel[key].length > 150) return "Check your travel preferences.";
+    if (!travel.origin.trim()) return "Add your departure city and country.";
+    if (!["USD", "EGP", "EUR", "GBP", "JOD", "MAD", "GEL"].includes(travel.currency)) return "Choose a quote currency.";
+  }
   const category = getRequestCategory(input.category);
   if (input.category !== undefined && (!category || category.kind !== input.kind || (category.organisationType && category.organisationType !== input.organisationType))) return "Choose a valid request category.";
   if (input.venuePreference !== undefined && (typeof input.venuePreference !== "string" || (input.venuePreference !== "" && (!PROM_VENUE_OPTIONS.includes(input.venuePreference) || category?.id !== "prom")))) return "Choose a valid venue preference.";
