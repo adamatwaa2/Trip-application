@@ -2,7 +2,30 @@
 .pi-home-special-link { color: inherit; font: 400 13px var(--pi-body); text-decoration: underline; text-underline-offset: 4px; }
 .pi-home-special-link:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
 
-.pi-home-upcoming-links { display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding-block:18px;border-block:1px solid var(--pi-line);font-size:14px; }
-.pi-home-upcoming-links span { font-weight:700; }
-.pi-home-upcoming-links a { text-decoration:underline;text-underline-offset:3px; }
+
+.pi-home-hero > .pi-home-hero__grid { padding-inline:clamp(28px,4vw,48px); }
+.pi-home-hero__copy { min-width:0; }
+.pi-home-hero__lede { max-width:48ch; text-wrap:pretty; }
+@media (max-width:899px) {
+  .pi-home-hero > .pi-home-hero__grid { grid-template-columns:minmax(0,1fr); }
+  .pi-home-hero__visual { width:min(100%,560px); }
+}
+.pi-home-upcoming-links {
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;
+  padding-block:20px;border-block:1px solid var(--pi-line);font-size:16px;
+}
+.pi-home-upcoming-links > span { font-weight:700;margin-right:6px; }
+.pi-home-upcoming-links a {
+  display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:5px 12px;
+  border:1px solid var(--pi-line);border-radius:var(--pi-r-pill);
+  background:var(--pi-ivory);color:var(--pi-ink);font-weight:650;text-decoration:none;
+  transition:background var(--pi-t-ui),border-color var(--pi-t-ui);
+}
+.pi-home-upcoming-links a:hover,
+.pi-home-upcoming-links a:focus-visible { border-color:var(--pi-ember); }
+.pi-home-upcoming-links a span { color:var(--pi-ember); }
+@media (max-width:450px) {
+  .pi-home-upcoming-links > span { flex-basis:100%; }
+  .pi-home-upcoming-links { gap:7px 10px;font-size:15px; }
+}
 #upcoming-trips,#upcoming-events { scroll-margin-top:82px; }

@@ -96,3 +96,11 @@
 .pi-travel-entry .pi-crumbs,
 .pi-travel-entry .pi-crumbs a,
 .pi-travel-entry .pi-crumbs span { color:var(--pi-ivory); }
+
+.pi-country-actions {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:12px 18px;
+}
+.pi-country-contact { min-height:44px; }

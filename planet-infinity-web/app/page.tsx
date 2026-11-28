@@ -48,7 +48,6 @@ export default async function HomePage() {
             <p className="pi-home-hero__eyebrow">{copy.home_eyebrow}</p>
             <h1>{copy.home_title}</h1>
             <p className="pi-home-hero__lede">{copy.home_lede}</p>
-            <ButtonLink href="/explore" variant="secondary">Explore Planet Infinity</ButtonLink>
           </div>
 
           <div className="pi-home-hero__visual">
@@ -71,6 +70,8 @@ export default async function HomePage() {
         </Container>
       </Section>
 
+      <HomeDestinations />
+
       <Section tone="ivory" id="events" className="pi-home-catalog pi-home-catalog--events pi-world-events">
         <Container>
           <SectionHeading
@@ -84,11 +85,10 @@ export default async function HomePage() {
       </Section>
       <Container className="pi-home-upcoming-links">
         <span>Coming up</span>
-        <Link href="/trips#upcoming-trips">Upcoming trips</Link>
-        <Link href="/events#upcoming-events">Upcoming events</Link>
+        <Link href="/trips#upcoming-trips">Upcoming trips <span aria-hidden="true">↗</span></Link>
+        <Link href="/events#upcoming-events">Upcoming events <span aria-hidden="true">↗</span></Link>
       </Container>
       {presentation.showHomePlan ? <HomePlanSection copy={copy} /> : null}
-      <HomeDestinations />
     </>
   );
 }

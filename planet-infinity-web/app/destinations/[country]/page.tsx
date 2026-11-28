@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Container } from "@/components/Container";
+import { DestinationContact } from "@/components/DestinationContact";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { DestinationPhoto, LandOnlyNote, ProgramCard } from "@/components/TravelCatalog";
 import { DESTINATIONS, TRAVEL_PROGRAMS, findDestination } from "@/content/travel-catalog";
@@ -42,7 +43,10 @@ export default async function DestinationPage({ params }: Props) {
               <ul className="pi-country-places" aria-label="Places to explore">
                 {destination.places.map((place) => <li key={place}>{place}</li>)}
               </ul>
-              <Link href="#programs" className="pi-country-jump">See programs <span aria-hidden="true">↓</span></Link>
+              <div className="pi-country-actions">
+                <DestinationContact destination={destination.name} />
+                <Link href="#programs" className="pi-country-jump">See programs <span aria-hidden="true">↓</span></Link>
+              </div>
             </div>
             <DestinationPhoto destination={destination} />
           </div>
