@@ -6,6 +6,7 @@ import { DestinationContact } from "@/components/DestinationContact";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { DestinationPhoto, LandOnlyNote, ProgramCard } from "@/components/TravelCatalog";
 import { DESTINATIONS, TRAVEL_PROGRAMS, findDestination } from "@/content/travel-catalog";
+import { GeorgiaPrograms } from "@/components/GeorgiaPrograms";
 
 type Props = { params: Promise<{ country: string }> };
 
@@ -52,11 +53,12 @@ export default async function DestinationPage({ params }: Props) {
           </div>
         </Container>
       </section>
-      <section className="pi-travel-section" id="programs">
+      {destination.slug === "georgia" ? <GeorgiaPrograms /> : null}
+      <section className="pi-travel-section" id={destination.slug === "georgia" ? "route-ideas" : "programs"}>
         <Container>
           <div className="pi-travel-heading">
             <div>
-              <h2>Trips in {destination.name}</h2>
+              <h2>{destination.slug === "georgia" ? "More Georgia route ideas" : `Trips in ${destination.name}`}</h2>
               <p>{destination.slug === "egypt" ? "Explore private trips to Siwa and the White & Black Desert." : "Preview the routes we’re developing."}</p>
             </div>
             <Link href="/travel-calendar#groups">Group trip dates <span aria-hidden="true">↗</span></Link>
