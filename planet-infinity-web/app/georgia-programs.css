@@ -1,0 +1,19 @@
+.pi-georgia-programs { scroll-margin-top:90px; }
+.pi-georgia-review { margin:0 0 32px;max-width:none;border-left:4px solid var(--country-accent); }
+.pi-georgia-card { overflow:hidden; }
+.pi-georgia-card > img { width:calc(100% + 56px);max-width:none;height:200px;object-fit:cover;margin:-28px -28px 20px; }
+.pi-georgia-card .pi-georgia-scope { font-weight:700;color:var(--country-accent); }
+.pi-georgia-prices { margin:16px 0 0; }
+.pi-georgia-prices > div { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--pi-line); }
+.pi-georgia-prices dt { font-size:13px; }
+.pi-georgia-prices dd { margin:0;font-size:24px;font-weight:700;white-space:nowrap; }
+.pi-georgia-card .pi-georgia-small { font-size:12px;line-height:1.6;color:var(--pi-soft); }
+.pi-georgia-links { display:grid;gap:12px;margin-top:auto;padding-top:24px;font-size:13px; }
+.pi-georgia-links a { text-underline-offset:4px;min-height:32px; }
+.pi-georgia-modes { display:grid;grid-template-columns:1fr 1fr;gap:24px; }
+.pi-georgia-modes h3 { font:700 28px/1.2 var(--pi-display);margin:0 0 16px; }
+.pi-georgia-modes .pi-btn { margin-top:24px; }
+.pi-georgia-credits { margin-top:32px;font-size:12px;line-height:1.8;color:var(--pi-soft); }
+.pi-georgia-credits summary { cursor:pointer;min-height:44px; }
+.pi-georgia-credits a:focus-visible,.pi-georgia-links a:focus-visible { outline:3px solid var(--pi-ink);outline-offset:4px; }
+@media(max-width:700px) { .pi-georgia-modes { grid-template-columns:1fr;gap:0; } }
