@@ -1,3 +1,4 @@
+import { MOROCCO_CATALOG } from "./morocco-programs";
 import { JORDAN_CATALOG } from "./jordan-programs";
 /** Editorial catalog, separate from bookable inventory. Never infer availability from these records. */
 export type Destination = { slug: string; name: string; theme: string; description: string; places: readonly string[] };
@@ -28,9 +29,7 @@ export const TRAVEL_PROGRAMS: TravelProgram[] = [
   program("egypt", "dahab", "Dahab", "Red Sea escapes at your own pace, in preparation.", []),
   program("egypt", "cairo-giza", "Cairo & Giza", "City and heritage day-tour ideas, in preparation.", []),
   ...JORDAN_CATALOG,
-  program("morocco", "marrakech-atlas", "Marrakech & Atlas", "Medina stories and mountain landscapes.", ["Marrakech", "Atlas Mountains"]),
-  program("morocco", "sahara", "Sahara Journey", "A desert route to shape with a local supplier.", ["Desert landscapes", "Route and overnight stops to confirm"]),
-  program("morocco", "chefchaouen", "Chefchaouen Discovery", "An idea for a slower northern Morocco journey.", ["Chefchaouen", "Local exploration"]),
+  ...MOROCCO_CATALOG,
   program("georgia", "tbilisi-kazbegi", "Tbilisi & Kazbegi", "City discovery and mountain horizons.", ["Tbilisi", "Kazbegi"]),
   program("georgia", "gudauri", "Gudauri Mountains", "A mountain escape with seasonal activities to confirm.", ["Gudauri", "Season-dependent experiences"]),
   program("georgia", "batumi", "Batumi Extension", "A coastal chapter for a custom Georgia itinerary.", ["Batumi", "Black Sea coast"]),
