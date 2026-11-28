@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { MOROCCO_PROGRAMS } from "@/content/morocco-programs";
+import { MoroccoProgramCard } from "./MoroccoPrograms";
 import Image from "next/image";
 import { Container } from "./Container";
 import { GalleryLightbox } from "./GalleryLightbox";
@@ -64,6 +66,8 @@ export function DestinationGrid({ placement = "directory" }: { placement?: "dire
   );
 }
 export function ProgramCard({ program, destination }: { program: TravelProgram; destination: Destination }) {
+  const morocco = destination.slug === "morocco" ? MOROCCO_PROGRAMS.find(p => p.slug === program.slug) : undefined;
+  if (morocco) return <MoroccoProgramCard program={morocco}/>;
   const inner = <><p className="pi-travel-status">{program.status === "enquiry" ? "Private trip" : "In development"}</p><h3>{program.title}</h3><p>{program.summary}</p><div className="pi-program-card__foot"><span>{program.status === "enquiry" ? "View trip" : ""}</span>{program.status === "enquiry" ? <span aria-hidden="true">↗</span> : null}</div></>;
   return program.status === "enquiry" ? <Link className="pi-program-card" href={`/destinations/${destination.slug}/${program.slug}`}>{inner}</Link> : <article className="pi-program-card pi-program-card--soon">{inner}</article>;
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MoroccoCollectionNote } from "@/components/MoroccoPrograms";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Container } from "@/components/Container";
@@ -57,10 +58,11 @@ export default async function DestinationPage({ params }: Props) {
           <div className="pi-travel-heading">
             <div>
               <h2>Trips in {destination.name}</h2>
-              <p>{destination.slug === "egypt" ? "Explore private trips to Siwa and the White & Black Desert." : "Preview the routes we’re developing."}</p>
+              <p>{destination.slug === "morocco" ? "Four journeys, from the Atlantic coast to the royal cities and Sahara. Explore provisional itineraries and request your dates." : destination.slug === "egypt" ? "Explore private trips to Siwa and the White & Black Desert." : "Preview the routes we’re developing."}</p>
             </div>
-            <Link href="/travel-calendar#groups">Group trip dates <span aria-hidden="true">↗</span></Link>
+            {destination.slug === "morocco" ? <Link href="/travel-enquiry">Request a Morocco journey <span aria-hidden="true">↗</span></Link> : <Link href="/travel-calendar#groups">Group trip dates <span aria-hidden="true">↗</span></Link>}
           </div>
+          {destination.slug === "morocco" ? <MoroccoCollectionNote/> : null}
           <div className="pi-program-grid">
             {programs.map((program) => <ProgramCard key={program.slug} program={program} destination={destination} />)}
           </div>

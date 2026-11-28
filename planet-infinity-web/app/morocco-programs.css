@@ -1,0 +1,20 @@
+.pi-country-morocco .pi-program-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.pi-morocco-card { min-width:0; }
+.pi-morocco-collection-note { margin-bottom:32px; }
+.pi-morocco-card h3 a { color:inherit;text-decoration:none; }
+.pi-morocco-card h3 a:hover { text-decoration:underline; }
+.pi-morocco-card .pi-travel-photo img { aspect-ratio:3 / 2; }
+.pi-morocco-photo figcaption { overflow-wrap:anywhere; }
+.pi-morocco-price { display:grid;gap:7px;margin:16px 0; }
+.pi-morocco-price strong { font-size:24px;line-height:1.3; }
+.pi-morocco-price span { font-size:13px;line-height:1.6;color:var(--pi-soft); }
+.pi-morocco-card__actions { display:flex;flex-direction:column;align-items:flex-start;gap:16px;margin-top:auto;padding-top:20px; }
+.pi-morocco-card__actions > a:first-child { min-height:44px;display:flex;align-items:center;gap:12px;font-weight:700; }
+.pi-morocco-pending { border-left:3px solid var(--country-accent);padding-left:16px; }
+.pi-morocco-pdf-pending { font-size:13px;color:var(--pi-soft);line-height:1.6; }
+.pi-morocco-itinerary { list-style:none;padding:0; }
+.pi-morocco-itinerary li p { margin-bottom:0;line-height:1.8; }
+.pi-country-morocco .pi-travel-facts dd { line-height:1.7;font-weight:500;overflow-wrap:anywhere; }
+.pi-country-morocco .pi-travel-detail { margin-top:32px; }
+.pi-country-morocco a:focus-visible { outline:3px solid var(--pi-ink);outline-offset:4px; }
+@media(max-width:640px) { .pi-country-morocco .pi-program-grid { grid-template-columns:1fr; }.pi-morocco-card { padding:20px; }.pi-morocco-card__actions { align-items:stretch; }.pi-morocco-card__actions .pi-btn { white-space:normal;text-align:center; } }

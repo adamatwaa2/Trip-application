@@ -1,3 +1,5 @@
+import { MOROCCO_CATALOG } from "./morocco-programs";
+
 /** Editorial catalog, separate from bookable inventory. Never infer availability from these records. */
 export type Destination = { slug: string; name: string; theme: string; description: string; places: readonly string[] };
 export type TravelProgram = {
@@ -18,6 +20,7 @@ export const DESTINATIONS: Destination[] = [
 ];
 const program = (destination: string, slug: string, title: string, summary: string, ideas: string[], status: TravelProgram["status"] = "coming-soon"): TravelProgram => ({ destination, slug, title, summary, ideas, status, startingPoint: null, duration: null, supplier: { documents: [], reviewedAt: null }, gallery: [], quote: null });
 export const TRAVEL_PROGRAMS: TravelProgram[] = [
+  ...MOROCCO_CATALOG,
   program("egypt", "siwa", "Siwa Oasis", "Salt-lake landscapes, oasis culture and desert time, shaped around your pace.", ["Salt lakes & oasis landscapes", "Local heritage & slow exploration", "Desert experiences, subject to arrangements"], "enquiry"),
   program("egypt", "white-black-desert", "White & Black Desert", "A journey into Egypt’s contrasting desert landscapes, with your own dates and a tailored route.", ["White Desert chalk landscapes", "Black Desert scenery", "Camping options to discuss with the supplier"], "enquiry"),
   program("egypt", "fayoum", "Fayoum", "Day escapes and overnight ideas around the oasis.", []),
@@ -29,9 +32,6 @@ export const TRAVEL_PROGRAMS: TravelProgram[] = [
   program("jordan", "petra-wadi-rum", "Petra & Wadi Rum", "Heritage and desert exploration.", ["Petra", "Wadi Rum"]),
   program("jordan", "amman-discovery", "Amman & Beyond", "City culture and a custom onward route.", ["Amman", "A tailored onward journey"]),
   program("jordan", "aqaba", "Aqaba Escape", "A Red Sea extension at your own pace.", ["Aqaba", "Coastal time"]),
-  program("morocco", "marrakech-atlas", "Marrakech & Atlas", "Medina stories and mountain landscapes.", ["Marrakech", "Atlas Mountains"]),
-  program("morocco", "sahara", "Sahara Journey", "A desert route to shape with a local supplier.", ["Desert landscapes", "Route and overnight stops to confirm"]),
-  program("morocco", "chefchaouen", "Chefchaouen Discovery", "An idea for a slower northern Morocco journey.", ["Chefchaouen", "Local exploration"]),
   program("georgia", "tbilisi-kazbegi", "Tbilisi & Kazbegi", "City discovery and mountain horizons.", ["Tbilisi", "Kazbegi"]),
   program("georgia", "gudauri", "Gudauri Mountains", "A mountain escape with seasonal activities to confirm.", ["Gudauri", "Season-dependent experiences"]),
   program("georgia", "batumi", "Batumi Extension", "A coastal chapter for a custom Georgia itinerary.", ["Batumi", "Black Sea coast"]),
