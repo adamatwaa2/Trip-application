@@ -6,18 +6,11 @@ Updated the existing Planet Infinity Next.js website, whose canonical origin is 
 
 Read the full original supplier attachment, `Explore-Morocco-DMC_B2B-Group-Programmes_11-1.pdf`, from the referenced Morocco conversation. The original stays outside the repository and public files. Public itinerary copy uses its proposed longest versions (9, 9, 7 and 7 days respectively), with shorter-version distinctions. All details remain provisional. The ambiguous 5-day Sahara and Northern Morocco day-by-day schedules are withheld pending supplier clarification. Starting estimates are explicitly USD 676 / 832 / 592 / 540 per person for the shortest proposed options, based on 15–18 sharing twin/double rooms; flights and visas are excluded. No costs, markups, internal pricing, ZIP files, dates or payment links were added.
 
-## Files still missing
+## Brochures recovered and linked - 2026-11-30
 
-The referenced conversation lists these generated files as `sandbox:/mnt/data/...` links, but its readable attachments expose only the supplier original. Searched the project, task documents, Downloads and temporary attachment directories; none of these four guest files were available to open or verify:
+The user supplied all four individual customer PDFs and the optional 16-page public collection from Downloads. Read all individual pages, rendered all 16 collection pages, and verified that collection page text matches the four individual files. Original files were copied unchanged into public/documents/travel/morocco/ after review; file hashes and page counts are recorded in morocco-brochure-review.json. Supplier costs, margins and internal negotiation material were not present in the customer editions. The internal pricing PDF was never copied into the project.
 
-- Planet_Infinity_Morocco_Surf_Ocean.pdf
-- Planet_Infinity_Morocco_Imperial_Cities.pdf
-- Planet_Infinity_Morocco_Marrakech_Sahara.pdf
-- Planet_Infinity_Morocco_Northern_Morocco.pdf
-
-The optional Planet_Infinity_Morocco_Collection.pdf is also unavailable. Do not substitute the private supplier source, internal pricing PDF or all-files ZIP. Each program displays a plain brochure-unavailable notice, rather than a broken or fabricated download link.
-
-After recovery, open and review each exact PDF for internal information and itinerary ambiguity, including its illustration disclosure. Keep the 5-day schedules explicitly provisional or correct them after supplier confirmation. Put only reviewed guest PDFs under `public/documents/travel/morocco/`, then populate the corresponding `brochureUrl` in `content/morocco-programs.ts`. Verify each download before deployment. The component already renders an individual download link when that reviewed URL is present.
+All four program cards and detail pages now offer their own PDF download. The collection note offers the combined PDF. Download notices explicitly say the brochures are provisional and contain illustrations, not photographs; the two ambiguous 5-day schedules still require supplier confirmation. Supplier terms remain unfinished and enquiry-only behavior is retained.
 
 ## Photography
 
@@ -37,4 +30,4 @@ Licenses verified on Wikimedia Commons on 2026-11-28. All assets are real destin
 - Enquiry initial destination correctly reads `Northern Morocco, Morocco`, correcting the previous hardcoded Egypt suffix for non-Egypt programs.
 - Country hub browser inspection: four distinct cards, correct prices, individual itinerary and enquiry links; preserved header/footer and Morocco branding.
 - Phone viewport 390 × 844: country hub has no horizontal overflow; inspected card layout and real photographs. Sahara detail page also has seven itinerary days and no horizontal overflow at the same phone size. The booking-request link successfully opens the existing enquiry form with `Marrakech & Sahara, Morocco` prefilled. All four photographs verified loaded in the browser.
-- No live enquiry was submitted and no payment was initiated. Full guest PDF download verification is blocked by the missing files above.
+- No live enquiry was submitted and no payment was initiated. 2026-11-30: all five PDF URLs returned HTTP 200 with application/pdf and matching source SHA-256 hashes. The internal pricing PDF and all-files ZIP URLs returned 404. Downloaded the Sahara brochure using the actual mobile button; it saved successfully. New download controls have no horizontal overflow at 390px width.

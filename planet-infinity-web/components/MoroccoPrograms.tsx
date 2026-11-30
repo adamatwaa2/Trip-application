@@ -17,7 +17,7 @@ export function MoroccoPhoto({ program, eager = false }: { program: MoroccoProgr
 
 function BrochureLink({ program }: { program: MoroccoProgram }) {
   return program.brochureUrl
-    ? <a className="pi-btn pi-btn--secondary" href={program.brochureUrl} download={program.brochureFilename}>Download Program PDF</a>
+    ? <div><a className="pi-btn pi-btn--secondary" href={program.brochureUrl} download={program.brochureFilename} aria-label={`Download ${program.title} program PDF`}>Download Program PDF</a><p className="pi-morocco-pdf-pending">Provisional brochure · illustrations, not photographs.{program.confirmationNote ? " The 5-day schedule still requires supplier confirmation." : " Final services and terms require supplier confirmation."}</p></div>
     : <p className="pi-morocco-pdf-pending">Program PDF temporarily unavailable — please enquire for the reviewed brochure.</p>;
 }
 
@@ -43,7 +43,7 @@ export function MoroccoProgramCard({ program }: { program: MoroccoProgram }) {
 }
 
 export function MoroccoCollectionNote() {
-  return <div className="pi-travel-note pi-morocco-collection-note"><strong>Plan now. Confirm after a reviewed proposal.</strong><p>{MOROCCO_PRICE_BASIS}</p><p>Routes, hotels, activities and timings are provisional. The two 5-day schedules require supplier confirmation and are not presented as final itineraries. There are no confirmed departure dates or payments for these programs; a booking request creates an enquiry only.</p></div>;
+  return <div className="pi-travel-note pi-morocco-collection-note"><strong>Plan now. Confirm after a reviewed proposal.</strong><p>{MOROCCO_PRICE_BASIS}</p><p>Routes, hotels, activities and timings are provisional. The two 5-day schedules require supplier confirmation and are not presented as final itineraries. There are no confirmed departure dates or payments for these programs; a booking request creates an enquiry only.</p><p><a href="/documents/travel/morocco/Planet_Infinity_Morocco_Collection.pdf" download="Planet_Infinity_Morocco_Collection.pdf">Download all four program brochures (PDF)</a></p><p className="pi-morocco-pdf-pending">16 pages · provisional customer collection · illustrations, not photographs. The two 5-day schedules remain subject to supplier confirmation.</p></div>;
 }
 
 export function MoroccoProgramPage({ program }: { program: MoroccoProgram }) {
@@ -75,7 +75,7 @@ export function MoroccoProgramPage({ program }: { program: MoroccoProgram }) {
           <dt>Excluded</dt><dd>International flights, visa fees, optional activities, tips, personal expenses, hotel tourist taxes and meals other than stated breakfast and any confirmed desert camp dinner.</dd>
         </dl>
         <h3>Program brochure</h3><BrochureLink program={program}/>
-        <p>The earlier brochure edition uses illustrations. Any brochure supplied remains provisional until the route, services and terms have been reviewed.</p>
+        <p>The brochure uses destination-inspired illustrations. It remains provisional until the supplier confirms the route, services and terms.</p>
       </aside></div>
       <MoroccoCollectionNote/>
     </Container></section>
