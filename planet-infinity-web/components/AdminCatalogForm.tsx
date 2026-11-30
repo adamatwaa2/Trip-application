@@ -1076,6 +1076,7 @@ export function AdminCatalogForm({
 
         <div className="pi-admin-gallery-editor">
           <h3>Gallery</h3>
+          {item?.slug === "siwa-oasis" ? <p className="pi-admin-hint">Siwa gallery photos appear on the public Siwa page under Accommodation photos. Upload original, high-resolution Seliyaa or Taghaghien images here.</p> : null}
           <label>
             Mobile gallery style
             <select value={galleryLayout} onChange={(event) => setGalleryLayout(event.target.value as GalleryLayout)}>

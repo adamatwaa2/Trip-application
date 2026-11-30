@@ -44,7 +44,10 @@ function ExperienceDeck({ label, items, tone }: { label: string; items: DeckItem
 export function HomeExperienceDecks({ trips, events }: { trips: Trip[]; events: PlanetEvent[] }) {
   const tripItems: DeckItem[] = [
     ...trips.filter(trip => !findDesertJourney(trip.slug)).map((trip) => ({ id: trip.id, href: `/trips/${trip.slug}`, title: trip.title, eyebrow: trip.destination, image: trip.media.hero, imageAlt: trip.media.heroAlt ?? "", video: trip.media.video })),
-    ...DESERT_CARD_JOURNEYS.filter(journey => journey.slug !== "white-desert").map(journey => ({ id: journey.slug, href: `/trips/${journey.slug}`, title: journey.title, eyebrow: journey.destination, image: journey.hero, imageAlt: journey.destination })),
+    ...DESERT_CARD_JOURNEYS.filter(journey => journey.slug !== "white-desert").map(journey => {
+      const catalogTrip = trips.find(trip => trip.slug === journey.slug);
+      return { id: journey.slug, href: `/trips/${journey.slug}`, title: journey.title, eyebrow: journey.destination, image: catalogTrip?.media.hero ?? journey.hero, imageAlt: catalogTrip?.media.heroAlt ?? journey.destination };
+    }),
   ];
   const eventItems: DeckItem[] = events.map((event) => ({ id: event.id, href: event.media.linkedTripSlug ? `/trips/${event.media.linkedTripSlug}` : `/events/${event.slug}`, title: event.title, eyebrow: event.category, image: event.media.hero, imageAlt: event.media.heroAlt ?? "", video: event.media.video }));
   return <div className="pi-home-decks"><ExperienceDeck label="Explore Trips" items={tripItems} tone="trip" /><ExperienceDeck label="Explore Events" items={eventItems} tone="event" /></div>;

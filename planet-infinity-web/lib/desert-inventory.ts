@@ -3,11 +3,29 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createServiceClient, isSupabaseServiceConfigured } from "@/lib/supabase/service";
+import { isSafeCatalogUrl } from "@/lib/catalog-media";
 import type { DesertOffer } from "./desert-pricing";
 import type { WeeklyDepartureDay } from "./weekly-departures";
 
-export const getDesertInventory = cache(async (slug: string): Promise<{ tripId: string | null; offers: DesertOffer[]; unavailable: boolean; weeklyDepartureDay: WeeklyDepartureDay | null; weeklyDepartureStartDate: string | null }> => {
-  if (!isSupabaseConfigured()) return { tripId: null, offers: [], unavailable: true, weeklyDepartureDay: null, weeklyDepartureStartDate: null };
+export type DesertCatalogMedia = { hero?: string; heroAlt?: string; gallery?: { src: string; alt: string; type?: "image" | "video"; poster?: string }[] };
+
+const safeCatalogMedia = (value: unknown): DesertCatalogMedia | null => {
+  if (!value || typeof value !== "object") return null;
+  const media = value as Record<string, unknown>;
+  const hero = typeof media.hero === "string" && isSafeCatalogUrl(media.hero) ? media.hero : undefined;
+  const heroAlt = typeof media.heroAlt === "string" ? media.heroAlt : undefined;
+  const gallery = Array.isArray(media.gallery) ? media.gallery.flatMap(item => {
+    if (!item || typeof item !== "object") return [];
+    const image = item as Record<string, unknown>;
+    if (typeof image.src !== "string" || !isSafeCatalogUrl(image.src)) return [];
+    const poster = typeof image.poster === "string" && isSafeCatalogUrl(image.poster) ? image.poster : undefined;
+    return [{ src: image.src, alt: typeof image.alt === "string" ? image.alt : "", ...(image.type === "video" ? { type: "video" as const } : {}), ...(poster ? { poster } : {}) }];
+  }) : undefined;
+  return hero || gallery?.length ? { ...(hero ? { hero } : {}), ...(heroAlt ? { heroAlt } : {}), ...(gallery?.length ? { gallery } : {}) } : null;
+};
+
+export const getDesertInventory = cache(async (slug: string): Promise<{ tripId: string | null; offers: DesertOffer[]; unavailable: boolean; weeklyDepartureDay: WeeklyDepartureDay | null; weeklyDepartureStartDate: string | null; media: DesertCatalogMedia | null }> => {
+  if (!isSupabaseConfigured()) return { tripId: null, offers: [], unavailable: true, weeklyDepartureDay: null, weeklyDepartureStartDate: null, media: null };
   try {
     const db = await createClient();
     const slugs = slug === "white-desert" ? ["white-desert-2-days", "white-desert-3-days"] : [slug];
@@ -16,8 +34,9 @@ export const getDesertInventory = cache(async (slug: string): Promise<{ tripId: 
         .eq("slug", tripSlug).eq("is_published", true).abortSignal(AbortSignal.timeout(3000)).maybeSingle();
       return { tripSlug, data, error };
     }));
-    if (results.some(result => result.error)) return { tripId: null, offers: [], unavailable: true, weeklyDepartureDay: null, weeklyDepartureStartDate: null };
+    if (results.some(result => result.error)) return { tripId: null, offers: [], unavailable: true, weeklyDepartureDay: null, weeklyDepartureStartDate: null, media: null };
     const first = results.find(result => result.data)?.data;
+    const media = safeCatalogMedia(first?.media);
     const rawWeekday = first?.media?.weeklyDepartureDay;
     const weekdayValues = ["none", "sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
     const weeklyDepartureDay = typeof rawWeekday === "string" && weekdayValues.includes(rawWeekday) ? rawWeekday as WeeklyDepartureDay : null;
@@ -35,16 +54,16 @@ export const getDesertInventory = cache(async (slug: string): Promise<{ tripId: 
       const tripIds = results.flatMap(result => result.data?.id ? [{ id: result.data.id, tripSlug: result.tripSlug }] : []);
       const { data: bookings, error: availabilityError } = await createServiceClient().from("bookings").select("trip_id,scheduled_at,guest_count")
         .in("trip_id", tripIds.map(item => item.id)).in("status", ["pending", "confirmed"]).abortSignal(AbortSignal.timeout(3000));
-      if (availabilityError) return { tripId: null, offers: [], unavailable: true, weeklyDepartureDay, weeklyDepartureStartDate };
+      if (availabilityError) return { tripId: null, offers: [], unavailable: true, weeklyDepartureDay, weeklyDepartureStartDate, media };
       const offers = active.map(offer => {
         const tripId = tripIds.find(item => item.tripSlug === offer.tripSlug)?.id;
         const booked = (bookings ?? []).filter(b => b.trip_id === tripId && Date.parse(b.scheduled_at) === Date.parse(offer.departureAt)).reduce((sum, b) => sum + Number(b.guest_count), 0);
         return { ...offer, capacity: Math.max(0, offer.capacity - booked) };
       }).filter(offer => offer.capacity > 0);
-      return { tripId: results.length === 1 ? first?.id ?? null : null, offers, unavailable: false, weeklyDepartureDay, weeklyDepartureStartDate };
+      return { tripId: results.length === 1 ? first?.id ?? null : null, offers, unavailable: false, weeklyDepartureDay, weeklyDepartureStartDate, media };
     }
-    return { tripId: results.length === 1 ? first?.id ?? null : null, offers: [], unavailable: false, weeklyDepartureDay, weeklyDepartureStartDate };
+    return { tripId: results.length === 1 ? first?.id ?? null : null, offers: [], unavailable: false, weeklyDepartureDay, weeklyDepartureStartDate, media };
   } catch {
-    return { tripId: null, offers: [], unavailable: true, weeklyDepartureDay: null, weeklyDepartureStartDate: null };
+    return { tripId: null, offers: [], unavailable: true, weeklyDepartureDay: null, weeklyDepartureStartDate: null, media: null };
   }
 });
