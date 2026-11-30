@@ -18,6 +18,8 @@ export async function DesertJourneyCards() {
   const duneIndex = DESERT_CARD_JOURNEYS.findIndex(journey => journey.slug === "dune-siwa");
   const dune = DESERT_CARD_JOURNEYS[duneIndex];
   const duneInventory = inventories[duneIndex];
+  const storedDuneHero = duneInventory.media?.hero;
+  const duneHero = storedDuneHero?.endsWith("white-desert-night.webp") ? dune?.hero : storedDuneHero ?? dune?.hero;
   const siwa = DESERT_CARD_JOURNEYS.find(journey => journey.slug === "siwa-oasis");
   const siwaInventory = inventories[DESERT_CARD_JOURNEYS.findIndex(journey => journey.slug === "siwa-oasis")];
   const siwaSchedule = siwaInventory.weeklyDepartureDay ?? siwa?.weeklyDepartureDay ?? "none";
@@ -25,7 +27,7 @@ export async function DesertJourneyCards() {
   const firstDate = nextWeeklyDepartureDates(siwaSchedule, 1, new Date(), siwaStart)[0];
   const firstDateLabel = firstDate ? new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", dateStyle: "medium" }).format(new Date(`${firstDate}T12:00:00+02:00`)) : "";
   return <div className="pi-desert-cards">
-    {dune && duneInventory ? <div key={dune.slug} className="pi-tripcard-wrap"><DuneTripCard journey={dune} hero={duneInventory.media?.hero ?? dune.hero} heroAlt={duneInventory.media?.heroAlt ?? "White Desert at night"} documentUrl={duneInventory.media?.documentUrl} documentLabel={duneInventory.media?.documentLabel} /></div> : null}
+    {dune && duneInventory ? <div key={dune.slug} className="pi-tripcard-wrap"><DuneTripCard journey={dune} hero={duneHero ?? dune.hero} heroAlt={storedDuneHero?.endsWith("white-desert-night.webp") ? "White Desert, Egypt" : duneInventory.media?.heroAlt ?? "White Desert, Egypt"} documentUrl={duneInventory.media?.documentUrl} documentLabel={duneInventory.media?.documentLabel} /></div> : null}
     {DESERT_CARD_JOURNEYS.map((journey, index) => journey.slug === "dune-siwa" ? null : <div key={journey.slug} className="pi-tripcard-wrap"><TripCard journey={{ ...journey, hero: inventories[index].media?.hero ?? journey.hero }} scheduleLabel={journey.slug === "siwa-oasis" && siwaSchedule !== "none" ? `${weeklyDepartureLabel(siwaSchedule)} · requests from ${firstDateLabel}` : undefined} /></div>)}
   </div>;
 }

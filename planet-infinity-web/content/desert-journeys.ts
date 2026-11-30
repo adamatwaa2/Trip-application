@@ -11,7 +11,7 @@ export const DESERT_JOURNEYS: DesertJourney[] = [
   {
     slug: "dune-siwa", title: "DUNE — White Desert × Siwa", destination: "Western Desert, Egypt", duration: "6 days / 5 nights",
     summary: "White chalk, black hills and an oasis chapter. Two themed nights, each with its own rhythm.",
-    hero: photos + "white-desert-night.webp", gallery: ["white-desert", "black-desert", "siwa-oasis", "siwa-shali"],
+    hero: photos + "white-desert.webp", gallery: ["white-desert", "black-desert", "siwa-oasis", "siwa-shali"],
     tiers: [{ id: "seliyaa-huts", label: "Seliyaa Huts", startingEgp: 13400 }, { id: "seliyaa-standard", label: "Seliyaa Standard", startingEgp: 13500 }, { id: "seliyaa-deluxe", label: "Seliyaa Deluxe", startingEgp: 14700 }, { id: "taghaghien-standard", label: "Taghaghien Standard", startingEgp: 15900 }, { id: "taghaghien-lake", label: "Taghaghien Lake View", startingEgp: 17000 }, { id: "taghaghien-suite", label: "Taghaghien Suite", startingEgp: 18400 }],
     days: [
       { title: "Into the White Desert", body: "Begin the 2-day / 1-night White Desert chapter through Bahariya and the Black Desert. Camp overnight; DUNE Night I — The Sand Signal is planned for an approved desert setting." },

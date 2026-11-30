@@ -76,6 +76,12 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function TripPage({ params }: Params) {
   const { slug } = await params;
   const journey = findDesertJourney(slug);
+  // DUNE has its own legacy editorial experience. Keep /trips/dune-siwa on
+  // that page instead of letting the general desert journey renderer take it.
+  if (slug === "dune-siwa") {
+    const world = await getUpcomingWorld("dune-siwa", "trip");
+    if (world) return <UpcomingExperiencePage world={world} />;
+  }
   if (journey) return <DesertJourneyPage journey={journey} />;
   const [{ trip, archived }, copy] = await Promise.all([getTripPageData(slug), getSiteCopy()]);
   if (archived) return <TripContinuityPage trip={archived} />;
