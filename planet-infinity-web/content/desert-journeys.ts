@@ -2,7 +2,7 @@ export type DesertJourney = {
   slug: string; title: string; destination: string; duration: string; summary: string;
   hero: string; gallery: string[]; tiers: { id: string; label: string; startingEgp: number; property?: string }[];
   days: { title: string; body: string }[]; included: string[]; excluded: string[];
-  variants?: { slug: string; title: string; duration: string; startingEgp: number; summary: string }[];
+  variants?: { slug: string; title: string; duration: string; startingEgp: number; earlyBirdEgp?: number; summary: string }[];
   weeklyDepartureDay?: import("@/lib/weekly-departures").WeeklyDepartureDay;
 };
 const photos = "/media/dune/destinations/";
@@ -26,7 +26,7 @@ export const DESERT_JOURNEYS: DesertJourney[] = [
     destination: "Bahariya & White Desert, Egypt", duration: `${days} days / ${days - 1} ${days === 2 ? "night" : "nights"}`,
     summary: days === 2 ? "One night under the stars, with White Desert chalk landscapes and the Black Desert along the way." : "More time among the chalk formations, two camping nights and an optional Djara extension.",
     hero: photos + "white-desert.webp", gallery: ["white-desert", "black-desert", "white-desert-night"],
-    tiers: [{ id: "camp", label: "Desert camping", startingEgp: days === 2 ? 5500 : 6500 }],
+    tiers: [{ id: "camp", label: "Desert camping", startingEgp: days === 2 ? 5500 : 6800 }],
     days: [
       { title: "Bahariya / Black Desert / camp", body: "Start from Bahariya, meet your desert crew and explore contrasting black hills and white chalk landscapes. Overnight camping. The final route, meals and equipment are confirmed in your proposal." },
       ...(days === 3 ? [{ title: "A deeper desert day", body: "A second day to explore and camp. Djara Cave may be requested only on this 3-day program: EGP 7,000 per vehicle, minimum 4 travelers, with vehicle capacity and route confirmation required." }] : []),
@@ -64,7 +64,7 @@ export const WHITE_DESERT_JOURNEY: DesertJourney = {
   tiers: [{ id: "camp", label: "Desert camping", startingEgp: 5500 }],
   variants: [
     { slug: "white-desert-2-days", title: "2 days / 1 night", duration: "2 days / 1 night", startingEgp: 5500, summary: "One camping night, White Desert chalk formations and the Black Desert." },
-    { slug: "white-desert-3-days", title: "3 days / 2 nights", duration: "3 days / 2 nights", startingEgp: 6500, summary: "Two camping nights, with an optional Djara extension after confirmation." },
+    { slug: "white-desert-3-days", title: "3 days / 2 nights", duration: "3 days / 2 nights", startingEgp: 6800, earlyBirdEgp: 6500, summary: "Two camping nights, with an optional Djara extension after confirmation." },
   ],
   days: [
     { title: "Bahariya / Black Desert / camp", body: "Meet your desert crew and explore contrasting black hills and white chalk landscapes. The two-day program returns after sunrise; the three-day program continues for a second camping night." },
