@@ -74,7 +74,7 @@ export const WHITE_DESERT_JOURNEY: DesertJourney = {
   included: ["Choose either 2 days / 1 night or 3 days / 2 nights", "The approved offer states the camping nights, route, meals, equipment and transfer basis"],
   excluded: ["Cairo transfer unless selected and not already included", "Djara Cave unless confirmed for the 3-day program", "Any item outside the written offer"],
 };
-export const DESERT_CARD_JOURNEYS = [WHITE_DESERT_JOURNEY, DESERT_JOURNEYS[3]];
+export const DESERT_CARD_JOURNEYS = [DESERT_JOURNEYS[0], WHITE_DESERT_JOURNEY, DESERT_JOURNEYS[3]];
 export const findDesertJourney = (slug: string) => slug === WHITE_DESERT_JOURNEY.slug ? WHITE_DESERT_JOURNEY : DESERT_JOURNEYS.find(j => j.slug === slug);
 export const DESERT_PHOTOS = photos;
 

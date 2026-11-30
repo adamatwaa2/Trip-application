@@ -5,6 +5,8 @@ import { DemoBadge } from "./DemoBadge";
 import { MediaBlock } from "./MediaBlock";
 import { Placeholder } from "./Placeholder";
 import { Price } from "./Price";
+import { Pill } from "./Pill";
+import type { DesertJourney } from "@/content/desert-journeys";
 
 /**
  * Card anatomy (PI-WB-002, Plate 06): image first, mono meta row of at most
@@ -16,39 +18,45 @@ import { Price } from "./Price";
  * mentions seats, never shows a booking control, and never assumes two trips
  * are booked the same way. The detail page decides.
  */
-export function TripCard({ trip }: { trip: Trip }) {
+export function TripCard({ trip, journey, scheduleLabel }: { trip?: Trip; journey?: DesertJourney; scheduleLabel?: string }) {
+  if (!trip && !journey) return null;
+  const title = journey?.title ?? trip!.title;
+  const destination = journey?.destination ?? trip!.destination;
+  const duration = journey?.duration ?? trip!.duration;
+  const summary = journey?.summary ?? trip!.shortDescription;
+  const hero = journey?.hero ?? trip!.media.hero;
+  const href = `/trips/${journey?.slug ?? trip!.slug}`;
   return (
-    <Card href={`/trips/${trip.slug}`} className="pi-tripcard">
+    <Card href={href} className="pi-tripcard">
       <MediaBlock
-        src={trip.media.hero}
-        alt={trip.media.heroAlt ?? ""}
+        src={hero}
+        alt={journey?.destination ?? trip?.media.heroAlt ?? ""}
         ratio="3-2"
-        emptyLabel={trip.destination}
+        emptyLabel={destination}
       />
       <div className="pi-card__body">
         <p className="pi-card__meta">
-          {trip.destination}
+          {destination}
           <span aria-hidden="true"> · </span>
-          {trip.duration ?? <Placeholder id="tripDuration" label="Duration not set" />}
+          {duration ?? <Placeholder id="tripDuration" label="Duration not set" />}
         </p>
 
-        <h3 className="pi-card__title">{trip.title}</h3>
-        <p className="pi-card__summary">{trip.shortDescription}</p>
+        <h3 className="pi-card__title">{title}</h3>
+        <p className="pi-card__summary">{summary}</p>
+        {scheduleLabel ? <p className="pi-card__meta">{scheduleLabel}</p> : null}
 
-        {trip.isDemo ? (
+        {trip?.isDemo ? (
           <p className="pi-card__flags">
             <DemoBadge />
           </p>
         ) : null}
 
         <div className="pi-card__foot">
-          <Price
-            egp={trip.priceEgp}
-            usd={trip.priceUsd}
-            currency={trip.currency}
-            unit={trip.priceUnit ?? "per person"}
-          />
-          <AvailabilityPill state={trip.availability} />
+          {journey?.variants?.length ? <div className="pi-card__journey-prices">{journey.variants.map(variant => <span key={variant.slug}><small>{variant.duration}</small><Price egp={variant.earlyBirdEgp ?? variant.startingEgp} unit={variant.earlyBirdEgp ? "early bird / person" : "per person"} />{variant.earlyBirdEgp ? <small>Regular {variant.startingEgp.toLocaleString("en-US")} EGP</small> : null}</span>)}</div>
+            : journey?.slug === "siwa-oasis" ? <div className="pi-card__journey-prices"><span><small>Seliyaa · from</small><Price egp={7400} unit="per person · estimate" /></span><span><small>Taghaghien Island · from</small><Price egp={9900} unit="per person · estimate" /></span></div>
+            : journey ? <Price egp={journey.tiers[0]?.startingEgp} unit="per person · estimate" />
+            : <Price egp={trip!.priceEgp} usd={trip!.priceUsd} currency={trip!.currency} unit={trip!.priceUnit ?? "per person"} />}
+          {journey ? <Pill tone="neutral">Choose options</Pill> : <AvailabilityPill state={trip!.availability} />}
         </div>
       </div>
     </Card>

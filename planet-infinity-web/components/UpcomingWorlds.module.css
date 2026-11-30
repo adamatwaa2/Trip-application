@@ -20,7 +20,6 @@
 .cardBody>p:not(.cardWindow){font:400 14px/1.7 var(--font-jakarta),sans-serif;margin:0}
 .channels{display:block;font:600 11px/1.7 var(--font-jakarta),sans-serif;margin-top:18px;color:#52636d}
 .cardBody strong{display:flex;justify-content:space-between;gap:12px;font:700 13px/1.6 var(--font-jakarta),sans-serif;margin-top:22px;padding-top:16px;border-top:1px solid var(--pi-line,#dce6ec)}
-.tripCard{height:100%;display:grid;grid-template-rows:auto 1fr}.tripCard .cardBody{display:flex;flex-direction:column}.cardActions{display:grid;gap:9px;margin-top:auto;padding-top:16px}.cardActions a{color:var(--pi-ink,#0f1e28);font:700 12px/1.6 var(--font-jakarta),sans-serif;text-underline-offset:3px}.cardActions a:first-child{display:flex;justify-content:space-between;border-top:1px solid var(--pi-line,#dce6ec);padding-top:14px;margin-top:5px}
 .page{background:var(--pi-ivory,#fdf8f1);color:var(--pi-ink,#0f1e28);overflow-x:clip;font-family:var(--font-jakarta),sans-serif}
 .hero{background:var(--world-surface);color:var(--world-ink);position:relative;isolation:isolate;min-height:610px;display:grid;align-items:center;overflow:hidden}
 .hero>.art{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;z-index:-1}

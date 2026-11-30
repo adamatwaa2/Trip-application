@@ -7,6 +7,7 @@ import { useRef, useState, type CSSProperties } from "react";
 import type { PlanetEvent } from "@/content/events";
 import type { Trip } from "@/content/trips";
 import { HeroVideo } from "./HeroVideo";
+import { DESERT_CARD_JOURNEYS, findDesertJourney } from "@/content/desert-journeys";
 
 type DeckItem = { id: string; href: string; title: string; eyebrow: string; image?: string; imageAlt: string; video?: string };
 
@@ -41,7 +42,10 @@ function ExperienceDeck({ label, items, tone }: { label: string; items: DeckItem
 }
 
 export function HomeExperienceDecks({ trips, events }: { trips: Trip[]; events: PlanetEvent[] }) {
-  const tripItems: DeckItem[] = trips.map((trip) => ({ id: trip.id, href: `/trips/${trip.slug}`, title: trip.title, eyebrow: trip.destination, image: trip.media.hero, imageAlt: trip.media.heroAlt ?? "", video: trip.media.video }));
+  const tripItems: DeckItem[] = [
+    ...trips.filter(trip => !findDesertJourney(trip.slug)).map((trip) => ({ id: trip.id, href: `/trips/${trip.slug}`, title: trip.title, eyebrow: trip.destination, image: trip.media.hero, imageAlt: trip.media.heroAlt ?? "", video: trip.media.video })),
+    ...DESERT_CARD_JOURNEYS.map(journey => ({ id: journey.slug, href: `/trips/${journey.slug}`, title: journey.title, eyebrow: journey.destination, image: journey.hero, imageAlt: journey.destination })),
+  ];
   const eventItems: DeckItem[] = events.map((event) => ({ id: event.id, href: event.media.linkedTripSlug ? `/trips/${event.media.linkedTripSlug}` : `/events/${event.slug}`, title: event.title, eyebrow: event.category, image: event.media.hero, imageAlt: event.media.heroAlt ?? "", video: event.media.video }));
   return <div className="pi-home-decks"><ExperienceDeck label="Explore Trips" items={tripItems} tone="trip" /><ExperienceDeck label="Explore Events" items={eventItems} tone="event" /></div>;
 }
