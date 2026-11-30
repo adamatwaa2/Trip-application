@@ -1,6 +1,6 @@
 export type DesertJourney = {
   slug: string; title: string; destination: string; duration: string; summary: string;
-  hero: string; gallery: string[]; tiers: { id: string; label: string; startingEgp: number }[];
+  hero: string; gallery: string[]; tiers: { id: string; label: string; startingEgp: number; property?: string }[];
   days: { title: string; body: string }[]; included: string[]; excluded: string[];
   variants?: { slug: string; title: string; duration: string; startingEgp: number; summary: string }[];
   weeklyDepartureDay?: import("@/lib/weekly-departures").WeeklyDepartureDay;
@@ -35,11 +35,20 @@ export const DESERT_JOURNEYS: DesertJourney[] = [
   })),
   {
     slug: "siwa-oasis", title: "Siwa Oasis", destination: "Siwa, Egypt", duration: "4 days / 3 nights",
-    summary: "Salt lakes, old streets and time to slow down. Choose your Seliyaa stay or an island chapter at Taghaghien.",
+    summary: "Salt lakes, old streets and time to slow down. Choose Seliyaa or Taghaghien Island Resort.",
     hero: photos + "siwa-oasis.webp", gallery: ["siwa-oasis", "siwa-shali"],
-    tiers: [{ id: "seliyaa-huts", label: "Seliyaa Huts", startingEgp: 7400 }, { id: "seliyaa-standard", label: "Seliyaa Standard", startingEgp: 7600 }, { id: "seliyaa-deluxe", label: "Seliyaa Deluxe", startingEgp: 8800 }, { id: "taghaghien-rooftop", label: "Taghaghien Rooftop", startingEgp: 9900 }, { id: "taghaghien-standard", label: "Taghaghien Standard Hut", startingEgp: 9900 }, { id: "taghaghien-lake", label: "Taghaghien Lake View", startingEgp: 11000 }, { id: "taghaghien-suite", label: "Taghaghien Suite", startingEgp: 12400 }],
+    tiers: [
+      { id: "seliyaa-huts", label: "Huts", startingEgp: 7400, property: "Seliyaa" },
+      { id: "seliyaa-standard", label: "Standard", startingEgp: 7600, property: "Seliyaa" },
+      { id: "seliyaa-deluxe", label: "Deluxe", startingEgp: 8800, property: "Seliyaa" },
+      { id: "taghaghien-rooftop", label: "Sunlink Rooftop", startingEgp: 9900, property: "Taghaghien Island Resort" },
+      { id: "taghaghien-bungalow", label: "Hut Bungalow", startingEgp: 9900, property: "Taghaghien Island Resort" },
+      { id: "taghaghien-suite-balcony", label: "Suite Balcony", startingEgp: 12400, property: "Taghaghien Island Resort" },
+      { id: "taghaghien-standard", label: "Hut Standard", startingEgp: 9900, property: "Taghaghien Island Resort" },
+      { id: "taghaghien-lake", label: "Hut Lake View", startingEgp: 11000, property: "Taghaghien Island Resort" },
+    ],
     days: [
-      { title: "Arrive / meet the oasis", body: "Check into your selected Seliyaa or Taghaghien room. A first evening to meet the people sharing your trip." },
+      { title: "Arrive / meet the oasis", body: "Check into your selected Seliyaa stay or Taghaghien Island Resort room. A first evening to meet the people sharing your trip." },
       { title: "Salt lakes / Siwa stories", body: "Proposed salt-lake and local heritage visits. The final sequence, entry fees and operating conditions are confirmed before payment." },
       { title: "Slow down / optional safari", body: "Choose oasis time or request the optional safari at a provisional EGP 1,500 per person. Third night at your selected property." },
       { title: "One last morning / return", body: "Check out and return using the transport arrangements listed in your approved offer." },
@@ -73,6 +82,7 @@ export const DESERT_PHOTOS = photos;
 export const SIWA_ESTIMATES: Record<string, Record<number, number>> = {
   "seliyaa-huts": { 1: 8400, 2: 7400 }, "seliyaa-standard": { 1: 9700, 2: 7900, 3: 7800, 4: 7600 },
   "seliyaa-deluxe": { 1: 11400, 2: 8900, 3: 8800 },
-  "taghaghien-rooftop": { 1: 12700, 2: 10400, 3: 9900 }, "taghaghien-standard": { 1: 12700, 2: 10400, 3: 9900 },
-  "taghaghien-lake": { 1: 13800, 2: 11500, 3: 11000 }, "taghaghien-suite": { 1: 15700, 2: 13400, 3: 12400 },
+  "taghaghien-rooftop": { 1: 12700, 2: 10400, 3: 9900 }, "taghaghien-bungalow": { 1: 12700, 2: 10400, 3: 9900 },
+  "taghaghien-suite-balcony": { 1: 15700, 2: 13400, 3: 12400 }, "taghaghien-standard": { 1: 12700, 2: 10400, 3: 9900 },
+  "taghaghien-lake": { 1: 13800, 2: 11500, 3: 11000 },
 };

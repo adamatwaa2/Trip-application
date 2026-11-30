@@ -5,10 +5,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 /** `controls=false` for a small glance card: it just autoplays muted, no
  * on-video buttons — the sound/pause overlay only earns its space on a
  * dedicated, larger hero (a trip's or event's own page). */
-export function HeroVideo({ src, poster, label, controls = true, preload = "auto" }: { src: string; poster?: string; label: string; controls?: boolean; preload?: "auto" | "metadata" }) {
+export function HeroVideo({ src, poster, label, controls = true, preload = "none" }: { src: string; poster?: string; label: string; controls?: boolean; preload?: "auto" | "metadata" | "none" }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
   const [paused, setPaused] = useState(true);
+  const [inView, setInView] = useState(false);
 
   const playVideo = useCallback(() => {
     const video = ref.current;
@@ -23,33 +24,28 @@ export function HeroVideo({ src, poster, label, controls = true, preload = "auto
     const video = ref.current;
     if (!video) return;
     setPaused(true);
+    const observer = new IntersectionObserver(([entry]) => {
+      setInView(entry.isIntersecting);
+      if (entry.isIntersecting && !document.hidden) {
+        video.preload = "auto";
+        void video.play().catch(() => setPaused(true));
+      } else {
+        video.pause();
+      }
+    }, { rootMargin: "120px", threshold: 0.05 });
+    observer.observe(video);
     setMuted(true);
     // Set both properties before the first attempt. This matters on iOS Safari,
     // which only permits unattended playback when the element is already muted.
     video.defaultMuted = true;
     video.muted = true;
-    // Mobile Safari can reject the first attempt while the element hydrates or
-    // before enough bytes arrive. Retry while loading, and again after the
-    // visitor's first gesture (which also satisfies strict power/data modes).
-    const retry = () => {
-      if (!document.hidden) playVideo();
-    };
-    const retryWhenVisible = () => retry();
-    const retryTimers = [0, 160, 500, 1200].map((delay) => window.setTimeout(retry, delay));
-    video.addEventListener("loadeddata", retry);
-    video.addEventListener("canplay", retry);
-    document.addEventListener("visibilitychange", retryWhenVisible);
-    document.addEventListener("pointerdown", retry, { passive: true });
-    document.addEventListener("touchstart", retry, { passive: true });
+    const onVisibility = () => { if (document.hidden) video.pause(); else if (inView) playVideo(); };
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
-      retryTimers.forEach((timer) => window.clearTimeout(timer));
-      video.removeEventListener("loadeddata", retry);
-      video.removeEventListener("canplay", retry);
-      document.removeEventListener("visibilitychange", retryWhenVisible);
-      document.removeEventListener("pointerdown", retry);
-      document.removeEventListener("touchstart", retry);
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [playVideo, src]);
+  }, [playVideo, src, inView]);
 
   const toggleSound = () => {
     const nextMuted = !muted;
@@ -72,11 +68,11 @@ export function HeroVideo({ src, poster, label, controls = true, preload = "auto
         className="pi-media__video"
         src={src}
         poster={poster}
-        autoPlay
+        autoPlay={inView}
         loop
         muted={muted}
         playsInline
-        preload={preload}
+        preload={inView ? preload : "none"}
         controls={false}
         aria-label={label}
         onPlaying={() => setPaused(false)}
