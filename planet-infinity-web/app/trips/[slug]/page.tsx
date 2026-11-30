@@ -38,12 +38,14 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const journey = findDesertJourney(slug);
   if (journey) {
     const inventory = await getDesertInventory(slug);
-    const hero = inventory.media?.hero ?? journey.hero;
+    const usesOldDuneNightImage = slug === "dune-siwa" && inventory.media?.hero?.endsWith("white-desert-night.webp");
+    const hero = usesOldDuneNightImage ? journey.hero : inventory.media?.hero ?? journey.hero;
+    const heroAlt = usesOldDuneNightImage ? "White Desert, Egypt" : inventory.media?.heroAlt ?? journey.destination;
     return {
     title: journey.title,
     description: journey.summary,
     alternates: { canonical: `/trips/${slug}` },
-    openGraph: { title: `${journey.title} · Planet Infinity`, description: journey.summary, url: `/trips/${slug}`, images: [{ url: hero, width: 1200, height: 800, alt: inventory.media?.heroAlt ?? journey.destination }] },
+    openGraph: { title: `${journey.title} · Planet Infinity`, description: journey.summary, url: `/trips/${slug}`, images: [{ url: hero, width: 1200, height: 800, alt: heroAlt }] },
     twitter: { card: "summary_large_image", title: `${journey.title} · Planet Infinity`, description: journey.summary, images: [hero] },
   };
   }
