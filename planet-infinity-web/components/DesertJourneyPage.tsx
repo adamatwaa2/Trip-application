@@ -9,6 +9,7 @@ import { Card } from "./Card";
 import { CatalogDocumentCard } from "./CatalogDocumentCard";
 import { Price } from "./Price";
 import { Pill } from "./Pill";
+import { DuneTripCard } from "./DuneTripCard";
 import { DESERT_CARD_JOURNEYS, DESERT_PHOTOS, SIWA_ESTIMATES, type DesertJourney } from "@/content/desert-journeys";
 import { getDesertInventory } from "@/lib/desert-inventory";
 import { nextWeeklyDepartureDates, weeklyDepartureLabel, type WeeklyDepartureDay } from "@/lib/weekly-departures";
@@ -17,7 +18,7 @@ import "@/app/desert-journeys.css";
 export async function DesertJourneyCards() {
   const siwaInventory = await getDesertInventory("siwa-oasis");
   const siwaSchedule = siwaInventory.weeklyDepartureDay ?? DESERT_CARD_JOURNEYS.find(journey => journey.slug === "siwa-oasis")?.weeklyDepartureDay ?? "none";
-  return <div className="pi-desert-cards">{DESERT_CARD_JOURNEYS.map(journey => <Card key={journey.slug} href={`/trips/${journey.slug}`} className="pi-tripcard">
+  return <div className="pi-desert-cards"><DuneTripCard />{DESERT_CARD_JOURNEYS.map(journey => <Card key={journey.slug} href={`/trips/${journey.slug}`} className="pi-tripcard">
     <MediaBlock src={journey.hero} alt={journey.destination} ratio="3-2" />
     <div className="pi-card__body"><p className="pi-card__meta">{journey.destination} · {journey.duration}</p><h3 className="pi-card__title">{journey.title}</h3><p className="pi-card__summary">{journey.summary}</p>{journey.variants?.length ? <p className="pi-card__meta">2 days / 1 night · 3 days / 2 nights</p> : null}{journey.slug === "siwa-oasis" && siwaSchedule !== "none" ? <p className="pi-card__meta">{weeklyDepartureLabel(siwaSchedule)} · requests</p> : null}<div className={`pi-card__foot ${journey.variants?.length || journey.slug === "siwa-oasis" ? "pi-desert-card__foot--prices" : ""}`}>
       {journey.variants?.length ? <div className="pi-desert-card__prices" aria-label="Indicative price by White Desert program">{journey.variants.map(variant => <span key={variant.slug}><small>{variant.duration}</small><Price egp={variant.earlyBirdEgp ?? variant.startingEgp} unit={variant.earlyBirdEgp ? "early bird · per person" : "per person · estimate"} />{variant.earlyBirdEgp ? <small>Standard working estimate: {variant.startingEgp.toLocaleString("en-US")} EGP</small> : null}</span>)}</div> : journey.slug === "siwa-oasis" ? <div className="pi-desert-card__prices" aria-label="Indicative price by Siwa property"><span><small>Seliyaa · from</small><Price egp={7400} unit="per person · estimate" /></span><span><small>Taghaghien Island · from</small><Price egp={9900} unit="per person · estimate" /></span></div> : <Price egp={journey.tiers[0]?.startingEgp} unit="per person · estimate" />}

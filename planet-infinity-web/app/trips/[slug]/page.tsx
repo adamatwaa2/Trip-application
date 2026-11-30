@@ -35,7 +35,13 @@ const getTripPageData = cache(async (slug: string) => {
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const journey = findDesertJourney(slug);
-  if (journey) return { title: journey.title, description: journey.summary, alternates: { canonical: `/trips/${slug}` } };
+  if (journey) return {
+    title: journey.title,
+    description: journey.summary,
+    alternates: { canonical: `/trips/${slug}` },
+    openGraph: { title: `${journey.title} · Planet Infinity`, description: journey.summary, url: `/trips/${slug}`, images: [{ url: journey.hero, width: 1200, height: 800, alt: journey.destination }] },
+    twitter: { card: "summary_large_image", title: `${journey.title} · Planet Infinity`, description: journey.summary, images: [journey.hero] },
+  };
   if (slug === "school-hunt-dahab") return { title: "Seniors Hunt · Schools & Youth Crew", description: "Bring your school to a proposed Dahab championship, or join the youth crew and create experiences with your classmates.", alternates: { canonical: "/trips/school-hunt-dahab" } };
   const { trip, archived } = await getTripPageData(slug);
   if (archived) return { title: archived.title, description: archived.summary, alternates: { canonical: `/trips/${slug}` } };

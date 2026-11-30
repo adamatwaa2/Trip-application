@@ -26,7 +26,7 @@ export const DESERT_JOURNEYS: DesertJourney[] = [
     destination: "Bahariya & White Desert, Egypt", duration: `${days} days / ${days - 1} ${days === 2 ? "night" : "nights"}`,
     summary: days === 2 ? "One night under the stars, with White Desert chalk landscapes and the Black Desert along the way." : "More time among the chalk formations, two camping nights and an optional Djara extension.",
     hero: photos + "white-desert.webp", gallery: ["white-desert", "black-desert", "white-desert-night"],
-    tiers: [{ id: "camp", label: "Desert camping", startingEgp: days === 2 ? 5500 : 6800 }],
+    tiers: [{ id: "camp", label: "Desert camping", startingEgp: days === 2 ? 3900 : 6800 }],
     days: [
       { title: "Bahariya / Black Desert / camp", body: "Start from Bahariya, meet your desert crew and explore contrasting black hills and white chalk landscapes. Overnight camping. The final route, meals and equipment are confirmed in your proposal." },
       ...(days === 3 ? [{ title: "A deeper desert day", body: "A second day to explore and camp. Djara Cave may be requested only on this 3-day program: EGP 7,000 per vehicle, minimum 4 travelers, with vehicle capacity and route confirmation required." }] : []),
@@ -63,7 +63,7 @@ export const WHITE_DESERT_JOURNEY: DesertJourney = {
   hero: photos + "white-desert.webp", gallery: ["white-desert", "black-desert", "white-desert-night"],
   tiers: [{ id: "camp", label: "Desert camping", startingEgp: 5500 }],
   variants: [
-    { slug: "white-desert-2-days", title: "2 days / 1 night", duration: "2 days / 1 night", startingEgp: 5500, summary: "One camping night, White Desert chalk formations and the Black Desert." },
+    { slug: "white-desert-2-days", title: "2 days / 1 night", duration: "2 days / 1 night", startingEgp: 3900, summary: "One camping night, White Desert chalk formations and the Black Desert." },
     { slug: "white-desert-3-days", title: "3 days / 2 nights", duration: "3 days / 2 nights", startingEgp: 6800, earlyBirdEgp: 6500, summary: "Two camping nights, with an optional Djara extension after confirmation." },
   ],
   days: [
@@ -74,7 +74,7 @@ export const WHITE_DESERT_JOURNEY: DesertJourney = {
   included: ["Choose either 2 days / 1 night or 3 days / 2 nights", "The approved offer states the camping nights, route, meals, equipment and transfer basis"],
   excluded: ["Cairo transfer unless selected and not already included", "Djara Cave unless confirmed for the 3-day program", "Any item outside the written offer"],
 };
-export const DESERT_CARD_JOURNEYS = [DESERT_JOURNEYS[0], WHITE_DESERT_JOURNEY, DESERT_JOURNEYS[3]];
+export const DESERT_CARD_JOURNEYS = [WHITE_DESERT_JOURNEY, DESERT_JOURNEYS[3]];
 export const findDesertJourney = (slug: string) => slug === WHITE_DESERT_JOURNEY.slug ? WHITE_DESERT_JOURNEY : DESERT_JOURNEYS.find(j => j.slug === slug);
 export const DESERT_PHOTOS = photos;
 
