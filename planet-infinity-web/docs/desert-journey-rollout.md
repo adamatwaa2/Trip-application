@@ -18,7 +18,7 @@ Updated 30 November 2026. This change belongs to the existing `adamatwaa2/Trip-a
 
 The five existing DUNE destination photographs were checked as real WebP files and retain the existing photographer/licence credits. Seven supplied Seliyaa JPEGs were visually reviewed and copied without modification; hashes and attachment provenance are recorded in `docs/siwa-asset-review.json`. Exact room-tier assignments remain unverified and are not claimed. Private supplier rate posters were not copied into public assets. No AI image generation was used.
 
-The updated White Desert, Siwa and DUNE guest PDFs from the previous conversation were absent from the repository and available attachments. No broken or unverified PDF download was published. Taghaghien room photography also remains outstanding. Before adding the evergreen White Desert PDFs, verify their actual contents and remove early-bird language.
+The supplied Siwa 4D/3N Arabic and English guest PDFs were reviewed across all six pages each and added unchanged to the Siwa page on 30 November 2026. Their hashes are recorded in `docs/siwa-pdf-assets.json`. The supplied internal pricing PDF is retained outside Git/public assets; its private admin upload is blocked while Supabase is inactive. White Desert and DUNE guest PDFs remain outstanding. Taghaghien supplied room collages can be viewed inside the new Siwa PDFs; a separate website gallery still needs verified source images. Before adding evergreen White Desert PDFs, verify their actual contents and remove early-bird language.
 
 Previous group prices (3500/3900 and 5900/6800), Siwa room estimates and DUNE starting estimates are historical proposals, not payable offers. Current display estimates remain explicitly provisional. Cairo transfer is EGP 900/person only for White Desert where excluded; it is never added again to Siwa/DUNE. Djara is a 3-day-only optional EGP 7000/vehicle estimate, with at least four travelers and operator-confirmed vehicle capacity required. Siwa safari remains an optional EGP 1500/person estimate. No deposit percentage, supplier availability or departure has been invented.
 
@@ -35,7 +35,7 @@ Previous group prices (3500/3900 and 5900/6800), Siwa room estimates and DUNE st
 2. After the account is restored, inspect the actual schema, grants, active policies and existing payment rules before applying the migration. Then run database advisories and sandbox integration checks. The migration has not been applied to production.
 3. Create/review the operational trip records with the exact journey slugs, approve supplier room rates and availability, transport, permits and cancellation/deposit balance terms in the admin panel. Only then open a departure. Private dates remain reviewed quote requests.
 4. Existing Paymob credentials were neither printed nor changed. No live checkout, charge or test transaction was made. A sandbox lifecycle test still needs a working backend and a confirmed sandbox integration. Ambiguous payment attempts must be reconciled against Paymob before another intention is allowed.
-5. Recover and review the guest PDFs and verify Taghaghien room images. Until then their downloads/room-photo claims stay absent.
+5. Recover and review the White Desert/DUNE guest PDFs and standalone Taghaghien room images. The Siwa Arabic and English PDFs are now available on the Siwa page. Upload the internal Siwa pricing PDF only to the existing private admin document bucket after the backend is restored.
 
 ## Deployment boundary
 

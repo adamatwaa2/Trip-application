@@ -1,0 +1,21 @@
+{
+  "publicDocuments": [
+    {
+      "file": "Planet_Infinity_Siwa_4D3N_AR.pdf",
+      "sha256": "4b7b1f2e3c67f03eb3108333ae8246fbeb1719721c01b5a8d26a47ee9a8f6d10",
+      "pages": 6,
+      "reviewed": "2026-11-30",
+      "source": "User-supplied Downloads PDF",
+      "modified": false
+    },
+    {
+      "file": "Planet_Infinity_Siwa_4D3N_EN.pdf",
+      "sha256": "842664010d50dfb18a8c8057fdf024811ca6a9e1f7d86a24449cd91e2eed36a3",
+      "pages": 6,
+      "reviewed": "2026-11-30",
+      "source": "User-supplied Downloads PDF",
+      "modified": false
+    }
+  ],
+  "internalDocument": "Retained outside the public repository; private Supabase upload blocked while the backend is inactive."
+}
