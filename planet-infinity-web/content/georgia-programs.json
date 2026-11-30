@@ -1,0 +1,40 @@
+{
+  "edition": "28 November 2026",
+  "status": "review-draft",
+  "sourceStatus": "Original supplier DOCX offers are not accessible in the retrieved conversation. Daily schedules, hotels and service lists await verification.",
+  "priceNote": "Indicative regular land-only prices in USD per person, based on 20 travelers sharing double rooms. Subject to dates, availability and a reviewed written quote. Private trips are quoted separately.",
+  "programs": [
+    {
+      "slug": "beyond-the-caucasus",
+      "title": "Beyond the Caucasus",
+      "duration": "5 days / 4 nights",
+      "scope": "Tbilisi",
+      "summary": "A shorter Georgia escape centered on Tbilisi, with time to discover the capital and discuss an onward excursion.",
+      "image": "tbilisi",
+      "options": [{"category": "4-star", "amount": 410}, {"category": "5-star", "amount": 680}]
+    },
+    {
+      "slug": "into-the-black-sea",
+      "title": "Into the Black Sea",
+      "duration": "6 days / 5 nights",
+      "scope": "Tbilisi / Batumi",
+      "summary": "Pair Georgia's capital with a chapter on the Black Sea coast. The city-to-coast route and overnight split will be confirmed in your proposal.",
+      "image": "batumi",
+      "options": [{"category": "4-star", "amount": 610}, {"category": "5-star", "amount": 745}]
+    },
+    {
+      "slug": "the-georgian-odyssey",
+      "title": "The Georgian Odyssey",
+      "duration": "7 days / 6 nights",
+      "scope": "Georgia / route to confirm",
+      "summary": "A longer Georgia journey with a proposed 3-star accommodation category. The original offer will determine the final route and included experiences.",
+      "image": "kazbegi",
+      "options": [{"category": "3-star", "amount": 480}]
+    }
+  ],
+  "photos": [
+    {"id": "tbilisi", "place": "Tbilisi panorama", "author": "GeoO", "file": "Panorama_of_Tbilisi,_Georgia.jpg", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/", "source": "https://commons.wikimedia.org/wiki/File:Panorama_of_Tbilisi,_Georgia.jpg", "download": "https://upload.wikimedia.org/wikipedia/commons/1/11/Panorama_of_Tbilisi%2C_Georgia.jpg"},
+    {"id": "batumi", "place": "Batumi panorama", "author": "Soghomon Matevosyan", "file": "Batumi_Panorama_(20).jpg", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/", "source": "https://commons.wikimedia.org/wiki/File:Batumi_Panorama_(20).jpg", "download": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Batumi_Panorama_%2820%29.jpg"},
+    {"id": "kazbegi", "place": "Gergeti Trinity Church beneath Mount Kazbek", "author": "Millodarka", "file": "Gergeti_Trinity_Church_2023.jpg", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/", "source": "https://commons.wikimedia.org/wiki/File:Gergeti_Trinity_Church_2023.jpg"}
+  ]
+}
