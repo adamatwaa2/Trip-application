@@ -1,3 +1,4 @@
+import { JORDAN_CATALOG } from "./jordan-programs";
 /** Editorial catalog, separate from bookable inventory. Never infer availability from these records. */
 export type Destination = { slug: string; name: string; theme: string; description: string; places: readonly string[] };
 export type TravelProgram = {
@@ -10,7 +11,7 @@ export type TravelProgram = {
 };
 export const DESTINATIONS: Destination[] = [
   { slug: "egypt", name: "Egypt", theme: "Pyramids, oases & the Nile", description: "From the pyramids of Giza to the salt lakes of Siwa and the White Desert.", places: ["Giza", "Siwa", "White Desert", "Luxor & Aswan"] },
-  { slug: "jordan", name: "Jordan", theme: "Red desert & ancient stone", description: "Walk Petra’s sandstone passages, explore Wadi Rum and head south to Aqaba.", places: ["Petra", "Wadi Rum", "Amman", "Aqaba"] },
+  { slug: "jordan", name: "Jordan", theme: "From the lost city to the red planet", description: "Five days through Amman, the Dead Sea, Petra, Wadi Rum and Aqaba. Three hotel categories. One unforgettable Jordan route.", places: ["Amman", "Dead Sea", "Petra", "Wadi Rum", "Aqaba"] },
   { slug: "morocco", name: "Morocco", theme: "Marrakech, the Atlas & the Sahara", description: "Start in the medina at Jemaa el-Fna, then discover mountain villages and desert routes.", places: ["Marrakech", "Atlas Mountains", "Sahara", "Chefchaouen"] },
   { slug: "georgia", name: "Georgia", theme: "Tbilisi & the Caucasus", description: "Explore old Tbilisi, head into the mountains around Kazbegi, or add a few days on the Black Sea.", places: ["Tbilisi", "Kazbegi", "Gudauri", "Batumi"] },
   { slug: "turkiye", name: "Türkiye", theme: "Istanbul & Cappadocia", description: "Explore the Bosphorus and Istanbul’s old city, then head for the valleys and rock formations of Cappadocia.", places: ["Istanbul", "Cappadocia", "Göreme"] },
@@ -26,9 +27,7 @@ export const TRAVEL_PROGRAMS: TravelProgram[] = [
   program("egypt", "aswan-nubia", "Aswan & Nubia", "Nile-side stays and cultural discovery, in preparation.", []),
   program("egypt", "dahab", "Dahab", "Red Sea escapes at your own pace, in preparation.", []),
   program("egypt", "cairo-giza", "Cairo & Giza", "City and heritage day-tour ideas, in preparation.", []),
-  program("jordan", "petra-wadi-rum", "Petra & Wadi Rum", "Heritage and desert exploration.", ["Petra", "Wadi Rum"]),
-  program("jordan", "amman-discovery", "Amman & Beyond", "City culture and a custom onward route.", ["Amman", "A tailored onward journey"]),
-  program("jordan", "aqaba", "Aqaba Escape", "A Red Sea extension at your own pace.", ["Aqaba", "Coastal time"]),
+  ...JORDAN_CATALOG,
   program("morocco", "marrakech-atlas", "Marrakech & Atlas", "Medina stories and mountain landscapes.", ["Marrakech", "Atlas Mountains"]),
   program("morocco", "sahara", "Sahara Journey", "A desert route to shape with a local supplier.", ["Desert landscapes", "Route and overnight stops to confirm"]),
   program("morocco", "chefchaouen", "Chefchaouen Discovery", "An idea for a slower northern Morocco journey.", ["Chefchaouen", "Local exploration"]),
