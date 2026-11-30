@@ -4,6 +4,7 @@ import { priceDesertBooking, validateDesertSelection, type DesertSelection } fro
 import { getDesertInventory } from "@/lib/desert-inventory";
 import { createServiceClient, isSupabaseServiceConfigured } from "@/lib/supabase/service";
 import { submitPublicRequest } from "./requests";
+import { isValidWeeklyDepartureDate } from "@/lib/weekly-departures";
 
 export type DesertBookingInput = {
   selection: DesertSelection; fullName: string; email: string; phone: string;
@@ -19,6 +20,13 @@ export async function submitDesertBooking(input: DesertBookingInput, inquiry: bo
       || typeof input.phone !== "string" || !/^[+\d\s()-]{6,40}$/.test(input.phone) || input.consent !== true
       || typeof input.notes !== "string" || input.notes.length > 2000) return { ok: false as const, error: "Enter your contact details and accept the policies." };
     const invalid = validateDesertSelection(input.selection); if (invalid) return { ok: false as const, error: invalid };
+    if (input.selection.slug === "siwa-oasis" && input.selection.mode === "private") {
+      const inventory = await getDesertInventory("siwa-oasis");
+      const weeklyDay = inventory.weeklyDepartureDay ?? journey.weeklyDepartureDay ?? "none";
+      if (weeklyDay !== "none" && !isValidWeeklyDepartureDate(input.selection.requestedDate, weeklyDay)) {
+        return { ok: false as const, error: `Choose a future ${weeklyDay} date for the Siwa request.` };
+      }
+    }
     if (!journey.tiers.some(t => t.id === input.selection.tier)) return { ok: false as const, error: "Choose an accommodation option for this journey." };
     if (!Array.isArray(input.guests) || input.guests.length !== input.selection.travelers || input.guests.some(g => typeof g?.name !== "string" || g.name.trim().length < 2 || g.name.length > 120 || typeof g.phone !== "string" || !/^[+\d\s()-]{6,40}$/.test(g.phone))) return { ok: false as const, error: "Enter a name and mobile number for every traveler." };
     if (inquiry || input.selection.mode === "private") {

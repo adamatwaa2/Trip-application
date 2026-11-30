@@ -22,3 +22,5 @@
 .pi-desert-flow__actions{display:flex;flex-wrap:wrap;gap:var(--pi-s2);margin-top:var(--pi-s3)}.pi-desert-error{color:var(--pi-ember);font-weight:700;line-height:1.6}
 .pi-desert-flow button:disabled{opacity:.6;cursor:not-allowed}.pi-desert-flow :focus-visible{outline:3px solid var(--pi-cyan);outline-offset:3px}.pi-desert-flow__review{line-height:1.8}
 @media(max-width:760px){.pi-desert-flow__grid,.pi-desert-cards,.pi-desert-tiers{grid-template-columns:1fr}.pi-desert-flow__summary{position:static}.pi-desert-flow__fields{grid-template-columns:1fr}.pi-desert-flow fieldset{padding:var(--pi-s2)}.pi-desert-flow__actions .pi-btn{width:100%}}
+.pi-desert-date-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; padding: 0; list-style: none; }
+.pi-desert-date-list li { padding: 10px 12px; border: 1px solid var(--pi-line, #dce6ec); border-radius: 12px; background: #fff; color: var(--pi-ink, #0f1e28); }

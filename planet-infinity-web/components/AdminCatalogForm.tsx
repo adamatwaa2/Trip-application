@@ -38,6 +38,7 @@ function withGuideSeatReserved(seats: number[] | undefined) {
 
 type CatalogMedia = {
   planningWindow?: string;
+  weeklyDepartureDay?: "none" | "sunday" | "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday";
   backgroundAudio?: string;
   hero?: string;
   heroAlt?: string;
@@ -357,6 +358,7 @@ export function AdminCatalogForm({
   const label = isTrip ? "trip" : "event";
   const initialMedia = item?.media ?? {};
   const [planningWindow, setPlanningWindow] = useState(initialMedia.planningWindow ?? "");
+  const [weeklyDepartureDay, setWeeklyDepartureDay] = useState<CatalogMedia["weeklyDepartureDay"]>(initialMedia.weeklyDepartureDay ?? "none");
 
 
   const [title, setTitle] = useState(item?.title ?? "");
@@ -607,6 +609,7 @@ export function AdminCatalogForm({
     setVisualBackgroundImage("");
     setDocumentUrl("");
     setDocumentLabel(`${isTrip ? "Trip" : "Event"} information PDF`);
+    setWeeklyDepartureDay("none");
     setPublished(false);
     setFeatured(false);
   }
@@ -656,6 +659,7 @@ export function AdminCatalogForm({
             media: {
               backgroundAudio: backgroundAudio || undefined,
               planningWindow,
+              weeklyDepartureDay,
               hero: hero || undefined,
               heroAlt: heroAlt || undefined,
               gallery,
@@ -827,6 +831,7 @@ export function AdminCatalogForm({
             />
           </label>
         </div>
+        {isTrip ? <label>Weekly departure request day<select value={weeklyDepartureDay} onChange={event => setWeeklyDepartureDay(event.target.value as CatalogMedia["weeklyDepartureDay"])}><option value="none">No recurring day</option>{[["sunday", "Sunday"], ["monday", "Monday"], ["tuesday", "Tuesday"], ["wednesday", "Wednesday"], ["thursday", "Thursday"], ["friday", "Friday"], ["saturday", "Saturday"]].map(([value, label]) => <option key={value} value={value}>{label} · request only</option>)}</select><span className="pi-admin-help">Guests can request this weekly date. It does not confirm a place, supplier availability, or a price. Approved paid departures are managed below.</span></label> : null}
       </fieldset>
 
       {!isTrip ? (

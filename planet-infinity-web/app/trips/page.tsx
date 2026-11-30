@@ -18,6 +18,8 @@ import { getSiteCopy } from "@/lib/site-copy";
 import { DesertJourneyCards } from "@/components/DesertJourneyPage";
 import { findDesertJourney } from "@/content/desert-journeys";
 
+export const dynamic = "force-dynamic";
+
 export function generateMetadata() { return getPageSeoMetadata("/trips", "Travel", "Planet Infinity trips and experiences — desert and sea, camping and stargazing, long roads and short escapes."); }
 
 export default async function TripsPage() {

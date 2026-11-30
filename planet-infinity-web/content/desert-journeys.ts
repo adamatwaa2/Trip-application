@@ -2,6 +2,8 @@ export type DesertJourney = {
   slug: string; title: string; destination: string; duration: string; summary: string;
   hero: string; gallery: string[]; tiers: { id: string; label: string; startingEgp: number }[];
   days: { title: string; body: string }[]; included: string[]; excluded: string[];
+  variants?: { slug: string; title: string; duration: string; startingEgp: number; summary: string }[];
+  weeklyDepartureDay?: import("@/lib/weekly-departures").WeeklyDepartureDay;
 };
 const photos = "/media/dune/destinations/";
 export const DESERT_JOURNEYS: DesertJourney[] = [
@@ -42,9 +44,29 @@ export const DESERT_JOURNEYS: DesertJourney[] = [
       { title: "Slow down / optional safari", body: "Choose oasis time or request the optional safari at a provisional EGP 1,500 per person. Third night at your selected property." },
       { title: "One last morning / return", body: "Check out and return using the transport arrangements listed in your approved offer." },
     ], included: ["Three nights in your selected room category", "Transport and meals exactly as itemised in your approved offer"], excluded: ["Optional safari unless selected", "Any services outside your approved offer"],
+    weeklyDepartureDay: "thursday",
   },
 ];
-export const findDesertJourney = (slug: string) => DESERT_JOURNEYS.find(j => j.slug === slug);
+export const WHITE_DESERT_JOURNEY: DesertJourney = {
+  slug: "white-desert", title: "White Desert", destination: "Bahariya & White Desert, Egypt",
+  duration: "Choose 2 days / 1 night or 3 days / 2 nights",
+  summary: "One White Desert card, with two camping programs and separate departure dates.",
+  hero: photos + "white-desert.webp", gallery: ["white-desert", "black-desert", "white-desert-night"],
+  tiers: [{ id: "camp", label: "Desert camping", startingEgp: 3900 }],
+  variants: [
+    { slug: "white-desert-2-days", title: "2 days / 1 night", duration: "2 days / 1 night", startingEgp: 3900, summary: "One camping night, White Desert chalk formations and the Black Desert." },
+    { slug: "white-desert-3-days", title: "3 days / 2 nights", duration: "3 days / 2 nights", startingEgp: 6800, summary: "Two camping nights, with an optional Djara extension after confirmation." },
+  ],
+  days: [
+    { title: "Bahariya / Black Desert / camp", body: "Meet your desert crew and explore contrasting black hills and white chalk landscapes. The two-day program returns after sunrise; the three-day program continues for a second camping night." },
+    { title: "A deeper desert day", body: "Available only on the 3-day / 2-night choice. Djara Cave can be requested at EGP 7,000 per vehicle, minimum four travelers, with route and capacity approval." },
+    { title: "Sunrise / return to Bahariya", body: "The return timing and any Cairo transfer are confirmed with the selected date. A Cairo transfer is charged only when it is not already included." },
+  ],
+  included: ["Choose either 2 days / 1 night or 3 days / 2 nights", "The approved offer states the camping nights, route, meals, equipment and transfer basis"],
+  excluded: ["Cairo transfer unless selected and not already included", "Djara Cave unless confirmed for the 3-day program", "Any item outside the written offer"],
+};
+export const DESERT_CARD_JOURNEYS = [DESERT_JOURNEYS[0], WHITE_DESERT_JOURNEY, DESERT_JOURNEYS[3]];
+export const findDesertJourney = (slug: string) => slug === WHITE_DESERT_JOURNEY.slug ? WHITE_DESERT_JOURNEY : DESERT_JOURNEYS.find(j => j.slug === slug);
 export const DESERT_PHOTOS = photos;
 
 // Historical proposal only. These numbers never authorize a checkout.

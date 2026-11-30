@@ -5,7 +5,7 @@ import type { BookingFormField } from "@/lib/booking-form";
 import { createClient } from "@/lib/supabase/server";
 
 export type AdminBooking = { id: string; booking_number: string; booking_type: "trip" | "event"; status: "pending" | "confirmed" | "cancelled"; total_amount: number; amount_paid: number; scheduled_at: string | null; created_at: string; payment_token: string; guest_count: number; selections: Record<string, unknown>; notes: string | null; whatsapp_opt_in: boolean; whatsapp_opted_in_at: string | null; services_confirmed_at: string | null; confirmation_ready_at: string | null; confirmation_issued_at: string | null; confirmation_pdf_path: string | null; confirmation_version: number; customer: { id: string; full_name: string; email: string; phone: string | null } | null; trip: { id: string; title: string } | null; event: { id: string; title: string } | null; request: { id: string; request_number: string } | null; guests?: { full_name: string; phone: string | null; is_primary: boolean }[] };
-export type AdminPayment = { id: string; amount: number; payment_method: string; status: "pending" | "recorded" | "void"; received_at: string | null; reference: string | null; payment_proof_path: string | null; created_at: string; booking: { id: string; booking_number: string; customer: { full_name: string; email: string } | null } | null };
+export type AdminPayment = { id: string; amount: number; gateway_fee_amount: number; payment_method: string; status: "pending" | "recorded" | "void"; received_at: string | null; reference: string | null; payment_proof_path: string | null; created_at: string; booking: { id: string; booking_number: string; customer: { full_name: string; email: string } | null } | null };
 export type CustomerRequestSummary = {
   id: string;
   request_number: string;
@@ -77,6 +77,7 @@ export type AdminProductDetail = Omit<AdminProduct, "updated_at"> & {
   payment_proof_required?: boolean;
   song_request_enabled?: boolean;
   media: {
+    weeklyDepartureDay?: "none" | "sunday" | "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday";
     hero?: string;
     heroAlt?: string;
     gallery?: { src: string; alt: string; type?: "image" | "video"; poster?: string }[];
@@ -151,7 +152,7 @@ export async function getBooking(id: string) {
 }
 export async function getPayments() {
   const supabase = await createClient();
-  const { data, error } = await supabase.from("payments").select("id, amount, payment_method, status, received_at, reference, payment_proof_path, created_at, booking:bookings(id, booking_number, customer:customers(full_name, email))").order("created_at", { ascending: false });
+  const { data, error } = await supabase.from("payments").select("id, amount, gateway_fee_amount, payment_method, status, received_at, reference, payment_proof_path, created_at, booking:bookings(id, booking_number, customer:customers(full_name, email))").order("created_at", { ascending: false });
   return { items: (data ?? []) as unknown as AdminPayment[], error: error ? "Payments could not be loaded." : null };
 }
 export async function getCustomers() {

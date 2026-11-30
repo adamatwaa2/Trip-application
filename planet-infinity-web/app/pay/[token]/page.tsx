@@ -12,6 +12,7 @@ import {
 import styles from "./page.module.css";
 import { getEventTicketState } from "@/lib/event-ticket";
 import { EventTicketStatus } from "@/components/EventTicketStatus";
+import { paymobChargeBreakdown } from "@/lib/paymob/fee";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -76,6 +77,7 @@ export default async function PaymentPage({ params }: { params: Promise<{ token:
   const isDesert = booking.selections?.kind === "desert-booking-v1";
   const depositOutstanding = Math.max(0, Number(booking.selections?.desertDuePiasters ?? 0) / 100 - Number(booking.amount_paid));
   const dueNow = isDesert && depositOutstanding > 0 ? Math.min(balance, depositOutstanding) : balance;
+  const paymobQuote = paymobChargeBreakdown(Math.round(dueNow * 100));
   const proofAwaitingVerification = (booking.payments ?? []).some(
     (payment) => payment.status === "pending" && Boolean(payment.payment_proof_path),
   );
@@ -112,6 +114,7 @@ export default async function PaymentPage({ params }: { params: Promise<{ token:
           <div><dt>Paid</dt><dd>{Number(booking.amount_paid).toLocaleString("en-US")} {booking.currency}</dd></div>
           <div><dt>Remaining</dt><dd>{balance.toLocaleString("en-US")} {booking.currency}</dd></div>
           {isDesert ? <><div><dt>Due now</dt><dd>{dueNow.toLocaleString("en-US")} {booking.currency}</dd></div><div><dt>Balance after this payment</dt><dd>{Math.max(0, balance - dueNow).toLocaleString("en-US")} {booking.currency}</dd></div></> : null}
+          {balance > 0 ? <><div><dt>Paymob fee (2.5%)</dt><dd>{(paymobQuote.feePiasters / 100).toLocaleString("en-US", { maximumFractionDigits: 2 })} {booking.currency}</dd></div><div><dt>Paymob total now</dt><dd>{(paymobQuote.totalPiasters / 100).toLocaleString("en-US", { maximumFractionDigits: 2 })} {booking.currency}</dd></div></> : null}
         </dl>
         {booking.status === "cancelled" ? (
           <p className={styles.unavailable}>This booking has been cancelled.</p>
@@ -134,7 +137,7 @@ export default async function PaymentPage({ params }: { params: Promise<{ token:
             {isPaymobConfigured() ? (
               <div className={styles.option}>
                 <p className={styles.optionLabel}>Card payment</p>
-                <p>Pay securely through Paymob. Planet Infinity does not receive or store your card details.</p>
+                <p>Pay securely through Paymob. The 2.5% fee is shown in the breakdown above. Planet Infinity does not receive or store your card details.</p>
                 <PaymobCheckoutButton paymentToken={token} />
               </div>
             ) : null}
@@ -145,7 +148,8 @@ export default async function PaymentPage({ params }: { params: Promise<{ token:
                   <div><dt>Address</dt><dd>{instapayAddress}</dd></div>
                   {vodafoneCashNumber ? <div><dt>Vodafone Cash</dt><dd>{vodafoneCashNumber}</dd></div> : null}
                   <div><dt>Account</dt><dd>{instapayAccountName}</dd></div>
-                  <div><dt>Remaining to pay</dt><dd>{balance.toLocaleString("en-US")} {booking.currency}</dd></div>
+                  <div><dt>Remaining to pay by transfer</dt><dd>{balance.toLocaleString("en-US")} {booking.currency}</dd></div>
+                  <div><dt>Paymob fee</dt><dd>Not added to InstaPay or Vodafone Cash transfers</dd></div>
                   <div><dt>Reference</dt><dd>{booking.booking_number}</dd></div>
                 </dl>
                 <p className={styles.manualNotice}>Your payment is confirmed after our team checks the receiving account. Never send an OTP, PIN, or card details.</p>

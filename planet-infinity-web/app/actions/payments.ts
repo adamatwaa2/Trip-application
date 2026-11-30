@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { getPaymobConfig, isPaymobConfigured } from "@/lib/paymob/config";
 import { createPaymobIntention, PaymobIntentionError } from "@/lib/paymob/intention";
 import { createDesertCheckout } from "@/lib/paymob/desert-checkout";
+import { paymobChargeBreakdown } from "@/lib/paymob/fee";
 import {
   createServiceClient,
   isSupabaseServiceConfigured,
@@ -57,9 +58,12 @@ export async function createPaymobCheckout(paymentToken: string): Promise<Checko
   if (!booking.customer?.phone) return { ok: false, error: "Add a mobile number to the booking before paying online." };
   if (booking.selections?.kind === "desert-booking-v1") return createDesertCheckout(paymentToken, booking.customer, booking.trip?.title ?? "Planet Infinity journey");
 
+  const baseAmountPiasters = Math.round(balance * 100);
+  const charge = paymobChargeBreakdown(baseAmountPiasters);
+
   const { data: existing } = await supabase
     .from("payments")
-    .select("checkout_url, created_at")
+    .select("checkout_url, created_at, amount, gateway_fee_amount")
     .eq("booking_id", booking.id)
     .eq("provider", "paymob")
     .in("gateway_status", ["created", "pending"])
@@ -71,6 +75,11 @@ export async function createPaymobCheckout(paymentToken: string): Promise<Checko
     ? Date.now() - new Date(existing.created_at).getTime()
     : Number.POSITIVE_INFINITY;
   if (existing?.checkout_url && existingAge >= 0 && existingAge < 10 * 60 * 1000) {
+    const savedFeePiasters = Math.round(Number(existing.gateway_fee_amount ?? 0) * 100);
+    const savedTotalPiasters = Math.round(Number(existing.amount) * 100);
+    if (savedFeePiasters !== charge.feePiasters || savedTotalPiasters !== charge.totalPiasters) {
+      return { ok: false, error: "A previous payment request needs a status check. Please contact us before trying again." };
+    }
     try {
       const existingUrl = new URL(existing.checkout_url);
       const publicKey = existingUrl.searchParams.get("publicKey");
@@ -85,7 +94,6 @@ export async function createPaymobCheckout(paymentToken: string): Promise<Checko
 
   const config = getPaymobConfig();
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
-  const amountPiasters = Math.round(balance * 100);
   const productTitle = booking.trip?.title ?? booking.event?.title ?? "Planet Infinity booking";
   const { firstName, lastName } = nameParts(booking.customer.full_name);
 
@@ -96,7 +104,7 @@ export async function createPaymobCheckout(paymentToken: string): Promise<Checko
   let intention;
   try {
     intention = await createPaymobIntention(config, {
-      amount: amountPiasters,
+      amount: charge.totalPiasters,
       currency: "EGP",
       paymentMethods,
       item: {
@@ -125,7 +133,8 @@ export async function createPaymobCheckout(paymentToken: string): Promise<Checko
   const idempotencyKey = randomUUID();
   const { error: insertError } = await supabase.from("payments").insert({
     booking_id: booking.id,
-    amount: balance,
+    amount: charge.totalPiasters / 100,
+    gateway_fee_amount: charge.feePiasters / 100,
     currency: "EGP",
     payment_method: "paymob_card",
     status: "pending",
@@ -139,6 +148,8 @@ export async function createPaymobCheckout(paymentToken: string): Promise<Checko
     provider_data: {
       intention_id: intention.id,
       enabled_integration_ids: paymentMethods,
+      customer_payment_base_egp: charge.basePiasters / 100,
+      customer_payment_fee_egp: charge.feePiasters / 100,
     },
   });
   if (insertError) return { ok: false, error: "The payment attempt could not be saved." };

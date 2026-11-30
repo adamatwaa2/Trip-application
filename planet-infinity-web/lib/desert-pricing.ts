@@ -10,6 +10,8 @@ export type DesertOffer = {
   transportIncluded: boolean; cairoTransfer: number | null; safari: number | null;
   djara: { perVehicle: number; capacity: number; confirmed: boolean } | null;
   depositPercent: number | null; policy: string;
+  /** The database trip attached to this offer when two programs share one page. */
+  tripSlug?: string;
 };
 export type PriceLine = { label: string; quantity: number; unit: string; unitAmount: number; amount: number };
 export function validateDesertSelection(s: DesertSelection, now = Date.now()): string | null {

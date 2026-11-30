@@ -77,6 +77,7 @@ export async function inviteAdmin(input: { fullName: string; email: string }): P
 
 type CatalogMediaInput = {
   planningWindow?: string;
+  weeklyDepartureDay?: "none" | "sunday" | "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday";
   backgroundAudio?: string;
   hero?: string;
   heroAlt?: string;
@@ -149,6 +150,8 @@ function normaliseMedia(media: CatalogMediaInput): CatalogMediaInput | null {
   const visualBackgroundImage = text(rawTheme?.backgroundImage ?? "", 2000);
   const linkedTripSlug = text(media.linkedTripSlug ?? "", 160);
   const galleryLayout = media.galleryLayout === "grid" ? "grid" : media.galleryLayout === "swipe" ? "swipe" : undefined;
+  const weeklyDepartureDay = media.weeklyDepartureDay ?? "none";
+  const weeklyDepartureDays = ["none", "sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
   const primaryColor = text(rawTheme?.primaryColor ?? "", 7);
   const secondaryColor = text(rawTheme?.secondaryColor ?? "", 7);
   const explorerScale = Number(rawTheme?.explorerScale ?? 1);
@@ -182,6 +185,7 @@ function normaliseMedia(media: CatalogMediaInput): CatalogMediaInput | null {
     || (rawTheme?.typography !== undefined && !CATALOG_TYPOGRAPHIES.includes(rawTheme.typography))
     || (rawTheme?.explorerMotion !== undefined && !CATALOG_EXPLORER_MOTIONS.includes(rawTheme.explorerMotion))
     || (media.galleryLayout !== undefined && galleryLayout === undefined)
+    || !weeklyDepartureDays.includes(weeklyDepartureDay)
     || !Number.isFinite(explorerScale) || explorerScale < 0.75 || explorerScale > 1.3
   ) {
     return null;
@@ -190,6 +194,7 @@ function normaliseMedia(media: CatalogMediaInput): CatalogMediaInput | null {
   return {
     ...(backgroundAudio ? { backgroundAudio } : {}),
     ...(media.planningWindow ? { planningWindow: text(media.planningWindow, 120) } : {}),
+    weeklyDepartureDay,
     ...(hero ? { hero, heroAlt: text(media.heroAlt ?? "", 240) } : {}),
     ...(gallery.length ? { gallery } : {}),
     ...(galleryLayout ? { galleryLayout } : {}),
