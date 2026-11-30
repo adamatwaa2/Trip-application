@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { MOROCCO_PROGRAMS } from "@/content/morocco-programs";
 import { MoroccoProgramCard } from "./MoroccoPrograms";
+import { JORDAN_PROGRAMS } from "@/content/jordan-programs";
+import { JordanProgramCard } from "./JordanPrograms";
 import Image from "next/image";
 import { Container } from "./Container";
 import { GalleryLightbox } from "./GalleryLightbox";
@@ -46,8 +48,9 @@ export function DestinationPhoto({ destination, program }: { destination: Destin
 
 export function DestinationGrid({ placement = "directory" }: { placement?: "directory" | "travel" }) {
   return (
-    <section className={placement === "travel" ? "pi-travel-section pi-destination-index pi-destination-index--travel" : "pi-travel-section pi-destination-index"} aria-label="Destinations">
+    <section id={placement === "travel" ? "global-programs" : undefined} className={placement === "travel" ? "pi-travel-section pi-destination-index pi-destination-index--travel" : "pi-travel-section pi-destination-index"} aria-label="Global Programs">
       <Container>
+        {placement === "travel" ? <div className="pi-travel-heading"><div><h2>Global Programs</h2><p>Choose a destination and explore your next journey.</p></div></div> : null}
         <div className="pi-destination-grid">
           {DESTINATIONS.map((destination) => (
             <Link className={`pi-destination-card pi-country-${destination.slug}`} href={`/destinations/${destination.slug}`} key={destination.slug} prefetch={false}>
@@ -66,6 +69,8 @@ export function DestinationGrid({ placement = "directory" }: { placement?: "dire
   );
 }
 export function ProgramCard({ program, destination }: { program: TravelProgram; destination: Destination }) {
+  const jordan = destination.slug === "jordan" ? JORDAN_PROGRAMS.find(p => p.slug === program.slug) : undefined;
+  if (jordan) return <JordanProgramCard program={jordan}/>;
   const morocco = destination.slug === "morocco" ? MOROCCO_PROGRAMS.find(p => p.slug === program.slug) : undefined;
   if (morocco) return <MoroccoProgramCard program={morocco}/>;
   const inner = <><p className="pi-travel-status">{program.status === "enquiry" ? "Private trip" : "In development"}</p><h3>{program.title}</h3><p>{program.summary}</p><div className="pi-program-card__foot"><span>{program.status === "enquiry" ? "View trip" : ""}</span>{program.status === "enquiry" ? <span aria-hidden="true">↗</span> : null}</div></>;

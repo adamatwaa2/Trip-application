@@ -39,4 +39,4 @@ Previous group prices (3500/3900 and 5900/6800), Siwa room estimates and DUNE st
 
 ## Deployment boundary
 
-Changes are prepared on `codex/desert-trip-review`, an isolated worktree of the existing repository. Existing committed Morocco/Georgia work is retained. Uncommitted destination-layout changes from the shared checkout are not overwritten or included. Production promotion is withheld while the backend and complete booking/payment flow cannot be verified; the review deployment uses the same existing Vercel project.
+Changes are prepared on `codex/desert-trip-review`, an isolated worktree of the existing repository. Existing committed Morocco/Georgia work is retained. Uncommitted destination-layout changes from the shared checkout are not overwritten or included. The user requested publication on the actual website after reviewing the preview. The production release includes the informational pages and the two Siwa guest PDFs, merged with the latest published Jordan/Georgia/Morocco work. Online booking/inquiry submission remains explicitly unavailable while the backend is inactive; no live database migration or payment test is included in this release.

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { MoroccoCollectionNote } from "@/components/MoroccoPrograms";
+import { JordanCollection } from "@/components/JordanPrograms";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Container } from "@/components/Container";
@@ -36,7 +37,7 @@ export default async function DestinationPage({ params }: Props) {
     <div className={`pi-country-page pi-country-${destination.slug}`}>
       <section className="pi-country-hero">
         <Container>
-          <Breadcrumbs trail={[{ label: "Destinations", href: "/destinations" }, { label: destination.name }]} />
+          <Breadcrumbs trail={[{ label: "Global Programs", href: "/trips#global-programs" }, { label: destination.name }]} />
           <div className="pi-country-hero__grid">
             <div className="pi-country-intro">
               <p className="pi-country-brand">Planet Infinity</p>
@@ -56,7 +57,7 @@ export default async function DestinationPage({ params }: Props) {
         </Container>
       </section>
       {destination.slug === "georgia" ? <GeorgiaPrograms /> : null}
-      <section className="pi-travel-section" id={destination.slug === "georgia" ? "route-ideas" : "programs"}>
+      {destination.slug === "jordan" ? <JordanCollection /> : <section className="pi-travel-section" id={destination.slug === "georgia" ? "route-ideas" : "programs"}>
         <Container>
           <div className="pi-travel-heading">
             <div>
@@ -72,7 +73,7 @@ export default async function DestinationPage({ params }: Props) {
           </div>
           {programs.some((program) => program.status === "enquiry") ? <LandOnlyNote /> : null}
         </Container>
-      </section>
+      </section>}
     </div>
   );
 }
