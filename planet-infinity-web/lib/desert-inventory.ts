@@ -7,7 +7,23 @@ import { isSafeCatalogUrl } from "@/lib/catalog-media";
 import type { DesertOffer } from "./desert-pricing";
 import type { WeeklyDepartureDay } from "./weekly-departures";
 
-export type DesertCatalogMedia = { hero?: string; heroAlt?: string; gallery?: { src: string; alt: string; type?: "image" | "video"; poster?: string }[] };
+export type DesertCatalogMedia = {
+  hero?: string;
+  heroAlt?: string;
+  gallery?: { src: string; alt: string; type?: "image" | "video"; poster?: string }[];
+  documentUrl?: string;
+  documentLabel?: string;
+  admin?: {
+    shortDescription?: string;
+    description?: string;
+    packageLabel?: string;
+    accommodation?: string;
+    transportation?: string;
+    importantInformation?: string[];
+    inclusions?: string[];
+    exclusions?: string[];
+  };
+};
 
 const safeCatalogMedia = (value: unknown): DesertCatalogMedia | null => {
   if (!value || typeof value !== "object") return null;
@@ -21,7 +37,26 @@ const safeCatalogMedia = (value: unknown): DesertCatalogMedia | null => {
     const poster = typeof image.poster === "string" && isSafeCatalogUrl(image.poster) ? image.poster : undefined;
     return [{ src: image.src, alt: typeof image.alt === "string" ? image.alt : "", ...(image.type === "video" ? { type: "video" as const } : {}), ...(poster ? { poster } : {}) }];
   }) : undefined;
-  return hero || gallery?.length ? { ...(hero ? { hero } : {}), ...(heroAlt ? { heroAlt } : {}), ...(gallery?.length ? { gallery } : {}) } : null;
+  const documentUrl = typeof media.documentUrl === "string" && isSafeCatalogUrl(media.documentUrl) ? media.documentUrl : undefined;
+  const documentLabel = typeof media.documentLabel === "string" ? media.documentLabel.slice(0, 120) : undefined;
+  const rawAdmin = media.admin && typeof media.admin === "object" ? media.admin as Record<string, unknown> : {};
+  const readText = (key: string) => typeof rawAdmin[key] === "string" ? (rawAdmin[key] as string).slice(0, 10000) : undefined;
+  const readLines = (key: string) => Array.isArray(rawAdmin[key]) ? (rawAdmin[key] as unknown[]).filter((line): line is string => typeof line === "string").slice(0, 80).map(line => line.slice(0, 500)) : undefined;
+  const admin = {
+    shortDescription: readText("shortDescription"),
+    description: readText("description"),
+    packageLabel: readText("packageLabel"),
+    accommodation: readText("accommodation"),
+    transportation: readText("transportation"),
+    importantInformation: readLines("importantInformation"),
+    inclusions: readLines("inclusions"),
+    exclusions: readLines("exclusions"),
+  };
+  const hasAdmin = Object.values(admin).some(value => Array.isArray(value) ? value.length > 0 : Boolean(value));
+  return hero || gallery?.length || documentUrl || hasAdmin ? {
+    ...(hero ? { hero } : {}), ...(heroAlt ? { heroAlt } : {}), ...(gallery?.length ? { gallery } : {}),
+    ...(documentUrl ? { documentUrl } : {}), ...(documentLabel ? { documentLabel } : {}), ...(hasAdmin ? { admin } : {}),
+  } : null;
 };
 
 export const getDesertInventory = cache(async (slug: string): Promise<{ tripId: string | null; offers: DesertOffer[]; unavailable: boolean; weeklyDepartureDay: WeeklyDepartureDay | null; weeklyDepartureStartDate: string | null; media: DesertCatalogMedia | null }> => {
@@ -30,13 +65,29 @@ export const getDesertInventory = cache(async (slug: string): Promise<{ tripId: 
     const db = await createClient();
     const slugs = slug === "white-desert" ? ["white-desert-2-days", "white-desert-3-days"] : [slug];
     const results = await Promise.all(slugs.map(async tripSlug => {
-      const { data, error } = await db.from("trips").select("id,media,booking_mode,application_required")
+      const { data, error } = await db.from("trips").select("id,media,booking_mode,application_required,short_description,description,package_label,accommodation,transportation,important_information,inclusions,exclusions,document_url,document_label")
         .eq("slug", tripSlug).eq("is_published", true).abortSignal(AbortSignal.timeout(3000)).maybeSingle();
       return { tripSlug, data, error };
     }));
     if (results.some(result => result.error)) return { tripId: null, offers: [], unavailable: true, weeklyDepartureDay: null, weeklyDepartureStartDate: null, media: null };
     const first = results.find(result => result.data)?.data;
-    const media = safeCatalogMedia(first?.media);
+    const storedMedia = first?.media && typeof first.media === "object" ? first.media : {};
+    const safeTextArray = (value: unknown) => Array.isArray(value) ? value.filter((line): line is string => typeof line === "string").slice(0, 80) : undefined;
+    const media = safeCatalogMedia({
+      ...storedMedia,
+      documentUrl: first?.document_url,
+      documentLabel: first?.document_label,
+      admin: first ? {
+        shortDescription: first.short_description,
+        description: first.description,
+        packageLabel: first.package_label,
+        accommodation: first.accommodation,
+        transportation: first.transportation,
+        importantInformation: safeTextArray(first.important_information),
+        inclusions: safeTextArray(first.inclusions),
+        exclusions: safeTextArray(first.exclusions),
+      } : undefined,
+    });
     const rawWeekday = first?.media?.weeklyDepartureDay;
     const weekdayValues = ["none", "sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
     const weeklyDepartureDay = typeof rawWeekday === "string" && weekdayValues.includes(rawWeekday) ? rawWeekday as WeeklyDepartureDay : null;
