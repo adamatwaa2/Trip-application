@@ -12,11 +12,15 @@ export function cairoToday(now = new Date()) {
   return `${value.year}-${value.month}-${value.day}`;
 }
 
-export function nextWeeklyDepartureDates(day: WeeklyDepartureDay, count = 8, now = new Date()): string[] {
+export function nextWeeklyDepartureDates(day: WeeklyDepartureDay, count = 8, now = new Date(), notBefore?: string | null): string[] {
   if (day === "none" || !Number.isInteger(count) || count < 1 || count > 52) return [];
   const today = cairoToday(now);
-  const cursor = new Date(`${today}T00:00:00.000Z`);
-  const offset = ((DAY_INDEX[day] - cursor.getUTCDay() + 7) % 7) || 7;
+  const validNotBefore = typeof notBefore === "string" && /^\d{4}-\d{2}-\d{2}$/.test(notBefore)
+    && Number.isFinite(Date.parse(`${notBefore}T00:00:00.000Z`))
+    && new Date(`${notBefore}T00:00:00.000Z`).toISOString().slice(0, 10) === notBefore;
+  const firstDate = validNotBefore && notBefore > today ? notBefore : today;
+  const cursor = new Date(`${firstDate}T00:00:00.000Z`);
+  const offset = ((DAY_INDEX[day] - cursor.getUTCDay() + 7) % 7) || (firstDate === today ? 7 : 0);
   cursor.setUTCDate(cursor.getUTCDate() + offset);
   return Array.from({ length: count }, (_, index) => {
     const date = new Date(cursor);
@@ -25,8 +29,9 @@ export function nextWeeklyDepartureDates(day: WeeklyDepartureDay, count = 8, now
   });
 }
 
-export function isValidWeeklyDepartureDate(value: string, day: WeeklyDepartureDay, now = new Date()) {
+export function isValidWeeklyDepartureDate(value: string, day: WeeklyDepartureDay, now = new Date(), notBefore?: string | null) {
   if (day === "none" || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value <= cairoToday(now)) return false;
+  if (notBefore && /^\d{4}-\d{2}-\d{2}$/.test(notBefore) && value < notBefore) return false;
   const parsed = new Date(`${value}T00:00:00.000Z`);
   return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value && parsed.getUTCDay() === DAY_INDEX[day];
 }

@@ -78,6 +78,7 @@ export async function inviteAdmin(input: { fullName: string; email: string }): P
 type CatalogMediaInput = {
   planningWindow?: string;
   weeklyDepartureDay?: "none" | "sunday" | "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday";
+  weeklyDepartureStartDate?: string;
   backgroundAudio?: string;
   hero?: string;
   heroAlt?: string;
@@ -152,6 +153,9 @@ function normaliseMedia(media: CatalogMediaInput): CatalogMediaInput | null {
   const galleryLayout = media.galleryLayout === "grid" ? "grid" : media.galleryLayout === "swipe" ? "swipe" : undefined;
   const weeklyDepartureDay = media.weeklyDepartureDay ?? "none";
   const weeklyDepartureDays = ["none", "sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+  const weeklyDepartureStartDate = text(media.weeklyDepartureStartDate ?? "", 10);
+  const startTimestamp = Date.parse(`${weeklyDepartureStartDate}T00:00:00.000Z`);
+  const requestedDayIndex: Record<string, number> = { sunday: 0, monday: 1, tuesday: 2, wednesday: 3, thursday: 4, friday: 5, saturday: 6 };
   const primaryColor = text(rawTheme?.primaryColor ?? "", 7);
   const secondaryColor = text(rawTheme?.secondaryColor ?? "", 7);
   const explorerScale = Number(rawTheme?.explorerScale ?? 1);
@@ -186,6 +190,7 @@ function normaliseMedia(media: CatalogMediaInput): CatalogMediaInput | null {
     || (rawTheme?.explorerMotion !== undefined && !CATALOG_EXPLORER_MOTIONS.includes(rawTheme.explorerMotion))
     || (media.galleryLayout !== undefined && galleryLayout === undefined)
     || !weeklyDepartureDays.includes(weeklyDepartureDay)
+    || (weeklyDepartureStartDate !== "" && (!/^\d{4}-\d{2}-\d{2}$/.test(weeklyDepartureStartDate) || !Number.isFinite(startTimestamp) || new Date(startTimestamp).toISOString().slice(0, 10) !== weeklyDepartureStartDate || (weeklyDepartureDay !== "none" && new Date(startTimestamp).getUTCDay() !== requestedDayIndex[weeklyDepartureDay])))
     || !Number.isFinite(explorerScale) || explorerScale < 0.75 || explorerScale > 1.3
   ) {
     return null;
@@ -195,6 +200,7 @@ function normaliseMedia(media: CatalogMediaInput): CatalogMediaInput | null {
     ...(backgroundAudio ? { backgroundAudio } : {}),
     ...(media.planningWindow ? { planningWindow: text(media.planningWindow, 120) } : {}),
     weeklyDepartureDay,
+    ...(weeklyDepartureStartDate ? { weeklyDepartureStartDate } : {}),
     ...(hero ? { hero, heroAlt: text(media.heroAlt ?? "", 240) } : {}),
     ...(gallery.length ? { gallery } : {}),
     ...(galleryLayout ? { galleryLayout } : {}),

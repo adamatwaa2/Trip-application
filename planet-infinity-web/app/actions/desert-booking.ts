@@ -23,7 +23,8 @@ export async function submitDesertBooking(input: DesertBookingInput, inquiry: bo
     if (input.selection.slug === "siwa-oasis" && input.selection.mode === "private") {
       const inventory = await getDesertInventory("siwa-oasis");
       const weeklyDay = inventory.weeklyDepartureDay ?? journey.weeklyDepartureDay ?? "none";
-      if (weeklyDay !== "none" && !isValidWeeklyDepartureDate(input.selection.requestedDate, weeklyDay)) {
+      const weeklyStart = inventory.weeklyDepartureStartDate ?? journey.weeklyDepartureStartDate;
+      if (weeklyDay !== "none" && !isValidWeeklyDepartureDate(input.selection.requestedDate, weeklyDay, new Date(), weeklyStart)) {
         return { ok: false as const, error: `Choose a future ${weeklyDay} date for the Siwa request.` };
       }
     }

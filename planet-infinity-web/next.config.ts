@@ -43,6 +43,7 @@ const nextConfig: NextConfig = {
     root: projectRoot,
   },
   images: {
+    qualities: [75, 90],
     remotePatterns: Array.from(supabaseHostnames).flatMap((hostname) => [
       {
         protocol: "https" as const,

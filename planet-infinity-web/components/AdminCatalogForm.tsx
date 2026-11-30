@@ -39,6 +39,7 @@ function withGuideSeatReserved(seats: number[] | undefined) {
 type CatalogMedia = {
   planningWindow?: string;
   weeklyDepartureDay?: "none" | "sunday" | "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday";
+  weeklyDepartureStartDate?: string;
   backgroundAudio?: string;
   hero?: string;
   heroAlt?: string;
@@ -359,6 +360,7 @@ export function AdminCatalogForm({
   const initialMedia = item?.media ?? {};
   const [planningWindow, setPlanningWindow] = useState(initialMedia.planningWindow ?? "");
   const [weeklyDepartureDay, setWeeklyDepartureDay] = useState<CatalogMedia["weeklyDepartureDay"]>(initialMedia.weeklyDepartureDay ?? "none");
+  const [weeklyDepartureStartDate, setWeeklyDepartureStartDate] = useState(initialMedia.weeklyDepartureStartDate ?? (item?.slug === "siwa-oasis" ? "2026-12-10" : ""));
 
 
   const [title, setTitle] = useState(item?.title ?? "");
@@ -660,6 +662,7 @@ export function AdminCatalogForm({
               backgroundAudio: backgroundAudio || undefined,
               planningWindow,
               weeklyDepartureDay,
+              weeklyDepartureStartDate: weeklyDepartureStartDate || undefined,
               hero: hero || undefined,
               heroAlt: heroAlt || undefined,
               gallery,
@@ -831,7 +834,7 @@ export function AdminCatalogForm({
             />
           </label>
         </div>
-        {isTrip ? <label>Weekly departure request day<select value={weeklyDepartureDay} onChange={event => setWeeklyDepartureDay(event.target.value as CatalogMedia["weeklyDepartureDay"])}><option value="none">No recurring day</option>{[["sunday", "Sunday"], ["monday", "Monday"], ["tuesday", "Tuesday"], ["wednesday", "Wednesday"], ["thursday", "Thursday"], ["friday", "Friday"], ["saturday", "Saturday"]].map(([value, label]) => <option key={value} value={value}>{label} · request only</option>)}</select><span className="pi-admin-help">Guests can request this weekly date. It does not confirm a place, supplier availability, or a price. Approved paid departures are managed below.</span></label> : null}
+        {isTrip ? <><label>Weekly departure request day<select value={weeklyDepartureDay} onChange={event => setWeeklyDepartureDay(event.target.value as CatalogMedia["weeklyDepartureDay"])}><option value="none">No recurring day</option>{[["sunday", "Sunday"], ["monday", "Monday"], ["tuesday", "Tuesday"], ["wednesday", "Wednesday"], ["thursday", "Thursday"], ["friday", "Friday"], ["saturday", "Saturday"]].map(([value, label]) => <option key={value} value={value}>{label} · request only</option>)}</select><span className="pi-admin-help">Guests can request this weekly date. It does not confirm a place, supplier availability, or a price. Approved paid departures are managed below.</span></label>{weeklyDepartureDay !== "none" ? <label>First date guests can request<input type="date" value={weeklyDepartureStartDate} onChange={event => setWeeklyDepartureStartDate(event.target.value)} /><span className="pi-admin-help">This must fall on the selected weekday. Approved paid departures are added separately below.</span></label> : null}</> : null}
       </fieldset>
 
       {!isTrip ? (

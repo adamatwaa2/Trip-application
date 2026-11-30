@@ -4,6 +4,7 @@ export type DesertJourney = {
   days: { title: string; body: string }[]; included: string[]; excluded: string[];
   variants?: { slug: string; title: string; duration: string; startingEgp: number; earlyBirdEgp?: number; summary: string }[];
   weeklyDepartureDay?: import("@/lib/weekly-departures").WeeklyDepartureDay;
+  weeklyDepartureStartDate?: string;
 };
 const photos = "/media/dune/destinations/";
 export const DESERT_JOURNEYS: DesertJourney[] = [
@@ -53,7 +54,7 @@ export const DESERT_JOURNEYS: DesertJourney[] = [
       { title: "Slow down / optional safari", body: "Choose oasis time or request the optional safari at a provisional EGP 1,500 per person. Third night at your selected property." },
       { title: "One last morning / return", body: "Check out and return using the transport arrangements listed in your approved offer." },
     ], included: ["Three nights in your selected room category", "Transport and meals exactly as itemised in your approved offer"], excluded: ["Optional safari unless selected", "Any services outside your approved offer"],
-    weeklyDepartureDay: "thursday",
+    weeklyDepartureDay: "thursday", weeklyDepartureStartDate: "2026-12-10",
   },
 ];
 export const WHITE_DESERT_JOURNEY: DesertJourney = {

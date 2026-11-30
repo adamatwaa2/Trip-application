@@ -6,8 +6,8 @@ import { createServiceClient, isSupabaseServiceConfigured } from "@/lib/supabase
 import type { DesertOffer } from "./desert-pricing";
 import type { WeeklyDepartureDay } from "./weekly-departures";
 
-export const getDesertInventory = cache(async (slug: string): Promise<{ tripId: string | null; offers: DesertOffer[]; unavailable: boolean; weeklyDepartureDay: WeeklyDepartureDay | null }> => {
-  if (!isSupabaseConfigured()) return { tripId: null, offers: [], unavailable: true, weeklyDepartureDay: null };
+export const getDesertInventory = cache(async (slug: string): Promise<{ tripId: string | null; offers: DesertOffer[]; unavailable: boolean; weeklyDepartureDay: WeeklyDepartureDay | null; weeklyDepartureStartDate: string | null }> => {
+  if (!isSupabaseConfigured()) return { tripId: null, offers: [], unavailable: true, weeklyDepartureDay: null, weeklyDepartureStartDate: null };
   try {
     const db = await createClient();
     const slugs = slug === "white-desert" ? ["white-desert-2-days", "white-desert-3-days"] : [slug];
@@ -16,11 +16,15 @@ export const getDesertInventory = cache(async (slug: string): Promise<{ tripId: 
         .eq("slug", tripSlug).eq("is_published", true).abortSignal(AbortSignal.timeout(3000)).maybeSingle();
       return { tripSlug, data, error };
     }));
-    if (results.some(result => result.error)) return { tripId: null, offers: [], unavailable: true, weeklyDepartureDay: null };
+    if (results.some(result => result.error)) return { tripId: null, offers: [], unavailable: true, weeklyDepartureDay: null, weeklyDepartureStartDate: null };
     const first = results.find(result => result.data)?.data;
     const rawWeekday = first?.media?.weeklyDepartureDay;
     const weekdayValues = ["none", "sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
     const weeklyDepartureDay = typeof rawWeekday === "string" && weekdayValues.includes(rawWeekday) ? rawWeekday as WeeklyDepartureDay : null;
+    const rawStartDate = first?.media?.weeklyDepartureStartDate;
+    const weeklyDepartureStartDate = typeof rawStartDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(rawStartDate)
+      && Number.isFinite(Date.parse(`${rawStartDate}T00:00:00.000Z`))
+      && new Date(`${rawStartDate}T00:00:00.000Z`).toISOString().slice(0, 10) === rawStartDate ? rawStartDate : null;
     const active = results.flatMap(result => {
       const { data, tripSlug } = result;
       const offers = data?.booking_mode === "booking" && !data.application_required && Array.isArray(data?.media?.desertOffers)
@@ -31,16 +35,16 @@ export const getDesertInventory = cache(async (slug: string): Promise<{ tripId: 
       const tripIds = results.flatMap(result => result.data?.id ? [{ id: result.data.id, tripSlug: result.tripSlug }] : []);
       const { data: bookings, error: availabilityError } = await createServiceClient().from("bookings").select("trip_id,scheduled_at,guest_count")
         .in("trip_id", tripIds.map(item => item.id)).in("status", ["pending", "confirmed"]).abortSignal(AbortSignal.timeout(3000));
-      if (availabilityError) return { tripId: null, offers: [], unavailable: true, weeklyDepartureDay };
+      if (availabilityError) return { tripId: null, offers: [], unavailable: true, weeklyDepartureDay, weeklyDepartureStartDate };
       const offers = active.map(offer => {
         const tripId = tripIds.find(item => item.tripSlug === offer.tripSlug)?.id;
         const booked = (bookings ?? []).filter(b => b.trip_id === tripId && Date.parse(b.scheduled_at) === Date.parse(offer.departureAt)).reduce((sum, b) => sum + Number(b.guest_count), 0);
         return { ...offer, capacity: Math.max(0, offer.capacity - booked) };
       }).filter(offer => offer.capacity > 0);
-      return { tripId: results.length === 1 ? first?.id ?? null : null, offers, unavailable: false, weeklyDepartureDay };
+      return { tripId: results.length === 1 ? first?.id ?? null : null, offers, unavailable: false, weeklyDepartureDay, weeklyDepartureStartDate };
     }
-    return { tripId: results.length === 1 ? first?.id ?? null : null, offers: [], unavailable: false, weeklyDepartureDay };
+    return { tripId: results.length === 1 ? first?.id ?? null : null, offers: [], unavailable: false, weeklyDepartureDay, weeklyDepartureStartDate };
   } catch {
-    return { tripId: null, offers: [], unavailable: true, weeklyDepartureDay: null };
+    return { tripId: null, offers: [], unavailable: true, weeklyDepartureDay: null, weeklyDepartureStartDate: null };
   }
 });

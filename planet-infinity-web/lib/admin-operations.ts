@@ -78,6 +78,7 @@ export type AdminProductDetail = Omit<AdminProduct, "updated_at"> & {
   song_request_enabled?: boolean;
   media: {
     weeklyDepartureDay?: "none" | "sunday" | "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday";
+    weeklyDepartureStartDate?: string;
     hero?: string;
     heroAlt?: string;
     gallery?: { src: string; alt: string; type?: "image" | "video"; poster?: string }[];

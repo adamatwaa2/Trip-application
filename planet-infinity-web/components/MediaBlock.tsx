@@ -59,6 +59,7 @@ export function MediaBlock({
           src={src}
           alt={alt}
           fill
+          quality={90}
           loading={eager ? "eager" : undefined}
           sizes="(max-width: 899px) 100vw, (max-width: 1199px) 50vw, 33vw"
         />
