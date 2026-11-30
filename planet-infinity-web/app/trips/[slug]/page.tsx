@@ -19,6 +19,8 @@ import { Section } from "@/components/Section";
 import { TripBookingModule } from "@/components/TripBookingModule";
 import { getTripBySlug } from "@/content/source";
 import { getSiteCopy } from "@/lib/site-copy";
+import { findDesertJourney } from "@/content/desert-journeys";
+import { DesertJourneyPage } from "@/components/DesertJourneyPage";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -32,6 +34,8 @@ const getTripPageData = cache(async (slug: string) => {
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
+  const journey = findDesertJourney(slug);
+  if (journey) return { title: journey.title, description: journey.summary, alternates: { canonical: `/trips/${slug}` } };
   if (slug === "school-hunt-dahab") return { title: "Seniors Hunt · Schools & Youth Crew", description: "Bring your school to a proposed Dahab championship, or join the youth crew and create experiences with your classmates.", alternates: { canonical: "/trips/school-hunt-dahab" } };
   const { trip, archived } = await getTripPageData(slug);
   if (archived) return { title: archived.title, description: archived.summary, alternates: { canonical: `/trips/${slug}` } };
@@ -60,6 +64,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function TripPage({ params }: Params) {
   const { slug } = await params;
+  const journey = findDesertJourney(slug);
+  if (journey) return <DesertJourneyPage journey={journey} />;
   const [{ trip, archived }, copy] = await Promise.all([getTripPageData(slug), getSiteCopy()]);
   if (archived) return <TripContinuityPage trip={archived} />;
   if (slug === "school-hunt-dahab") return <SchoolHuntPage trip={trip} />;

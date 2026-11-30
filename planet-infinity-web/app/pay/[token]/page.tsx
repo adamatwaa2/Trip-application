@@ -50,7 +50,7 @@ type PublicPaymentBooking = {
   customer: { full_name: string } | null;
   guest_count: number;
   scheduled_at: string | null;
-  selections: { seats?: number[]; seatVehicleId?: string };
+  selections: { seats?: number[]; seatVehicleId?: string; kind?: string; desertDuePiasters?: number };
   trip: { title: string; seat_selection_enabled?: boolean; seat_config?: import("@/content/trips").SeatConfig | null } | null;
   payments: { status: string; payment_proof_path: string | null }[] | null;
 };
@@ -73,6 +73,9 @@ export default async function PaymentPage({ params }: { params: Promise<{ token:
     if (ticket) return <EventTicketStatus token={token} initial={ticket} />;
   }
   const balance = Math.max(0, Number(booking.total_amount) - Number(booking.amount_paid));
+  const isDesert = booking.selections?.kind === "desert-booking-v1";
+  const depositOutstanding = Math.max(0, Number(booking.selections?.desertDuePiasters ?? 0) / 100 - Number(booking.amount_paid));
+  const dueNow = isDesert && depositOutstanding > 0 ? Math.min(balance, depositOutstanding) : balance;
   const proofAwaitingVerification = (booking.payments ?? []).some(
     (payment) => payment.status === "pending" && Boolean(payment.payment_proof_path),
   );
@@ -108,6 +111,7 @@ export default async function PaymentPage({ params }: { params: Promise<{ token:
           <div><dt>Total</dt><dd>{Number(booking.total_amount).toLocaleString("en-US")} {booking.currency}</dd></div>
           <div><dt>Paid</dt><dd>{Number(booking.amount_paid).toLocaleString("en-US")} {booking.currency}</dd></div>
           <div><dt>Remaining</dt><dd>{balance.toLocaleString("en-US")} {booking.currency}</dd></div>
+          {isDesert ? <><div><dt>Due now</dt><dd>{dueNow.toLocaleString("en-US")} {booking.currency}</dd></div><div><dt>Balance after this payment</dt><dd>{Math.max(0, balance - dueNow).toLocaleString("en-US")} {booking.currency}</dd></div></> : null}
         </dl>
         {booking.status === "cancelled" ? (
           <p className={styles.unavailable}>This booking has been cancelled.</p>
@@ -134,7 +138,7 @@ export default async function PaymentPage({ params }: { params: Promise<{ token:
                 <PaymobCheckoutButton paymentToken={token} />
               </div>
             ) : null}
-            {instapayAddress ? (
+            {instapayAddress && !isDesert ? (
               <div className={styles.option}>
                 <p className={styles.optionLabel}>InstaPay / Vodafone Cash transfer</p>
                 <dl className={styles.transferDetails}>
@@ -148,7 +152,7 @@ export default async function PaymentPage({ params }: { params: Promise<{ token:
                 <p className={styles.manualNotice}>The receipt is uploaded inside the trip booking form and reviewed privately by an admin.</p>
               </div>
             ) : null}
-            {!isPaymobConfigured() && !instapayAddress ? (
+            {!isPaymobConfigured() && (!instapayAddress || isDesert) ? (
               <p className={styles.unavailable}>Online payment instructions are being configured. Your booking has not been charged.</p>
             ) : null}
           </div>

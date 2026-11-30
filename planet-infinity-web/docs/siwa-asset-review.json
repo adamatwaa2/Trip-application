@@ -1,0 +1,49 @@
+{
+  "conversationId": "6b0977ff-1f64-83ea-9ffb-968de02a9874",
+  "reviewed": "2026-11-28",
+  "notes": "Original supplied images copied byte-for-byte. No room-tier claims. Supplier rate posters 8-10 deliberately remain private. New guest PDFs were not present in the checkout or accessible attachments.",
+  "images": [
+    {
+      "file": "reference-1.jpeg",
+      "sourceAttachment": "4bd6ef36-d781-4d60-87c8-c05ab8bfb0d3.jpeg",
+      "sha256": "6e3cdb6336b9c2215b6b3a70250ea2da6322c04975adfdc09cf21136e53f7d3d",
+      "category": "Seliyaa supplied reference; exact room category unverified"
+    },
+    {
+      "file": "reference-2.jpeg",
+      "sourceAttachment": "e9850422-82d2-4aee-9ca8-30f22fb5ac9f.jpeg",
+      "sha256": "c54d79625e9592a7d1a6e41113ae40c9186c6f9b6f0d4657e3ab1389170a4198",
+      "category": "Seliyaa supplied reference; exact room category unverified"
+    },
+    {
+      "file": "reference-3.jpeg",
+      "sourceAttachment": "c550760d-30ef-4a62-8b48-3c1b0fe3cf2a.jpeg",
+      "sha256": "6e844f437a7987fd1577de30816fe176aa3113d5a9457af0aa376f9141509f36",
+      "category": "Seliyaa supplied reference; exact room category unverified"
+    },
+    {
+      "file": "reference-4.jpeg",
+      "sourceAttachment": "6eeee89f-0570-4a76-b0fd-711638d2e942.jpeg",
+      "sha256": "17ccdbdec4571323dd5438c4d2b94974605f153b2525e9310a75182ce348c056",
+      "category": "Seliyaa supplied reference; exact room category unverified"
+    },
+    {
+      "file": "reference-5.jpeg",
+      "sourceAttachment": "48a6d2d6-aedd-4e5e-bb7a-4c599372c57e.jpeg",
+      "sha256": "cf247e72fa6e214c582a7575a938d1307359a733b8e7ed72ac553dcf9b56af11",
+      "category": "Seliyaa supplied reference; exact room category unverified"
+    },
+    {
+      "file": "reference-6.jpeg",
+      "sourceAttachment": "26ff4cfe-9cc1-4ffb-8b3b-acac0d8719f4.jpeg",
+      "sha256": "9c3cb273a141a9884aad89376ae5deed5ff64c0b6837ed1e92f1eafaebe6d2e5",
+      "category": "Seliyaa supplied reference; exact room category unverified"
+    },
+    {
+      "file": "reference-7.jpeg",
+      "sourceAttachment": "0e7bba81-fa77-47f5-af70-4e993769c76d.jpeg",
+      "sha256": "41c2fad56c9c1266874224c3f0c3ff743f99e092723077353eede6b7430bf8e3",
+      "category": "Seliyaa supplied reference; exact room category unverified"
+    }
+  ]
+}

@@ -13,6 +13,7 @@ function worldStyle(world:UpcomingWorld): CSSProperties {
  return {"--world-accent":world.accent,"--world-surface":world.surface,"--world-ink":world.ink} as CSSProperties;
 }
 function WorldArtwork({world}:{world:UpcomingWorld}) {
+ if(world.slug==="dune-siwa")return <div className={styles.art} aria-hidden="true"><img className={styles.worldCover} src="/media/dune/destinations/white-desert-night.webp" alt=""/><span className={styles.artWord}>DUNE</span></div>;
  if(world.slug==="pirates-red-sea")return <div className={`${styles.art} ${styles.piratesPreview}`} aria-hidden="true"><img src="/media/pirates/pirates-original-parchment-logo.webp" alt="" width={738} height={150}/><span>A boat. A crew. A story worth chasing.</span></div>;
  return <div className={styles.art} data-motif={world.motif} aria-hidden="true">
   {world.hero?<img className={styles.worldCover} src={world.hero} alt=""/>:null}

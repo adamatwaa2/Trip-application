@@ -8,7 +8,10 @@
     "start": "next start",
     "lint": "eslint",
     "placeholders": "node scripts/find-placeholders.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:desert": "node scripts/test-desert-booking.mjs",
+    "test:desert:database": "node scripts/test-desert-database.mjs",
+    "test:travel": "node --import ./scripts/register-typescript.mjs scripts/check-travel-catalog.mjs"
   },
   "dependencies": {
     "@react-pdf/renderer": "^4.8.1",
@@ -23,6 +26,7 @@
     "web-push": "^3.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.3.14",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",

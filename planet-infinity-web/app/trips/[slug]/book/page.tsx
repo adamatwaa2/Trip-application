@@ -8,6 +8,9 @@ import { CatalogThemeFrame } from "@/components/CatalogThemeFrame";
 import { getTripBySlug } from "@/content/source";
 import { getUpcomingWorld } from "@/lib/upcoming-catalog";
 import { PiratesBookingFrame, PiratesBookingSoon } from "@/components/PiratesBookingFrame";
+import { findDesertJourney } from "@/content/desert-journeys";
+import { getDesertInventory } from "@/lib/desert-inventory";
+import { DesertBookingFlow } from "@/components/DesertBookingFlow";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -17,6 +20,8 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
+  const journey = findDesertJourney(slug);
+  if (journey) return { title: `Book — ${journey.title}`, robots: { index: false, follow: false } };
   const trip = await getTripBySlug(slug);
   if (!trip && slug === "pirates-red-sea") return { title: "Come aboard — Pirates of the Red Sea", robots: { index: false, follow: false } };
   return { title: trip ? `Book — ${trip.title}` : "Booking" };
@@ -28,8 +33,13 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
  *
  * Nothing here submits, saves or charges anything.
  */
-export default async function TripBookingPage({ params }: Params) {
+export default async function TripBookingPage({ params, searchParams }: Params & { searchParams: Promise<{ inquiry?: string }> }) {
   const { slug } = await params;
+  const journey = findDesertJourney(slug);
+  if (journey) {
+    const [inventory, search] = await Promise.all([getDesertInventory(slug), searchParams]);
+    return <Section tone="white"><Container><Breadcrumbs trail={[{ label: "Travel", href: "/trips" }, { label: journey.title, href: `/trips/${slug}` }, { label: "Your journey" }]} /><h1 className="pi-flow__heading">{journey.title}</h1><DesertBookingFlow journey={journey} offers={inventory.offers} serviceAvailable={!inventory.unavailable} inquiryOnly={search.inquiry === "1"} /></Container></Section>;
+  }
   const trip = await getTripBySlug(slug);
   if (!trip && slug === "pirates-red-sea") {
     const world = await getUpcomingWorld(slug, "trip");

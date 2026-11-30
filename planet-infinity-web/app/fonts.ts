@@ -10,7 +10,6 @@
  * brand-guidelines file. Keeping it local avoids a third-party font request
  * and makes the production rendering deterministic.
  */
-import { Plus_Jakarta_Sans, IBM_Plex_Sans_Arabic } from "next/font/google";
 import localFont from "next/font/local";
 
 export const clash = localFont({
@@ -21,10 +20,14 @@ export const clash = localFont({
   display: "swap",
 });
 
-export const jakarta = Plus_Jakarta_Sans({
+export const jakarta = localFont({
+  src: [
+    { path: "./typefaces/PlusJakartaSans-400.ttf", weight: "400", style: "normal" },
+    { path: "./typefaces/PlusJakartaSans-600.ttf", weight: "600", style: "normal" },
+    { path: "./typefaces/PlusJakartaSans-700.ttf", weight: "700", style: "normal" },
+    { path: "./typefaces/PlusJakartaSans-800.ttf", weight: "800", style: "normal" },
+  ],
   variable: "--font-jakarta",
-  subsets: ["latin"],
-  weight: ["400", "600", "700", "800"],
   display: "swap",
 });
 
@@ -32,10 +35,13 @@ export const jakarta = Plus_Jakarta_Sans({
  * Loaded now so the Arabic build is a content change later, not a font change.
  * No Arabic UI ships yet — English-first.
  */
-export const plexArabic = IBM_Plex_Sans_Arabic({
+export const plexArabic = localFont({
+  src: [
+    { path: "./typefaces/IBMPlexSansArabic-400.ttf", weight: "400", style: "normal" },
+    { path: "./typefaces/IBMPlexSansArabic-600.ttf", weight: "600", style: "normal" },
+    { path: "./typefaces/IBMPlexSansArabic-700.ttf", weight: "700", style: "normal" },
+  ],
   variable: "--font-plex-arabic",
-  subsets: ["arabic", "latin"],
-  weight: ["400", "600", "700"],
   display: "swap",
 });
 

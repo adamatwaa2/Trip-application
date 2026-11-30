@@ -111,7 +111,7 @@ export const UPCOMING_WORLDS: UpcomingWorld[] = [
     "surface": "#eee0c9",
     "ink": "#3e2c1b",
     "tagline": "A different rhythm, beyond the dunes.",
-    "description": "A proposed 7-day / 6-night journey through the White Desert, Black Desert and Siwa. Two camping nights, one transfer and rest overnight, and three nights in Siwa; the route, stays and program are still being prepared.",
+    "description": "A proposed 6-day / 5-night journey: White Desert 2 days / 1 night, one transit night and three Siwa nights. Two differently themed nights and an optional proposed movie night; dates, route, stays and rates need confirmation.",
     "mood": [
       "Oasis atmosphere",
       "Desert textures",

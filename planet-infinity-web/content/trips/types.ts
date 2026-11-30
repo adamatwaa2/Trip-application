@@ -157,6 +157,8 @@ export type Trip = {
   duration?: string;
 
   media: {
+    /** Approved operational offers only; provisional editorial rates never enter this field. */
+    desertOffers?: import("@/lib/desert-pricing").DesertOffer[];
     /** Real Planet Infinity photography only. Omit until the shoot exists. */
     hero?: string;
     heroAlt?: string;

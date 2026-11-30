@@ -3,6 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { getPaymobConfig, isPaymobConfigured } from "@/lib/paymob/config";
 import { createPaymobIntention, PaymobIntentionError } from "@/lib/paymob/intention";
+import { createDesertCheckout } from "@/lib/paymob/desert-checkout";
 import {
   createServiceClient,
   isSupabaseServiceConfigured,
@@ -21,6 +22,7 @@ type PaymentBooking = {
   total_amount: number;
   amount_paid: number;
   currency: string;
+  selections?: { kind?: string };
   customer: { full_name: string; email: string; phone: string | null } | null;
   trip: { title: string } | null;
   event: { title: string } | null;
@@ -43,7 +45,7 @@ export async function createPaymobCheckout(paymentToken: string): Promise<Checko
   const supabase = createServiceClient();
   const { data, error } = await supabase
     .from("bookings")
-    .select("id, booking_number, status, total_amount, amount_paid, currency, customer:customers(full_name, email, phone), trip:trips(title), event:events(title)")
+    .select("id, booking_number, status, total_amount, amount_paid, currency, selections, customer:customers(full_name, email, phone), trip:trips(title), event:events(title)")
     .eq("payment_token", paymentToken)
     .maybeSingle();
   if (error || !data) return { ok: false, error: "This payment link is invalid." };
@@ -53,6 +55,7 @@ export async function createPaymobCheckout(paymentToken: string): Promise<Checko
   const balance = Number(booking.total_amount) - Number(booking.amount_paid);
   if (!Number.isFinite(balance) || balance <= 0) return { ok: false, error: "This booking is already paid." };
   if (!booking.customer?.phone) return { ok: false, error: "Add a mobile number to the booking before paying online." };
+  if (booking.selections?.kind === "desert-booking-v1") return createDesertCheckout(paymentToken, booking.customer, booking.trip?.title ?? "Planet Infinity journey");
 
   const { data: existing } = await supabase
     .from("payments")

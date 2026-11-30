@@ -5,6 +5,9 @@ import { AdminShell } from "@/components/AdminShell";
 import { getProduct } from "@/lib/admin-operations";
 import { requireAdmin } from "@/lib/admin";
 import { InternalEventDocuments } from "@/components/InternalEventDocuments";
+import { AdminDesertOffer } from "@/components/AdminDesertOffer";
+import { findDesertJourney } from "@/content/desert-journeys";
+import type { DesertOffer } from "@/lib/desert-pricing";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -28,6 +31,7 @@ export default async function AdminTripEditPage({ params }: Props) {
       </header>
 
       <InternalEventDocuments eventId={id} kind="trips" />
+      {findDesertJourney(item.slug) ? <AdminDesertOffer tripId={id} slug={item.slug} offers={((item.media as unknown as { desertOffers?: DesertOffer[] })?.desertOffers ?? [])} /> : null}
       <section className="pi-admin-section">
         <AdminCatalogForm kind="trips" item={item} />
       </section>

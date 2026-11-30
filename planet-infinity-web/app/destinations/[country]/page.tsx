@@ -8,6 +8,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { DestinationPhoto, LandOnlyNote, ProgramCard } from "@/components/TravelCatalog";
 import { DESTINATIONS, TRAVEL_PROGRAMS, findDestination } from "@/content/travel-catalog";
 import { GeorgiaPrograms } from "@/components/GeorgiaPrograms";
+import { DesertJourneyCards } from "@/components/DesertJourneyPage";
 
 type Props = { params: Promise<{ country: string }> };
 
@@ -65,8 +66,9 @@ export default async function DestinationPage({ params }: Props) {
             {destination.slug === "morocco" ? <Link href="/travel-enquiry">Request a Morocco journey <span aria-hidden="true">↗</span></Link> : <Link href="/travel-calendar#groups">Group trip dates <span aria-hidden="true">↗</span></Link>}
           </div>
           {destination.slug === "morocco" ? <MoroccoCollectionNote/> : null}
+          {destination.slug === "egypt" ? <DesertJourneyCards /> : null}
           <div className="pi-program-grid">
-            {programs.map((program) => <ProgramCard key={program.slug} program={program} destination={destination} />)}
+            {programs.filter(program => destination.slug !== "egypt" || !["siwa", "white-black-desert"].includes(program.slug)).map((program) => <ProgramCard key={program.slug} program={program} destination={destination} />)}
           </div>
           {programs.some((program) => program.status === "enquiry") ? <LandOnlyNote /> : null}
         </Container>

@@ -296,6 +296,7 @@ export async function createCatalogItem(input: CatalogItemInput): Promise<Action
     const { data: existing, error: readError } = await supabase.from(input.kind).select("media").eq("id", input.id).maybeSingle();
     if (readError || !existing) return { ok: false, error: "We could not read the existing item. Please retry before saving." };
     const schedule = input.kind === "events" ? eventPriceSchedule(existing.media) : null;
+    if (input.kind === "trips" && Array.isArray(existing.media?.desertOffers)) Object.assign(media, { desertOffers: existing.media.desertOffers });
     if (schedule) Object.assign(media, { priceSchedule: schedule });
     if (existing.media?.conceptPreview === true) Object.assign(media, { conceptPreview: true, launchStatus: "draft", planningWindow: media.planningWindow || existing.media.planningWindow });
   }
