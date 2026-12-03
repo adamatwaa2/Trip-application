@@ -19,18 +19,6 @@ export const DESERT_JOURNEYS: DesertJourney[] = [
       { title: "The road home", body: "Return transfer following the confirmed route. Meeting points, timing and final inclusions are supplied with the approved departure." },
     ], included: ["Proposed structure: 1 camping night, 1 transit night and 3 Siwa nights", "Two differently themed DUNE nights, subject to venue and permit confirmation", "Accommodation tier and transport confirmed in your written proposal"], excluded: ["Optional Siwa safari", "Movie night is proposed, not guaranteed", "Any item outside the approved proposal"],
   },
-  ...([2, 3] as const).map(days => ({
-    slug: days === 2 ? "white-desert-2-days" : "white-desert-3-days", title: `White Desert — ${days} days / ${days - 1} ${days === 2 ? "night" : "nights"}`,
-    destination: "Bahariya & White Desert, Egypt", duration: `${days} days / ${days - 1} ${days === 2 ? "night" : "nights"}`,
-    summary: days === 2 ? "One night under the stars, with White Desert chalk landscapes and the Black Desert along the way." : "More time among the chalk formations, two camping nights and an optional Djara extension.",
-    hero: photos + "white-desert.webp", gallery: ["white-desert", "black-desert", "white-desert-night"],
-    tiers: [{ id: "camp", label: "Desert camping", startingEgp: days === 2 ? 3900 : 6800 }],
-    days: [
-      { title: "Bahariya / Black Desert / camp", body: "Start from Bahariya, meet your desert crew and explore contrasting black hills and white chalk landscapes. Overnight camping. The final route, meals and equipment are confirmed in your proposal." },
-      ...(days === 3 ? [{ title: "A deeper desert day", body: "A second day to explore and camp. Djara Cave may be requested only on this 3-day program: EGP 7,000 per vehicle, minimum 4 travelers, with vehicle capacity and route confirmation required." }] : []),
-      { title: "Sunrise / return to Bahariya", body: "Enjoy the desert morning before returning to Bahariya. Cairo return transport is optional at a provisional EGP 900 per person only when it is not already included in your selected offer." },
-    ], included: ["Proposed desert program from Bahariya", `${days - 1} camping ${days === 2 ? "night" : "nights"}`, "Final guiding, meals, permits and equipment listed in your confirmed offer"], excluded: ["Cairo transport unless explicitly included or selected", ...(days === 3 ? ["Djara Cave vehicle extension unless confirmed and selected"] : []), "Items not listed in your written proposal"],
-  })),
   {
     slug: "siwa-oasis", title: "Siwa Oasis", destination: "Siwa, Egypt", duration: "4 days / 3 nights",
     summary: "Salt lakes, old streets and time to slow down. Choose your Seliyaa stay or an island chapter at Taghaghien.",
