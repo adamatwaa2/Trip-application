@@ -30,6 +30,7 @@ export function TripCard({ trip }: { trip: Trip }) {
           {trip.destination}
           <span aria-hidden="true"> · </span>
           {trip.duration ?? <Placeholder id="tripDuration" label="Duration not set" />}
+          {trip.slug.startsWith("white-desert-") && trip.departureDate ? <><span aria-hidden="true"> · </span>{trip.departureDate}</> : null}
         </p>
 
         <h3 className="pi-card__title">{trip.title}</h3>
