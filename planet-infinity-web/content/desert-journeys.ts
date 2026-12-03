@@ -1,5 +1,6 @@
 export type DesertJourney = {
   slug: string; title: string; destination: string; duration: string; summary: string;
+  nextDepartureDate?: string;
   hero: string; gallery: string[]; tiers: { id: string; label: string; startingEgp: number }[];
   days: { title: string; body: string }[]; included: string[]; excluded: string[];
 };
@@ -20,7 +21,7 @@ export const DESERT_JOURNEYS: DesertJourney[] = [
     ], included: ["Proposed structure: 1 camping night, 1 transit night and 3 Siwa nights", "Two differently themed DUNE nights, subject to venue and permit confirmation", "Accommodation tier and transport confirmed in your written proposal"], excluded: ["Optional Siwa safari", "Movie night is proposed, not guaranteed", "Any item outside the approved proposal"],
   },
   {
-    slug: "siwa-oasis", title: "Siwa Oasis", destination: "Siwa, Egypt", duration: "4 days / 3 nights",
+    slug: "siwa-oasis", title: "Siwa Oasis", destination: "Siwa, Egypt", duration: "4 days / 3 nights", nextDepartureDate: "24 December 2026",
     summary: "Salt lakes, old streets and time to slow down. Choose your Seliyaa stay or an island chapter at Taghaghien.",
     hero: photos + "siwa-oasis.webp", gallery: ["siwa-oasis", "siwa-shali"],
     tiers: [{ id: "seliyaa-huts", label: "Seliyaa Huts", startingEgp: 7400 }, { id: "seliyaa-standard", label: "Seliyaa Standard", startingEgp: 7600 }, { id: "seliyaa-deluxe", label: "Seliyaa Deluxe", startingEgp: 8800 }, { id: "taghaghien-rooftop", label: "Taghaghien Rooftop", startingEgp: 9900 }, { id: "taghaghien-standard", label: "Taghaghien Standard Hut", startingEgp: 9900 }, { id: "taghaghien-lake", label: "Taghaghien Lake View", startingEgp: 11000 }, { id: "taghaghien-suite", label: "Taghaghien Suite", startingEgp: 12400 }],
