@@ -87,6 +87,7 @@ export default async function TripPage({ params }: Params) {
   const facts = [
     ["Destination", trip.destination],
     ["Duration", trip.duration],
+    ...(trip.slug.startsWith("white-desert-") ? [["Departure date", trip.departureDate], ["Return date", trip.returnDate]] as const : []),
     ["Meeting point", trip.meetingPoint],
     ["Departure", trip.departureTime],
     ["Return", trip.returnTime],
