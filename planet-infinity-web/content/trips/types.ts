@@ -210,6 +210,8 @@ export type Trip = {
   meetingPoint?: string;
   /** Published ISO departure timestamp, preserved for the travel calendar. */
   scheduledAt?: string;
+  departureDate?: string;
+  returnDate?: string;
   departureTime?: string;
   returnTime?: string;
   departurePoint?: string;
