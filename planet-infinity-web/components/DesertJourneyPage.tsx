@@ -11,8 +11,9 @@ import { DESERT_JOURNEYS, DESERT_PHOTOS, type DesertJourney } from "@/content/de
 import { getDesertInventory } from "@/lib/desert-inventory";
 import "@/app/desert-journeys.css";
 
-export function DesertJourneyCards() {
-  return <div className="pi-desert-cards">{DESERT_JOURNEYS.map(journey => <Card key={journey.slug} href={`/trips/${journey.slug}`} className="pi-tripcard">
+export function DesertJourneyCards({ excludeSlugs = [] }: { excludeSlugs?: string[] }) {
+  const excluded = new Set(excludeSlugs);
+  return <div className="pi-desert-cards">{DESERT_JOURNEYS.filter(journey => !excluded.has(journey.slug)).map(journey => <Card key={journey.slug} href={`/trips/${journey.slug}`} className="pi-tripcard">
     <MediaBlock src={journey.hero} alt={journey.destination} ratio="3-2" />
     <div className="pi-card__body"><p className="pi-card__meta">{journey.destination} · {journey.duration}</p><h3 className="pi-card__title">{journey.title}</h3><p className="pi-card__summary">{journey.summary}</p><div className="pi-card__foot"><span>{journey.nextDepartureDate ? `Next departure ${journey.nextDepartureDate}${journey.nextDepartureTime ? ` · ${journey.nextDepartureTime}` : ""} · Price on request` : "Price & dates on request"}</span><span aria-hidden="true">↗</span></div></div>
   </Card>)}</div>;

@@ -16,6 +16,7 @@ import { CTA } from "@/content/cta";
 import { getListedTrips } from "@/content/source";
 import { getSiteCopy } from "@/lib/site-copy";
 import { DesertJourneyCards } from "@/components/DesertJourneyPage";
+import { WhiteDesertCombinedCard } from "@/components/WhiteDesertCombinedCard";
 import { findDesertJourney } from "@/content/desert-journeys";
 
 export function generateMetadata() { return getPageSeoMetadata("/trips", "Travel", "Planet Infinity trips and experiences — desert and sea, camping and stargazing, long roads and short escapes."); }
@@ -44,7 +45,7 @@ export default async function TripsPage() {
       <Section tone="white" id="existing-trips">
         <Container>
           <div className="pi-travel-heading"><div><h2>{temporarilyUnavailable ? "Explore trips" : copy.trips_title}</h2>{!temporarilyUnavailable ? <p>{copy.trips_lede}</p> : null}</div></div>
-          <DesertJourneyCards />
+          <DesertJourneyCards excludeSlugs={["dune-siwa"]} />
           {usingDemoData ? (
             <div className="pi-demo-banner" role="note">
               <strong>These are architecture test cases, not real trips.</strong>{" "}
@@ -58,7 +59,8 @@ export default async function TripsPage() {
           {trips.length > 0 || temporarilyUnavailable ? (
             <Grid columns={3}>
               {temporarilyUnavailable ? <TripContinuityCards /> : null}
-              {trips.filter(trip => !findDesertJourney(trip.slug)).map((trip) => (
+              <WhiteDesertCombinedCard key="white-desert-combined" trips={trips} />
+              {trips.filter(trip => !findDesertJourney(trip.slug) && !trip.slug.startsWith("white-desert-")).map((trip) => (
                 <TripCard key={trip.id} trip={trip} />
               ))}
             </Grid>
@@ -75,7 +77,7 @@ export default async function TripsPage() {
           )}
         </Container>
       </Section>
-      <UpcomingCatalogGrid id="upcoming-trips" channel="trips" publishedSlugs={[...trips.map(trip => trip.slug), "dune-siwa"]} />
+      <UpcomingCatalogGrid id="upcoming-trips" channel="trips" publishedSlugs={[...trips.map(trip => trip.slug), "white-desert"]} />
     </>
   );
 }

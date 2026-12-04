@@ -1,0 +1,53 @@
+import { notFound } from "next/navigation";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { ButtonLink } from "@/components/Button";
+import { Container } from "@/components/Container";
+import { Price } from "@/components/Price";
+import { Section } from "@/components/Section";
+import { getTripBySlug } from "@/content/source";
+import type { Trip } from "@/content/trips";
+
+export const dynamic = "force-dynamic";
+
+const choices = [
+  { slug: "white-desert-3-days", date: "17 December 2026", duration: "3 days / 2 nights" },
+  { slug: "white-desert-2-days", date: "18 December 2026", duration: "2 days / 1 night" },
+] as const;
+
+function DepartureChoice({ trip, date, duration }: { trip: Trip; date: string; duration: string }) {
+  return (
+    <article className="pi-card pi-card--booking-choice">
+      <p className="pi-card__meta">White &amp; Black Desert</p>
+      <h2 className="pi-card__title">{trip.departureDate ?? date}</h2>
+      <p>{trip.duration ?? duration}</p>
+      <div className="pi-card__foot">
+        <Price egp={trip.priceEgp} currency={trip.currency} unit={trip.priceUnit ?? "per person"} />
+      </div>
+      <ButtonLink href={`/trips/${trip.slug}/book`}>Book this date</ButtonLink>
+    </article>
+  );
+}
+
+export default async function WhiteDesertBookingPage() {
+  const trips = await Promise.all(choices.map(choice => getTripBySlug(choice.slug)));
+  const available = choices.flatMap((choice, index) => {
+    const trip = trips[index];
+    return trip ? [{ choice, trip }] : [];
+  });
+
+  if (!available.length) notFound();
+
+  return (
+    <Section tone="white" className="pi-catalog-booking">
+      <Container>
+        <Breadcrumbs trail={[{ label: "Home", href: "/" }, { label: "Travel", href: "/trips" }, { label: "White & Black Desert" }, { label: "Choose a date" }]} />
+        <p className="pi-eyebrow">White &amp; Black Desert</p>
+        <h1 className="pi-flow__heading">Choose your departure</h1>
+        <p>Pick a date to see its duration and continue to the booking form.</p>
+        <div className="pi-desert-cards">
+          {available.map(({ choice, trip }) => <DepartureChoice key={trip.id} trip={trip} date={choice.date} duration={choice.duration} />)}
+        </div>
+      </Container>
+    </Section>
+  );
+}
