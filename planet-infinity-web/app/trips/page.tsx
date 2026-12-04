@@ -77,7 +77,7 @@ export default async function TripsPage() {
           )}
         </Container>
       </Section>
-      <UpcomingCatalogGrid id="upcoming-trips" channel="trips" publishedSlugs={[...trips.map(trip => trip.slug), "white-desert"]} />
+      <UpcomingCatalogGrid id="upcoming-trips" channel="trips" publishedSlugs={[...trips.map(trip => trip.slug).filter(slug => slug !== "dune-siwa"), "white-desert"]} />
     </>
   );
 }
