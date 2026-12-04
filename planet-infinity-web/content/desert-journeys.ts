@@ -22,16 +22,16 @@ export const DESERT_JOURNEYS: DesertJourney[] = [
     ], included: ["Proposed structure: 1 camping night, 1 transit night and 3 Siwa nights", "Two differently themed DUNE nights, subject to venue and permit confirmation", "Accommodation tier and transport confirmed in your written proposal"], excluded: ["Optional Siwa safari", "Movie night is proposed, not guaranteed", "Any item outside the approved proposal"],
   },
   {
-    slug: "siwa-oasis", title: "Siwa Oasis", destination: "Siwa, Egypt", duration: "4 days / 3 nights", nextDepartureDate: "24 December 2026", nextDepartureTime: "10:00 PM Cairo time",
-    summary: "Salt lakes, old streets and time to slow down. Choose your Seliyaa stay or an island chapter at Taghaghien.",
+    slug: "siwa-oasis", title: "Siwa Oasis", destination: "Siwa, Egypt", duration: "4 days / 3 nights", nextDepartureDate: "Every Thursday from 24 December 2026", nextDepartureTime: "10:00 PM Cairo time",
+    summary: "Four days at Taghaghien Island Resort: sunset by the water, Siwa’s salt lakes and heritage, an optional Great Sand Sea safari, and a slower final morning.",
     hero: photos + "siwa-oasis.webp", gallery: ["siwa-oasis", "siwa-shali"],
-    tiers: [{ id: "seliyaa-huts", label: "Seliyaa Huts", startingEgp: 7400 }, { id: "seliyaa-standard", label: "Seliyaa Standard", startingEgp: 7600 }, { id: "seliyaa-deluxe", label: "Seliyaa Deluxe", startingEgp: 8800 }, { id: "taghaghien-rooftop", label: "Taghaghien Rooftop", startingEgp: 9900 }, { id: "taghaghien-standard", label: "Taghaghien Standard Hut", startingEgp: 9900 }, { id: "taghaghien-lake", label: "Taghaghien Lake View", startingEgp: 11000 }, { id: "taghaghien-suite", label: "Taghaghien Suite", startingEgp: 12400 }],
+    tiers: [{ id: "taghaghien-standard", label: "Taghaghien Standard Hut", startingEgp: 9900 }, { id: "taghaghien-rooftop", label: "Taghaghien Rooftop", startingEgp: 9900 }, { id: "taghaghien-lake", label: "Taghaghien Lake View", startingEgp: 11000 }, { id: "taghaghien-suite", label: "Taghaghien Suite", startingEgp: 12400 }, { id: "seliyaa-huts", label: "Seliyaa Huts", startingEgp: 7400 }, { id: "seliyaa-standard", label: "Seliyaa Standard", startingEgp: 7600 }, { id: "seliyaa-deluxe", label: "Seliyaa Deluxe", startingEgp: 8800 }],
     days: [
-      { title: "Arrive / meet the oasis", body: "Check into your selected Seliyaa or Taghaghien room. A first evening to meet the people sharing your trip." },
-      { title: "Salt lakes / Siwa stories", body: "Proposed salt-lake and local heritage visits. The final sequence, entry fees and operating conditions are confirmed before payment." },
-      { title: "Slow down / optional safari", body: "Choose oasis time or request the optional safari at a provisional EGP 1,500 per person. Third night at your selected property." },
-      { title: "One last morning / return", body: "Check out and return using the transport arrangements listed in your approved offer." },
-    ], included: ["Three nights in your selected room category", "Transport and meals exactly as itemised in your approved offer"], excluded: ["Optional safari unless selected", "Any services outside your approved offer"],
+      { title: "Arrival & sunset", body: "Arrive at Taghaghien Island Resort and check in. Settle into the oasis with a visit to Old Houses Island and sunset by the water. The boat trip is optional. Siwan dinner in the evening." },
+      { title: "History & nature", body: "Visit the Temple of Amun and the site associated with Alexander’s Coronation, then the salt lakes and Cleopatra’s Spring. Return for a relaxed Siwan camp evening. Lunch and dinner in the oasis." },
+      { title: "Desert safari adventure", body: "Explore the Mountain of the Dead and Shali Fortress. A Great Sand Sea safari and desert sunset are optional. The evening brings Bedouin dinner in the desert with Siwan hosts, followed by time for a local shopping walk after dinner." },
+      { title: "Breakfast & departure", body: "Have breakfast, check out and depart for Cairo. The confirmed offer states the transport arrangements and return timing." },
+    ], included: ["Three nights at Taghaghien Island Resort, subject to room availability", "Program meals: Siwan dinner on Day 1, lunch and dinner on Day 2, Bedouin dinner on Day 3, and breakfast on Day 4"], excluded: ["Optional boat trip to Old Houses Island", "Optional Great Sand Sea safari and desert sunset", "Transport, room category and final price as specified in the confirmed offer"],
   },
 ];
 export const findDesertJourney = (slug: string) => DESERT_JOURNEYS.find(j => j.slug === slug);

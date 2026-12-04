@@ -24,6 +24,7 @@ export function validateDesertSelection(s: DesertSelection, now = Date.now()): s
   if (typeof s.tier !== "string" || !s.tier || s.tier.length > 80) return "Choose accommodation.";
   if (s.mode === "group" && (typeof s.departureId !== "string" || !s.departureId || s.departureId.length > 100)) return "Choose a confirmed group departure, or request your own dates.";
   if (s.mode === "private" && (!/^\d{4}-\d{2}-\d{2}$/.test(s.requestedDate) || !Number.isFinite(Date.parse(s.requestedDate)) || new Date(s.requestedDate).toISOString().slice(0, 10) !== s.requestedDate || s.requestedDate < new Date(now).toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" }))) return "Choose a future preferred date.";
+  if (s.slug === "siwa-oasis" && s.mode === "private" && (s.requestedDate < "2026-12-24" || new Date(`${s.requestedDate}T12:00:00Z`).getUTCDay() !== 4)) return "Choose a Thursday departure from 24 December 2026 onward.";
   return null;
 }
 function money(value: number): number {
