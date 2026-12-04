@@ -26,7 +26,7 @@ export function WhiteDesertCombinedCard({ trips }: { trips: Trip[] }) {
         <div className="pi-card__flags" aria-label="Available departure dates">
           {departures.map(trip => <p key={trip.id}>{trip.departureDate} · {trip.duration}</p>)}
         </div>
-        <div className="pi-card__foot"><span>Choose a date to book</span><span aria-hidden="true">↗</span></div>
+        <div className="pi-card__foot"><span>Book Now</span><span aria-hidden="true">↗</span></div>
       </div>
     </Card>
   );
