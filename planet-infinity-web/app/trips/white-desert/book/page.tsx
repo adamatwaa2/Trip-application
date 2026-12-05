@@ -18,8 +18,8 @@ const choices = [
 
 function DepartureChoice({ trip, date, duration, special = false }: { trip: Trip; date: string; duration: string; special?: boolean }) {
   return (
-    <article className="pi-card pi-card--booking-choice">
-      <p className="pi-card__meta">{special ? "New Year’s special · group trip" : "White &amp; Black Desert"}</p>
+    <article className={`pi-white-desert-booking-choice${special ? " pi-white-desert-booking-choice--special" : ""}`}>
+      <p className="pi-card__meta">{special ? "New Year’s special · group trip" : "White & Black Desert"}</p>
       <h2 className="pi-card__title">{trip.departureDate ?? date}</h2>
       <p>{trip.duration ?? duration}</p>
       {special ? <p>New Year’s Eve stargazing, with Djara Cave included for this departure only.</p> : null}
@@ -46,8 +46,8 @@ export default async function WhiteDesertBookingPage() {
         <Breadcrumbs trail={[{ label: "Home", href: "/" }, { label: "Travel", href: "/trips" }, { label: "White & Black Desert" }, { label: "Choose a date" }]} />
         <p className="pi-eyebrow">White &amp; Black Desert</p>
         <h1 className="pi-flow__heading">Choose your departure</h1>
-        <p>Pick a date to see its duration and continue to the booking form.</p>
-        <div className="pi-desert-cards">
+        <p>Choose one of the three group departures to see its program and continue to booking.</p>
+        <div className="pi-white-desert-booking-choices">
           {available.map(({ choice, trip }) => <DepartureChoice key={trip.id} trip={trip} date={choice.date} duration={choice.duration} special={"special" in choice && choice.special} />)}
         </div>
         <section className="pi-trip-block" aria-label="White Desert program downloads">

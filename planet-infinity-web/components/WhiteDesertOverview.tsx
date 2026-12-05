@@ -63,7 +63,7 @@ export function WhiteDesertOverview({ trips }: { trips: Trip[] }) {
               <div className="pi-booking">
                 <p className="pi-eyebrow">Choose a departure</p>
                 <h2>Find your desert dates</h2>
-                <p>See both trip lengths, available dates and prices before continuing to the booking form.</p>
+                <p>See the 17 and 18 December departures and the 31 December New Year’s special before continuing to the booking form.</p>
                 <ButtonLink href="/trips/white-desert/book">Book Now</ButtonLink>
                 <ButtonLink href="/travel-enquiry?program=white-black-desert" variant="secondary">Request a private trip</ButtonLink>
               </div>
