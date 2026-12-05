@@ -21,6 +21,7 @@ import { getTripBySlug } from "@/content/source";
 import { getSiteCopy } from "@/lib/site-copy";
 import { findDesertJourney } from "@/content/desert-journeys";
 import { DesertJourneyPage } from "@/components/DesertJourneyPage";
+import { WhiteDesertOverview } from "@/components/WhiteDesertOverview";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -34,6 +35,7 @@ const getTripPageData = cache(async (slug: string) => {
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
+  if (slug === "white-desert") return { title: "White & Black Desert", description: "Choose a 2-day or 3-day White and Black Desert journey with round-trip Cairo transportation included.", alternates: { canonical: "/trips/white-desert" } };
   const journey = findDesertJourney(slug);
   if (journey) return { title: journey.title, description: journey.summary, alternates: { canonical: `/trips/${slug}` } };
   if (slug === "school-hunt-dahab") return { title: "Seniors Hunt · Schools & Youth Crew", description: "Bring your school to a proposed Dahab championship, or join the youth crew and create experiences with your classmates.", alternates: { canonical: "/trips/school-hunt-dahab" } };
@@ -64,6 +66,12 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function TripPage({ params }: Params) {
   const { slug } = await params;
+  if (slug === "white-desert") {
+    const departures = await Promise.all([getTripBySlug("white-desert-3-days"), getTripBySlug("white-desert-2-days")]);
+    const trips = departures.filter((trip): trip is NonNullable<typeof trip> => Boolean(trip));
+    if (!trips.length) notFound();
+    return <WhiteDesertOverview trips={trips} />;
+  }
   const journey = findDesertJourney(slug);
   if (journey) return <DesertJourneyPage journey={journey} />;
   const [{ trip, archived }, copy] = await Promise.all([getTripPageData(slug), getSiteCopy()]);

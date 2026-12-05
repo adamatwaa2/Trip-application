@@ -17,8 +17,10 @@ import { Price } from "./Price";
  * are booked the same way. The detail page decides.
  */
 export function TripCard({ trip }: { trip: Trip }) {
+  const isSiwa = trip.slug === "siwa-oasis";
+  const isDune = trip.slug === "dune-siwa";
   return (
-    <Card href={`/trips/${trip.slug}`} className="pi-tripcard">
+    <Card href={`/trips/${trip.slug}`} className={`pi-tripcard${isDune ? " pi-tripcard--dune" : ""}`}>
       <MediaBlock
         src={trip.media.hero}
         alt={trip.media.heroAlt ?? ""}
@@ -34,7 +36,7 @@ export function TripCard({ trip }: { trip: Trip }) {
         </p>
 
         <h3 className="pi-card__title">{trip.title}</h3>
-        <p className="pi-card__summary">{trip.shortDescription}</p>
+        <p className="pi-card__summary">{isSiwa ? "Four days exploring Siwa’s salt lakes, heritage and desert, with a choice of two local hotel options." : trip.shortDescription}</p>
 
         {trip.isDemo ? (
           <p className="pi-card__flags">
@@ -43,13 +45,7 @@ export function TripCard({ trip }: { trip: Trip }) {
         ) : null}
 
         <div className="pi-card__foot">
-          <Price
-            egp={trip.priceEgp}
-            usd={trip.priceUsd}
-            currency={trip.currency}
-            unit={trip.priceUnit ?? "per person"}
-            notSetLabel={trip.slug === "siwa-oasis" ? "Price after confirmed quote" : undefined}
-          />
+          {isSiwa && trip.priceEgp == null ? <span className="pi-price">Starting from <span className="pi-price__amount">7,400</span><span className="pi-price__currency">EGP</span><span className="pi-price__unit">per person</span></span> : <Price egp={trip.priceEgp} usd={trip.priceUsd} currency={trip.currency} unit={trip.priceUnit ?? "per person"} />}
           <AvailabilityPill state={trip.availability} />
         </div>
       </div>

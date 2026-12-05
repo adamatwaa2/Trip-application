@@ -28,7 +28,7 @@ export default async function ExplorePage() {
       background: trip.media.hero,
       theme: trip.media.visualTheme,
     })),
-    ...(whiteDesertTrips.length ? [{ slug: "white-desert", title: "White & Black Desert", kicker: "Bahariya & White Desert · 17 or 18 December", href: "/trips/white-desert/book", background: whiteDesertTrips[0].media.hero, theme: whiteDesertTrips[0].media.visualTheme }] : []),
+    ...(whiteDesertTrips.length ? [{ slug: "white-desert", title: "White & Black Desert", kicker: "2 days EGP 3,900 · 3 days EGP 6,500", href: "/trips/white-desert", background: whiteDesertTrips[0].media.hero, theme: whiteDesertTrips[0].media.visualTheme }] : []),
   ];
   const exploreEvents = eventsAreDemo ? [] : events.map((event) => ({
     slug: event.slug,
