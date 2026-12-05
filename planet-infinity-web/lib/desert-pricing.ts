@@ -12,6 +12,11 @@ export type DesertOffer = {
   depositPercent: number | null; policy: string;
 };
 export type PriceLine = { label: string; quantity: number; unit: string; unitAmount: number; amount: number };
+function cairoDate(now: number): string {
+  const parts = new Intl.DateTimeFormat("en", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now);
+  const value = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  return `${value.year}-${value.month}-${value.day}`;
+}
 export function validateDesertSelection(s: DesertSelection, now = Date.now()): string | null {
   if (!s || !["group", "private", "group-request"].includes(s.mode) || !["full", "deposit"].includes(s.payment)) return "Choose a valid booking type and payment option.";
   if (!Number.isInteger(s.travelers) || s.travelers < 1 || s.travelers > 40) return "Choose 1–40 travelers.";
@@ -24,7 +29,7 @@ export function validateDesertSelection(s: DesertSelection, now = Date.now()): s
   if (typeof s.tier !== "string" || !s.tier || s.tier.length > 80) return "Choose accommodation.";
   if (s.mode === "group" && (typeof s.departureId !== "string" || !s.departureId || s.departureId.length > 100)) return "Choose a confirmed group departure, or request your own dates.";
   if (s.mode === "group-request" && s.slug !== "siwa-oasis") return "Group-date requests are only available for Siwa.";
-  if ((s.mode === "private" || s.mode === "group-request") && (!/^\d{4}-\d{2}-\d{2}$/.test(s.requestedDate) || !Number.isFinite(Date.parse(s.requestedDate)) || new Date(s.requestedDate).toISOString().slice(0, 10) !== s.requestedDate || s.requestedDate < new Date(now).toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" }))) return "Choose a future preferred date.";
+  if ((s.mode === "private" || s.mode === "group-request") && (!/^\d{4}-\d{2}-\d{2}$/.test(s.requestedDate) || !Number.isFinite(Date.parse(s.requestedDate)) || new Date(s.requestedDate).toISOString().slice(0, 10) !== s.requestedDate || s.requestedDate < cairoDate(now))) return "Choose a future preferred date.";
   if (s.slug === "siwa-oasis" && (s.mode === "group-request" || s.mode === "private") && (s.requestedDate < "2026-12-24" || new Date(`${s.requestedDate}T12:00:00Z`).getUTCDay() !== 4)) return "Choose a Thursday departure from 24 December 2026 onward.";
   return null;
 }
