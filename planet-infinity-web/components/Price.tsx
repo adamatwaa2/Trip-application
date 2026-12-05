@@ -17,6 +17,8 @@ type PriceProps = {
   size?: "default" | "large";
   /** Which unknown this price belongs to, when no value is set. */
   placeholderId?: PlaceholderId;
+  /** Accurate public wording for bookable journeys that need an approved quote. */
+  notSetLabel?: string;
 };
 
 export function Price({
@@ -26,12 +28,13 @@ export function Price({
   unit,
   size = "default",
   placeholderId = "pricePerSeat",
+  notSetLabel = "Price not set",
 }: PriceProps) {
   const amount = usd ?? egp;
   if (amount === undefined) {
     return (
       <span className={`pi-price pi-price--${size}`}>
-        <Placeholder id={placeholderId} label="Price not set" />
+        <Placeholder id={placeholderId} label={notSetLabel} />
       </span>
     );
   }

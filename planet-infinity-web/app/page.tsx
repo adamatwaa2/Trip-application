@@ -18,6 +18,7 @@ import { TripCard } from "@/components/TripCard";
 import { getEvents, getTripCatalogue } from "@/content/source";
 import { getSiteCopy } from "@/lib/site-copy";
 import { getSitePresentation } from "@/lib/site-presentation";
+import { WhiteDesertCombinedCard } from "@/components/WhiteDesertCombinedCard";
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSitePresentation();
@@ -66,7 +67,7 @@ export default async function HomePage() {
             lede={temporarilyUnavailable ? "Explore the trip details and contact us about future departures." : copy.home_trips_lede}
             action={<div className="pi-home-catalog-actions"><ButtonLink href="/trips" variant="secondary">{copy.home_trips_all}</ButtonLink><Link className="pi-home-special-link" href="/requests?category=senior">{copy.home_senior_cta} →</Link></div>}
           />
-          {trips.length > 0 || temporarilyUnavailable ? <Grid columns={3}>{temporarilyUnavailable ? <TripContinuityCards /> : null}{trips.map((trip) => <TripCard key={trip.id} trip={trip} />)}</Grid> : <EmptyState title={copy.home_trips_empty_title} body={copy.home_trips_empty_body} />}
+          {trips.length > 0 || temporarilyUnavailable ? <Grid columns={3}>{temporarilyUnavailable ? <TripContinuityCards /> : null}<WhiteDesertCombinedCard trips={trips} />{trips.filter(trip => !trip.slug.startsWith("white-desert-")).map((trip) => <TripCard key={trip.id} trip={trip} />)}</Grid> : <EmptyState title={copy.home_trips_empty_title} body={copy.home_trips_empty_body} />}
         </Container>
       </Section>
 

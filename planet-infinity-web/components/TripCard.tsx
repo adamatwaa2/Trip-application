@@ -48,6 +48,7 @@ export function TripCard({ trip }: { trip: Trip }) {
             usd={trip.priceUsd}
             currency={trip.currency}
             unit={trip.priceUnit ?? "per person"}
+            notSetLabel={trip.slug === "siwa-oasis" ? "Price after confirmed quote" : undefined}
           />
           <AvailabilityPill state={trip.availability} />
         </div>
