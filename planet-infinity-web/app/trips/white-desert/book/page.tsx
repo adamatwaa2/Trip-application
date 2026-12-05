@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ButtonLink } from "@/components/Button";
+import { CatalogDocumentCard } from "@/components/CatalogDocumentCard";
 import { Container } from "@/components/Container";
 import { Price } from "@/components/Price";
 import { Section } from "@/components/Section";
@@ -47,6 +48,11 @@ export default async function WhiteDesertBookingPage() {
         <div className="pi-desert-cards">
           {available.map(({ choice, trip }) => <DepartureChoice key={trip.id} trip={trip} date={choice.date} duration={choice.duration} />)}
         </div>
+        <section className="pi-trip-block" aria-label="White Desert program downloads">
+          <h2>Download the program</h2>
+          <CatalogDocumentCard url="/documents/travel/egypt/white-desert/White_Desert_3_Days_2_Nights_2026_EN.pdf" label="17 December · 3 days / 2 nights · English PDF" kind="trip" />
+          <CatalogDocumentCard url="/documents/travel/egypt/white-desert/White_Desert_2_Days_1_Night_2026_EN.pdf" label="18 December · 2 days / 1 night · English PDF" kind="trip" />
+        </section>
       </Container>
     </Section>
   );
