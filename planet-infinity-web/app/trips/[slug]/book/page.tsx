@@ -5,6 +5,7 @@ import { Container } from "@/components/Container";
 import { Section } from "@/components/Section";
 import { TripBookingFlow } from "@/components/TripBookingFlow";
 import { CatalogThemeFrame } from "@/components/CatalogThemeFrame";
+import { Price } from "@/components/Price";
 import { getTripBySlug } from "@/content/source";
 import { getUpcomingWorld } from "@/lib/upcoming-catalog";
 import { PiratesBookingFrame, PiratesBookingSoon } from "@/components/PiratesBookingFrame";
@@ -65,6 +66,10 @@ export default async function TripBookingPage({ params, searchParams }: Params &
           ]}
         />
         <h1 className="pi-flow__heading">{trip.title}</h1>
+        {slug === "white-desert-new-year-2026" ? <aside className="pi-white-desert-booking-summary" aria-label="New Year’s special details">
+          <div><p className="pi-card__meta">New Year’s special · {trip.departureDate ?? "31 December 2026"}</p><h2>{trip.duration ?? "3 days / 2 nights"}</h2><p>Cairo departure at 7:00 AM. Return to Cairo on {trip.returnDate ?? "2 January 2027"}.</p><p>Two camping nights, New Year’s Eve stargazing and Djara Cave are included for this departure only.</p></div>
+          <Price egp={trip.priceEgp} currency={trip.currency} unit="per person · Early Bird" size="large" />
+        </aside> : null}
         <TripBookingFlow trip={trip} />
         </Container>
       </Section>

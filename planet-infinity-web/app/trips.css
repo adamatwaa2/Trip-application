@@ -80,11 +80,26 @@
 .pi-white-desert-booking-choice > p:not(.pi-card__meta) { margin: 0; color: var(--pi-soft); line-height: 1.55; }
 .pi-white-desert-booking-choice .pi-card__foot { margin-top: auto; padding-top: var(--pi-s2); border-top: 1px solid var(--pi-line); }
 .pi-white-desert-booking-choice > .pi-btn { width: 100%; justify-content: center; }
+.pi-white-desert-booking-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pi-s4);
+  margin-block: var(--pi-s3) var(--pi-s4);
+  padding: var(--pi-s3);
+  border: 1px solid color-mix(in srgb, var(--pi-gold) 72%, var(--pi-line));
+  border-radius: var(--pi-r-card);
+  background: #fffdf6;
+}
+.pi-white-desert-booking-summary h2 { margin: 4px 0 10px; font-size: var(--pi-h3); }
+.pi-white-desert-booking-summary p:not(.pi-card__meta) { margin: 4px 0 0; color: var(--pi-soft); line-height: 1.5; }
+.pi-white-desert-booking-summary .pi-price { flex: 0 0 auto; color: var(--pi-ink); }
 @media (max-width: 900px) {
   .pi-white-desert-booking-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 620px) {
   .pi-white-desert-booking-choices { grid-template-columns: 1fr; }
+  .pi-white-desert-booking-summary { align-items: flex-start; flex-direction: column; gap: var(--pi-s2); }
 }
 .pi-tripcard--dune {
   overflow: hidden;
