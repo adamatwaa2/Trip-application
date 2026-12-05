@@ -13,7 +13,7 @@ import {
   validateCatalogMedia,
 } from "@/lib/catalog-media";
 import { createClient } from "@/lib/supabase/client";
-import { cairoDateTimeInput } from "@/lib/cairo-datetime";
+import { cairoDateTimeInput, parseCairoDateTime } from "@/lib/cairo-datetime";
 import { BookingFormBuilder } from "@/components/BookingFormBuilder";
 import type { BookingFormField } from "@/lib/booking-form";
 import type { RequestFormTheme } from "@/lib/request-form";
@@ -28,7 +28,7 @@ import {
   type CatalogTypography,
   type CatalogVisualTheme,
 } from "@/lib/catalog-visual-theme";
-import type { GalleryLayout } from "@/content/trips/types";
+import type { GalleryLayout, TripChoice, TripOptionGroup } from "@/content/trips/types";
 import { AdminAudioLibrary } from "@/components/AdminAudioLibrary";
 
 const GUIDE_SEAT = 1;
@@ -86,6 +86,7 @@ export type CatalogEditorItem = {
   request_form_theme?: RequestFormTheme | null;
   payment_proof_required?: boolean;
   song_request_enabled?: boolean;
+  options?: TripOptionGroup[] | null;
   media: CatalogMedia | null;
   inclusions: string[] | null;
   exclusions: string[] | null;
@@ -102,6 +103,12 @@ function lines(value: string): string[] {
     .split("\n")
     .map((line) => line.trim())
     .filter(Boolean);
+}
+
+function cairoDateTimeIso(value: string): string | undefined {
+  if (!value) return undefined;
+  const date = parseCairoDateTime(value);
+  return Number.isFinite(date.getTime()) ? date.toISOString() : undefined;
 }
 
 type LogoThemeSuggestion = {
@@ -358,6 +365,10 @@ export function AdminCatalogForm({
   const isTrip = kind === "trips";
   const label = isTrip ? "trip" : "event";
   const initialMedia = item?.media ?? {};
+  const initialDepartureGroup = item?.options?.find((group) => group.kind === "date");
+  const [departureChoices, setDepartureChoices] = useState<TripChoice[]>(() => initialDepartureGroup?.choices.map((choice) => ({ ...choice })) ?? []);
+  const [departureGroupLabel, setDepartureGroupLabel] = useState(initialDepartureGroup?.label ?? "Choose a departure date");
+  const [departureGroupHint, setDepartureGroupHint] = useState(initialDepartureGroup?.hint ?? "");
   const [planningWindow, setPlanningWindow] = useState(initialMedia.planningWindow ?? "");
   const [weeklyDepartureDay, setWeeklyDepartureDay] = useState<CatalogMedia["weeklyDepartureDay"]>(initialMedia.weeklyDepartureDay ?? "none");
   const [weeklyDepartureStartDate, setWeeklyDepartureStartDate] = useState(initialMedia.weeklyDepartureStartDate ?? (item?.slug === "siwa-oasis" ? "2026-12-10" : ""));
@@ -379,9 +390,9 @@ export function AdminCatalogForm({
     isTrip ? item?.meeting_point ?? "" : "",
   );
   const [date, setDate] = useState(
-    isTrip ? (item?.departure_at ?? "").slice(0, 16) : cairoDateTimeInput(item?.starts_at),
+    isTrip ? cairoDateTimeInput(item?.departure_at) : cairoDateTimeInput(item?.starts_at),
   );
-  const [endDate, setEndDate] = useState(isTrip ? (item?.return_at ?? "").slice(0, 16) : cairoDateTimeInput(item?.ends_at));
+  const [endDate, setEndDate] = useState(cairoDateTimeInput(isTrip ? item?.return_at : item?.ends_at));
   const [departurePoint, setDeparturePoint] = useState(item?.departure_point ?? "");
   const [returnPoint, setReturnPoint] = useState(item?.return_point ?? "");
   const [packageLabel, setPackageLabel] = useState(item?.package_label ?? "");
@@ -564,6 +575,9 @@ export function AdminCatalogForm({
     setMeetingPoint("");
     setDate("");
     setEndDate("");
+    setDepartureChoices([]);
+    setDepartureGroupLabel("Choose a departure date");
+    setDepartureGroupHint("");
     setDeparturePoint("");
     setReturnPoint("");
     setPackageLabel("");
@@ -622,6 +636,23 @@ export function AdminCatalogForm({
       onSubmit={(event) => {
         event.preventDefault();
         setMessage(null);
+        if (isTrip && departureChoices.some((choice) => !choice.scheduledAt || !Number.isFinite(Date.parse(choice.scheduledAt)) || (choice.returnAt && Date.parse(choice.returnAt) <= Date.parse(choice.scheduledAt!)))) {
+          setMessage({ tone: "error", text: "Complete each Book Now departure date and make sure every return is after its departure." });
+          return;
+        }
+        const dateGroup: TripOptionGroup | null = departureChoices.length ? {
+          id: initialDepartureGroup?.id ?? "departure",
+          kind: "date",
+          label: departureGroupLabel.trim() || "Choose a departure date",
+          ...(departureGroupHint.trim() ? { hint: departureGroupHint.trim() } : {}),
+          required: true,
+          choices: departureChoices.map((choice) => ({
+            ...choice,
+            label: choice.label.trim() || new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", dateStyle: "long" }).format(new Date(choice.scheduledAt!)),
+          })),
+        } : null;
+        const existingOptions = (item?.options ?? []).filter((group) => group.kind !== "date");
+        const optionGroups = isTrip ? [...existingOptions, ...(dateGroup ? [dateGroup] : [])] : undefined;
         startTransition(async () => {
           const result = await createCatalogItem({
             id: item?.id,
@@ -647,6 +678,7 @@ export function AdminCatalogForm({
             currency,
             priceUnit,
             capacity: capacity ? Number(capacity) : undefined,
+            optionGroups,
             bookingMode,
             applicationRequired,
             seatSelectionEnabled: isTrip && seatSelectionEnabled,
@@ -836,6 +868,55 @@ export function AdminCatalogForm({
         </div>
         {isTrip ? <><label>Weekly departure request day<select value={weeklyDepartureDay} onChange={event => setWeeklyDepartureDay(event.target.value as CatalogMedia["weeklyDepartureDay"])}><option value="none">No recurring day</option>{[["sunday", "Sunday"], ["monday", "Monday"], ["tuesday", "Tuesday"], ["wednesday", "Wednesday"], ["thursday", "Thursday"], ["friday", "Friday"], ["saturday", "Saturday"]].map(([value, label]) => <option key={value} value={value}>{label} · request only</option>)}</select><span className="pi-admin-help">Guests can request this weekly date. It does not confirm a place, supplier availability, or a price. Approved paid departures are managed below.</span></label>{weeklyDepartureDay !== "none" ? <label>First date guests can request<input type="date" value={weeklyDepartureStartDate} onChange={event => setWeeklyDepartureStartDate(event.target.value)} /><span className="pi-admin-help">This must fall on the selected weekday. Approved paid departures are added separately below.</span></label> : null}</> : null}
       </fieldset>
+
+      {isTrip ? (
+        <fieldset className="pi-admin-form__section">
+          <legend>Book Now departure dates</legend>
+          <p className="pi-admin-help">These are the date choices guests see after they press Book Now. Add, edit, or remove departures here; the single departure field above is for the trip card and overview. Trips that use confirmed desert offers manage paid dates in their offer editor below.</p>
+          <label>
+            Date selector heading
+            <input maxLength={120} value={departureGroupLabel} onChange={(event) => setDepartureGroupLabel(event.target.value)} />
+          </label>
+          <label>
+            Help line under the date selector <span className="opt">Optional</span>
+            <input maxLength={240} value={departureGroupHint} onChange={(event) => setDepartureGroupHint(event.target.value)} />
+          </label>
+          {departureChoices.map((choice, index) => (
+            <fieldset className="pi-admin-form__section" key={choice.id}>
+              <legend>Departure {index + 1}</legend>
+              <div className="pi-admin-form__grid pi-admin-form__grid--two">
+                <label>
+                  Date label <span className="opt">Optional; generated from the date when blank</span>
+                  <input maxLength={120} value={choice.label} onChange={(event) => setDepartureChoices((current) => current.map((entry, entryIndex) => entryIndex === index ? { ...entry, label: event.target.value } : entry))} placeholder="e.g. 25 January 2027" />
+                </label>
+                <label>
+                  Departure (Cairo time)
+                  <input required type="datetime-local" value={choice.scheduledAt ? cairoDateTimeInput(choice.scheduledAt) : ""} onChange={(event) => setDepartureChoices((current) => current.map((entry, entryIndex) => entryIndex === index ? { ...entry, scheduledAt: cairoDateTimeIso(event.target.value) } : entry))} />
+                </label>
+                <label>
+                  Return (Cairo time) <span className="opt">Optional</span>
+                  <input type="datetime-local" value={choice.returnAt ? cairoDateTimeInput(choice.returnAt) : ""} onChange={(event) => setDepartureChoices((current) => current.map((entry, entryIndex) => entryIndex === index ? { ...entry, returnAt: cairoDateTimeIso(event.target.value) } : entry))} />
+                </label>
+                <label>
+                  Price for this departure (EGP / person) <span className="opt">Optional</span>
+                  <input type="number" min="0" step="0.01" value={choice.priceEgp ?? ""} onChange={(event) => setDepartureChoices((current) => current.map((entry, entryIndex) => entryIndex === index ? { ...entry, priceEgp: event.target.value ? Number(event.target.value) : undefined } : entry))} />
+                </label>
+              </div>
+              <label>
+                Short detail <span className="opt">Optional</span>
+                <input maxLength={240} value={choice.detail ?? ""} onChange={(event) => setDepartureChoices((current) => current.map((entry, entryIndex) => entryIndex === index ? { ...entry, detail: event.target.value } : entry))} />
+              </label>
+              <label className="pi-admin-check pi-admin-switch">
+                <input type="checkbox" checked={Boolean(choice.soldOut)} onChange={(event) => setDepartureChoices((current) => current.map((entry, entryIndex) => entryIndex === index ? { ...entry, soldOut: event.target.checked } : entry))} />
+                Mark this departure as sold out
+              </label>
+              <button className="pi-btn pi-btn--secondary" type="button" onClick={() => setDepartureChoices((current) => current.filter((_, entryIndex) => entryIndex !== index))}>Remove this date</button>
+            </fieldset>
+          ))}
+          <button className="pi-btn pi-btn--secondary" type="button" onClick={() => setDepartureChoices((current) => [...current, { id: `departure-${crypto.randomUUID()}`, label: "", detail: "" }])}>Add a Book Now date</button>
+          {departureChoices.length === 0 ? <p className="pi-admin-help">No Book Now dates are configured. Add upcoming departures above; guests will not be offered arbitrary dates.</p> : null}
+        </fieldset>
+      ) : null}
 
       {!isTrip ? (
         <fieldset className="pi-admin-form__section">

@@ -2,6 +2,7 @@ import "server-only";
 
 import { seatConfigVehicles, seatNumbers, type SeatConfig } from "@/content/trips";
 import type { BookingFormField } from "@/lib/booking-form";
+import type { TripOptionGroup } from "@/content/trips/types";
 import { createClient } from "@/lib/supabase/server";
 
 export type AdminBooking = { id: string; booking_number: string; booking_type: "trip" | "event"; status: "pending" | "confirmed" | "cancelled"; total_amount: number; amount_paid: number; scheduled_at: string | null; created_at: string; payment_token: string; guest_count: number; selections: Record<string, unknown>; notes: string | null; whatsapp_opt_in: boolean; whatsapp_opted_in_at: string | null; services_confirmed_at: string | null; confirmation_ready_at: string | null; confirmation_issued_at: string | null; confirmation_pdf_path: string | null; confirmation_version: number; customer: { id: string; full_name: string; email: string; phone: string | null } | null; trip: { id: string; title: string } | null; event: { id: string; title: string } | null; request: { id: string; request_number: string } | null; guests?: { full_name: string; phone: string | null; is_primary: boolean }[] };
@@ -72,6 +73,7 @@ export type AdminProductDetail = Omit<AdminProduct, "updated_at"> & {
   booking_mode: "booking" | "request" | "application";
   seat_config?: SeatConfig | null;
   booking_form_fields?: BookingFormField[] | null;
+  options?: TripOptionGroup[] | null;
   request_form_fields?: BookingFormField[] | null;
   request_form_theme?: import("@/lib/request-form").RequestFormTheme | null;
   payment_proof_required?: boolean;
@@ -201,7 +203,7 @@ export async function getProduct(kind: "trips" | "events", id: string) {
   if (kind === "trips") {
     const { data } = await supabase
       .from("trips")
-      .select("id, slug, title, short_description, description, destination, duration_label, meeting_point, departure_at, return_at, departure_point, return_point, package_label, accommodation, transportation, important_information, price_egp, currency, price_unit, capacity, booking_mode, application_required, seat_selection_enabled, seat_config, booking_form_fields, request_form_fields, request_form_theme, payment_proof_required, song_request_enabled, media, inclusions, exclusions, document_url, document_label, is_published, is_featured")
+      .select("id, slug, title, short_description, description, destination, duration_label, meeting_point, departure_at, return_at, departure_point, return_point, package_label, accommodation, transportation, important_information, price_egp, currency, price_unit, capacity, booking_mode, application_required, seat_selection_enabled, seat_config, booking_form_fields, request_form_fields, request_form_theme, payment_proof_required, song_request_enabled, options, media, inclusions, exclusions, document_url, document_label, is_published, is_featured")
       .eq("id", id)
       .maybeSingle();
     return data as unknown as AdminProductDetail | null;

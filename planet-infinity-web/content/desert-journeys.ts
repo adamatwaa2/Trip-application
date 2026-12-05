@@ -1,6 +1,6 @@
 export type DesertJourney = {
   slug: string; title: string; destination: string; duration: string; summary: string;
-  hero: string; gallery: string[]; tiers: { id: string; label: string; startingEgp: number; property?: string }[];
+  hero: string; gallery: string[]; tiers: { id: string; label: string; startingEgp?: number; property?: string }[];
   days: { title: string; body: string }[]; included: string[]; excluded: string[];
   variants?: { slug: string; title: string; duration: string; startingEgp: number; earlyBirdEgp?: number; summary: string }[];
   weeklyDepartureDay?: import("@/lib/weekly-departures").WeeklyDepartureDay;
@@ -39,14 +39,14 @@ export const DESERT_JOURNEYS: DesertJourney[] = [
     summary: "Salt lakes, old streets and time to slow down. Choose Seliyaa or Taghaghien Island Resort.",
     hero: photos + "siwa-oasis.webp", gallery: ["siwa-oasis", "siwa-shali"],
     tiers: [
-      { id: "seliyaa-huts", label: "Huts", startingEgp: 7400, property: "Seliyaa" },
-      { id: "seliyaa-standard", label: "Standard", startingEgp: 7600, property: "Seliyaa" },
-      { id: "seliyaa-deluxe", label: "Deluxe", startingEgp: 8800, property: "Seliyaa" },
-      { id: "taghaghien-rooftop", label: "Sunlink Rooftop", startingEgp: 9900, property: "Taghaghien Island Resort" },
-      { id: "taghaghien-bungalow", label: "Hut Bungalow", startingEgp: 9900, property: "Taghaghien Island Resort" },
-      { id: "taghaghien-suite-balcony", label: "Suite Balcony", startingEgp: 12400, property: "Taghaghien Island Resort" },
-      { id: "taghaghien-standard", label: "Hut Standard", startingEgp: 9900, property: "Taghaghien Island Resort" },
-      { id: "taghaghien-lake", label: "Hut Lake View", startingEgp: 11000, property: "Taghaghien Island Resort" },
+      { id: "seliyaa-huts", label: "Huts", property: "Seliyaa" },
+      { id: "seliyaa-standard", label: "Standard", property: "Seliyaa" },
+      { id: "seliyaa-deluxe", label: "Deluxe", property: "Seliyaa" },
+      { id: "taghaghien-rooftop", label: "Sunlink Rooftop", property: "Taghaghien Island Resort" },
+      { id: "taghaghien-bungalow", label: "Hut Bungalow", property: "Taghaghien Island Resort" },
+      { id: "taghaghien-suite-balcony", label: "Suite Balcony", property: "Taghaghien Island Resort" },
+      { id: "taghaghien-standard", label: "Hut Standard", property: "Taghaghien Island Resort" },
+      { id: "taghaghien-lake", label: "Hut Lake View", property: "Taghaghien Island Resort" },
     ],
     days: [
       { title: "Arrive / meet the oasis", body: "Check into your selected Seliyaa stay or Taghaghien Island Resort room. A first evening to meet the people sharing your trip." },
@@ -78,12 +78,3 @@ export const WHITE_DESERT_JOURNEY: DesertJourney = {
 export const DESERT_CARD_JOURNEYS = [DESERT_JOURNEYS[0], WHITE_DESERT_JOURNEY, DESERT_JOURNEYS[3]];
 export const findDesertJourney = (slug: string) => slug === WHITE_DESERT_JOURNEY.slug ? WHITE_DESERT_JOURNEY : DESERT_JOURNEYS.find(j => j.slug === slug);
 export const DESERT_PHOTOS = photos;
-
-// Historical proposal only. These numbers never authorize a checkout.
-export const SIWA_ESTIMATES: Record<string, Record<number, number>> = {
-  "seliyaa-huts": { 1: 8400, 2: 7400 }, "seliyaa-standard": { 1: 9700, 2: 7900, 3: 7800, 4: 7600 },
-  "seliyaa-deluxe": { 1: 11400, 2: 8900, 3: 8800 },
-  "taghaghien-rooftop": { 1: 12700, 2: 10400, 3: 9900 }, "taghaghien-bungalow": { 1: 12700, 2: 10400, 3: 9900 },
-  "taghaghien-suite-balcony": { 1: 15700, 2: 13400, 3: 12400 }, "taghaghien-standard": { 1: 12700, 2: 10400, 3: 9900 },
-  "taghaghien-lake": { 1: 13800, 2: 11500, 3: 11000 },
-};

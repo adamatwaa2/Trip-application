@@ -214,6 +214,34 @@ function validatePublicRequest(input: PublicRequestInput): string | null {
   return null;
 }
 
+function validateTripDateSelections(options: unknown, selections: Record<string, unknown> | undefined, departureAt?: unknown): string | null {
+  if (!Array.isArray(options)) return null;
+  const dateGroups = options.filter((rawGroup) => rawGroup && typeof rawGroup === "object" && (rawGroup as { kind?: unknown }).kind === "date");
+  if (!dateGroups.length && typeof departureAt === "string" && (!Number.isFinite(Date.parse(departureAt)) || Date.parse(departureAt) <= Date.now())) {
+    return "This departure has passed. Please choose a future date.";
+  }
+  const selected = selections?.selected;
+  const selectedValues = selected && typeof selected === "object" && !Array.isArray(selected)
+    ? selected as Record<string, unknown>
+    : {};
+  for (const rawGroup of options) {
+    if (!rawGroup || typeof rawGroup !== "object") continue;
+    const group = rawGroup as { id?: unknown; kind?: unknown; required?: unknown; choices?: unknown };
+    if (group.kind !== "date" || typeof group.id !== "string") continue;
+    const choiceId = selectedValues[group.id];
+    if (typeof choiceId !== "string" || !choiceId) {
+      return "Choose an available trip date before continuing.";
+    }
+    const choices = Array.isArray(group.choices) ? group.choices : [];
+    const choice = choices.find((value) => value && typeof value === "object" && (value as { id?: unknown }).id === choiceId) as { scheduledAt?: unknown; soldOut?: unknown } | undefined;
+    const departureAt = typeof choice?.scheduledAt === "string" ? Date.parse(choice.scheduledAt) : NaN;
+    if (!choice || !Number.isFinite(departureAt) || departureAt <= Date.now() || choice.soldOut === true) {
+      return "That departure date is no longer available. Refresh the page and choose a future date.";
+    }
+  }
+  return null;
+}
+
 export async function createPaymentProofUploadTarget(input: {
   tripId: string;
   productType?: "trip" | "event";
@@ -252,6 +280,12 @@ export async function submitPublicRequest(input: PublicRequestInput): Promise<Re
   const scheduledAt = cleanText(input.scheduledAt, 40);
   const supabase = await createClient();
   let selections = input.selections ?? {};
+  if (input.requestType === "trip" && UUID.test(input.productId ?? "")) {
+    const { data: trip, error: tripError } = await supabase.from("trips").select("options, departure_at").eq("id", input.productId!).eq("is_published", true).maybeSingle();
+    if (tripError || !trip) return { ok: false, error: "This trip is not available. Refresh and try again." };
+    const dateError = validateTripDateSelections(trip.options, selections, trip.departure_at);
+    if (dateError) return { ok: false, error: dateError };
+  }
   if (input.requestType === "event" && UUID.test(input.productId ?? "")) {
     const { data: event, error: eventError } = await supabase.from("events").select("id,slug,price_egp,media").eq("id", input.productId!).eq("is_published", true).maybeSingle();
     if (eventError || !event) return { ok: false, error: "This event is not available. Please refresh and try again." };
@@ -309,10 +343,13 @@ export async function submitPublicTripBooking(input: PublicTripBookingInput): Pr
   const supabase = await createClient();
   const { data: trip } = await supabase
     .from("trips")
-    .select("booking_form_fields")
+    .select("booking_form_fields, options, departure_at")
     .eq("id", input.productId)
     .eq("is_published", true)
     .maybeSingle();
+  if (!trip) return { ok: false, error: "This trip is not available. Please refresh and try again." };
+  const dateError = validateTripDateSelections(trip.options, input.selections, trip.departure_at);
+  if (dateError) return { ok: false, error: dateError };
   const accommodationBooking = Array.isArray(trip?.booking_form_fields)
     && trip.booking_form_fields.some((field) => {
       if (!field || typeof field !== "object") return false;

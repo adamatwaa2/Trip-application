@@ -8,6 +8,8 @@ const db=new PGlite();
 await db.exec(`
 create role anon; create role authenticated; create role service_role;
 create schema private;
+create schema storage;
+create table storage.objects(bucket_id text not null,name text not null);
 create function private.is_pi_admin() returns boolean language sql as $$ select false $$;
 create table public.trips(id uuid primary key default gen_random_uuid(),slug text unique not null,title text not null,short_description text not null default '',description text not null default '',destination text,duration_label text,is_published boolean not null default false,booking_mode text not null default 'booking',application_required boolean not null default false,price_egp numeric,media jsonb not null default '{}');
 create table public.customers(id uuid primary key default gen_random_uuid(),full_name text,email text,phone text,auth_user_id uuid,updated_at timestamptz);
@@ -17,7 +19,7 @@ create table public.bookings(id uuid primary key default gen_random_uuid(),booki
 create table public.booking_guests(booking_id uuid,full_name text,phone text,is_primary boolean);
 create table public.policies(id uuid default gen_random_uuid(),slug text,version text,is_active boolean,body text);
 create table public.policy_acceptances(policy_id uuid,policy_version text,customer_id uuid,booking_id uuid);
-create table public.payments(id uuid primary key default gen_random_uuid(),booking_id uuid,amount numeric,currency text,payment_method text,status text,provider text,gateway_status text,provider_reference text,idempotency_key text unique,provider_data jsonb default '{}',provider_intention_id text,provider_order_id text,provider_transaction_id text,checkout_url text,created_at timestamptz default now(),received_at timestamptz,reference text);
+create table public.payments(id uuid primary key default gen_random_uuid(),booking_id uuid,amount numeric,currency text,payment_method text,status text,provider text,gateway_status text,provider_reference text,idempotency_key text unique,provider_data jsonb default '{}',provider_intention_id text,provider_order_id text,provider_transaction_id text,checkout_url text,payment_proof_path text,created_at timestamptz default now(),received_at timestamptz,reference text);
 create table public.payment_webhook_events(id uuid primary key default gen_random_uuid(),provider text,provider_event_id text,provider_transaction_id text,hmac_verified boolean,payload jsonb,processing_status text,error_message text,processed_at timestamptz,unique(provider,provider_event_id));
 insert into policies(slug,version,is_active,body) select unnest(array['booking','cancellation','refund','payment','terms','etiquette','privacy']),'test',true,'Test policy';
 create function private.recalculate_booking_paid_amount() returns trigger language plpgsql as $$ begin update public.bookings set amount_paid=(select coalesce(sum(amount),0) from public.payments where booking_id=new.booking_id and status='recorded') where id=new.booking_id; return new; end $$;
@@ -25,7 +27,8 @@ create trigger payments_recalculate_booking after insert or update or delete on 
 `);
 await db.exec(fs.readFileSync(new URL('../supabase/migrations/20261128210814_desert_journey_booking.sql',import.meta.url),'utf8'));
 await db.exec(fs.readFileSync(new URL('../supabase/migrations/20261130181315_paymob_fee_and_desert_trip_calendar.sql',import.meta.url),'utf8'));
-await db.exec(`grant usage on schema public,private to service_role; grant all on all tables in schema public to service_role; grant usage,select on all sequences in schema public to service_role; set role service_role;`);
+await db.exec(fs.readFileSync(new URL('../supabase/migrations/20261206120000_desert_manual_receipt_checkout.sql',import.meta.url),'utf8'));
+await db.exec(`grant usage on schema public,private,storage to service_role; grant all on all tables in schema public to service_role; grant all on storage.objects to service_role; grant usage,select on all sequences in schema public to service_role; set role service_role;`);
 const trip='11111111-1111-4111-8111-111111111111';
 const offer={version:'test',confirmed:true,departureId:'test-only',departureAt:'2099-01-01T10:00:00Z',validUntil:'2098-12-01T00:00:00Z',capacity:7,rates:[{tier:'camp',occupancy:2,perPerson:680000}],transportIncluded:false,cairoTransfer:90000,safari:null,djara:{perVehicle:700000,capacity:4,confirmed:true},depositPercent:30,policy:'Test policy'};
 await db.query(`update trips set id=$1,booking_mode='booking',is_published=true,application_required=false,media=$2 where slug='white-desert-3-days'`,[trip,{desertOffers:[offer]}]);
@@ -66,5 +69,23 @@ assert.equal((await db.query('select private.process_paymob_transaction($1,$2,$3
 const retry=await claim();assert.equal(retry.claimed,true);assert.notEqual(retry.payment_id,balance.payment_id);assert.equal(Number(retry.amount),27121.5);
 assert.equal((await claim()).payment_id,retry.payment_id);
 await expectError(()=>submit(selection,3780000,1134000,'33333333-3333-4333-8333-333333333333','test2@example.com'),/Insufficient availability|Please wait/).catch(async e=>{throw e;});
+
+const duneTrip='44444444-4444-4444-8444-444444444444';
+const duneOffer={version:'dune-test-v1',confirmed:true,departureId:'dune-test',departureAt:'2099-01-01T10:00:00Z',validUntil:'2098-12-01T00:00:00Z',capacity:8,rates:[{tier:'seliyaa-huts',occupancy:2,perPerson:1340000}],transportIncluded:true,cairoTransfer:null,safari:150000,djara:null,depositPercent:30,policy:'Test DUNE policy'};
+await db.query(`update trips set id=$1,booking_mode='booking',is_published=true,application_required=false,media=$2 where slug='dune-siwa'`,[duneTrip,{desertOffers:[duneOffer]}]);
+const duneSelection={slug:'dune-siwa',mode:'group',departureId:'dune-test',travelers:2,tier:'seliyaa-huts',rooms:[{occupancy:2,count:1}],cairoTransfer:false,safariTravelers:0,djaraVehicles:0,payment:'full'};
+const duneGuests=[{name:'DUNE Guest One',phone:'+201000000001'},{name:'DUNE Guest Two',phone:'+201000000002'}];
+const duneBooking=async(k,email)=>(await db.query(`select * from submit_desert_booking($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,[duneTrip,k,'dune-test-v1',duneSelection,2680000,2680000,'DUNE Booker',email,'+201000000000',duneGuests,''])).rows[0];
+const duneFirst=await duneBooking('55555555-5555-4555-8555-555555555555','dune-one@example.com');
+const duneReceipt='pending/2026-12/66666666-6666-4666-8666-666666666666.jpg';
+await db.query(`insert into storage.objects(bucket_id,name) values('payment-proofs',$1)`,[duneReceipt]);
+const attachReceipt=async(paymentToken,path=duneReceipt,method='instapay')=>db.query(`select * from submit_desert_manual_payment($1,$2,$3)`,[paymentToken,method,path]);
+const attached=await attachReceipt(duneFirst.payment_token);
+assert.ok(attached.rows[0].payment_id);
+assert.equal((await attachReceipt(duneFirst.payment_token)).rows[0].payment_id,attached.rows[0].payment_id);
+const manualPayment=(await db.query(`select amount,payment_method,status,provider,gateway_fee_amount,payment_proof_path from payments where id=$1`,[attached.rows[0].payment_id])).rows[0];
+assert.equal(Number(manualPayment.amount),26800);assert.equal(manualPayment.payment_method,'instapay');assert.equal(manualPayment.status,'pending');assert.equal(manualPayment.provider,'manual');assert.equal(Number(manualPayment.gateway_fee_amount),0);assert.equal(manualPayment.payment_proof_path,duneReceipt);
+const duneSecond=await duneBooking('77777777-7777-4777-8777-777777777777','dune-two@example.com');
+await expectError(()=>attachReceipt(duneSecond.payment_token),/already linked/);
 await db.close();
-console.log('Passed isolated PostgreSQL: migrations compile, authoritative pricing, booking replay protection, atomic Paymob claim with 2.5% fee, pending -> success, net booking credit, callback replay/order, and no credit on mismatches.');
+console.log('Passed isolated PostgreSQL: migrations compile, price checks and booking replay protection, Paymob fee and webhook verification, plus idempotent private receipt attachment without a fee or double-linking.');

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { createPaymentProofUploadTarget } from "@/app/actions/requests";
+import { createDesertPaymentProofUploadTarget } from "@/app/actions/desert-booking";
 import { createClient } from "@/lib/supabase/client";
 
 export type PaymentProofValue = {
@@ -19,13 +20,19 @@ export function PaymentProofStep({
   onChange,
   productType = "trip",
   preview = false,
+  desertTripSlug,
+  desertDepartureId,
+  desertOfferVersion,
 }: {
-  tripId: string;
+  tripId?: string;
   totalEgp?: number;
   value: PaymentProofValue | null;
   onChange: (value: PaymentProofValue | null) => void;
   productType?: "trip" | "event";
   preview?: boolean;
+  desertTripSlug?: string;
+  desertDepartureId?: string;
+  desertOfferVersion?: string;
 }) {
   const [method, setMethod] = useState<PaymentProofValue["method"]>(value?.method ?? "instapay");
   const [uploading, setUploading] = useState(false);
@@ -38,7 +45,11 @@ export function PaymentProofStep({
     setUploading(true);
     setError(null);
     try {
-      const target = await createPaymentProofUploadTarget({ tripId, productType, mimeType: file.type, size: file.size });
+      const target = desertTripSlug && desertDepartureId && desertOfferVersion
+        ? await createDesertPaymentProofUploadTarget({ tripSlug: desertTripSlug, departureId: desertDepartureId, offerVersion: desertOfferVersion, mimeType: file.type, size: file.size })
+        : tripId
+          ? await createPaymentProofUploadTarget({ tripId, productType, mimeType: file.type, size: file.size })
+          : { ok: false as const, error: "This receipt upload is not available." };
       if (!target.ok) throw new Error(target.error);
       const supabase = createClient();
       const { error: uploadError } = await supabase.storage

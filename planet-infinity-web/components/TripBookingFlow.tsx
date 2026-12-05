@@ -65,6 +65,15 @@ export function TripBookingFlow({ trip }: { trip: Trip }) {
   const guestCountNumber = Number.isInteger(parsedGuestCount) && parsedGuestCount >= 1 && parsedGuestCount <= 80 ? parsedGuestCount : 0;
   const guestName = guests[0]?.name ?? "";
   const guestPhone = guests[0]?.phone ?? "";
+  const [availabilityCheckAt] = useState(() => Date.now());
+  const availableOptionGroups = useMemo(() => (trip.optionGroups ?? []).map((group) => group.kind === "date"
+    ? { ...group, required: true, choices: group.choices.filter((choice) => Boolean(choice.scheduledAt) && Number.isFinite(Date.parse(choice.scheduledAt!)) && Date.parse(choice.scheduledAt!) > availabilityCheckAt) }
+    : group), [trip.optionGroups, availabilityCheckAt]);
+  const emptyRequiredDateGroup = availableOptionGroups.find((group) => group.kind === "date" && group.required !== false && !group.choices.some((choice) => !choice.soldOut));
+  const hasDateOptions = (trip.optionGroups ?? []).some((group) => group.kind === "date");
+  const noSingleFutureDeparture = !hasDateOptions
+    && (!trip.scheduledAt || !Number.isFinite(Date.parse(trip.scheduledAt)) || Date.parse(trip.scheduledAt) <= availabilityCheckAt);
+  const departureUnavailable = trip.bookingMode === "booking" && Boolean(emptyRequiredDateGroup || noSingleFutureDeparture);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -114,32 +123,32 @@ export function TripBookingFlow({ trip }: { trip: Trip }) {
 
   /** Chosen labels, in the order the trip defines its groups. */
   const selectionLabels = useMemo(() => {
-    if (!trip.tripSelectionEnabled || !trip.optionGroups) return [];
-    return trip.optionGroups
+    if (!trip.tripSelectionEnabled || !availableOptionGroups.length) return [];
+    return availableOptionGroups
       .map((group) => {
         const choice = group.choices.find((c) => c.id === selection[group.id]);
         return choice ? `${group.label}: ${choice.label}` : null;
       })
       .filter((label): label is string => label !== null);
-  }, [trip, selection]);
+  }, [trip.tripSelectionEnabled, availableOptionGroups, selection]);
 
   /** Base price plus any selected deltas. Undefined when no price is set. */
   const total = useMemo(() => {
     if (trip.priceEgp === undefined) return undefined;
     let sum = trip.priceEgp;
-    trip.optionGroups?.forEach((group) => {
+    availableOptionGroups.forEach((group) => {
       const choice = group.choices.find((c) => c.id === selection[group.id]);
       if (choice?.priceEgp !== undefined) sum = choice.priceEgp;
       if (choice?.priceDeltaEgp) sum += choice.priceDeltaEgp;
     });
     const guests = guestCountNumber || 1;
     return sum * guests + bookingOptionPrice(trip.bookingFormFields ?? [], customAnswers, guests);
-  }, [trip, selection, guestCountNumber, customAnswers]);
+  }, [trip, availableOptionGroups, selection, guestCountNumber, customAnswers]);
 
   function canContinue(current: BookingStep): boolean {
     if (current === "selection") {
-      const required = (trip.optionGroups ?? []).filter((g) => g.required !== false);
-      return required.every((g) => Boolean(selection[g.id]));
+      const required = availableOptionGroups.filter((g) => g.kind === "date" || g.required !== false);
+      return required.every((g) => g.choices.some((choice) => choice.id === selection[g.id] && !choice.soldOut));
     }
     if (current === "custom") return guestCountNumber >= 1 && bookingFormAnswersComplete(trip.bookingFormFields ?? [], customAnswers, guestCountNumber);
     if (current === "payment") {
@@ -169,6 +178,10 @@ export function TripBookingFlow({ trip }: { trip: Trip }) {
         }}
       />
     );
+  }
+
+  if (departureUnavailable) {
+    return <section className="pi-flow__panel" role="status"><h1 className="pi-flow__title">No future departures are open</h1><p>The dates on this booking page have passed or were removed. Please contact the team or check back after new dates are published.</p><Link className="pi-btn pi-btn--secondary" href="/contact">Contact Planet Infinity</Link></section>;
   }
 
   function submitRequest() {
@@ -278,8 +291,9 @@ export function TripBookingFlow({ trip }: { trip: Trip }) {
         {step === "selection" && trip.optionGroups ? (
           <>
             <h2 className="pi-flow__title">{STEP_LABELS.selection}</h2>
+            {emptyRequiredDateGroup ? <p className="pi-flow__error" role="status">There are no upcoming dates open for this trip. Please check back or contact the team.</p> : null}
             <TripSelection
-              groups={trip.optionGroups}
+              groups={availableOptionGroups}
               value={selection}
               onChange={(groupId, choiceId) =>
                 setSelection((prev) => ({ ...prev, [groupId]: choiceId }))
@@ -370,6 +384,7 @@ export function TripBookingFlow({ trip }: { trip: Trip }) {
               method={paymentMethod}
               proof={paymentProof}
               onMethodChange={(nextMethod) => {
+                setSubmitError(null);
                 setPaymentMethod(nextMethod);
                 if (nextMethod === "paymob") setPaymentProof(null);
               }}

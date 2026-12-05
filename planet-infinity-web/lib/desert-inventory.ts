@@ -14,6 +14,7 @@ export type DesertCatalogMedia = {
   documentUrl?: string;
   documentLabel?: string;
   admin?: {
+    duration?: string;
     shortDescription?: string;
     description?: string;
     packageLabel?: string;
@@ -43,6 +44,7 @@ const safeCatalogMedia = (value: unknown): DesertCatalogMedia | null => {
   const readText = (key: string) => typeof rawAdmin[key] === "string" ? (rawAdmin[key] as string).slice(0, 10000) : undefined;
   const readLines = (key: string) => Array.isArray(rawAdmin[key]) ? (rawAdmin[key] as unknown[]).filter((line): line is string => typeof line === "string").slice(0, 80).map(line => line.slice(0, 500)) : undefined;
   const admin = {
+    duration: readText("duration"),
     shortDescription: readText("shortDescription"),
     description: readText("description"),
     packageLabel: readText("packageLabel"),
@@ -65,7 +67,7 @@ export const getDesertInventory = cache(async (slug: string): Promise<{ tripId: 
     const db = await createClient();
     const slugs = slug === "white-desert" ? ["white-desert-2-days", "white-desert-3-days"] : [slug];
     const results = await Promise.all(slugs.map(async tripSlug => {
-      const { data, error } = await db.from("trips").select("id,media,booking_mode,application_required,short_description,description,package_label,accommodation,transportation,important_information,inclusions,exclusions,document_url,document_label")
+      const { data, error } = await db.from("trips").select("id,media,booking_mode,application_required,duration_label,short_description,description,package_label,accommodation,transportation,important_information,inclusions,exclusions,document_url,document_label")
         .eq("slug", tripSlug).eq("is_published", true).abortSignal(AbortSignal.timeout(3000)).maybeSingle();
       return { tripSlug, data, error };
     }));
@@ -78,6 +80,7 @@ export const getDesertInventory = cache(async (slug: string): Promise<{ tripId: 
       documentUrl: first?.document_url,
       documentLabel: first?.document_label,
       admin: first ? {
+        duration: first.duration_label,
         shortDescription: first.short_description,
         description: first.description,
         packageLabel: first.package_label,

@@ -9,18 +9,21 @@ export function DuneTripCard({
   journey,
   hero,
   heroAlt,
-  documentUrl,
-  documentLabel,
+  summary,
+  startingPriceEgp,
+  priceIsConfirmed = false,
 }: {
   journey: DesertJourney;
   hero: string;
   heroAlt: string;
-  documentUrl?: string;
-  documentLabel?: string;
+  summary?: string;
+  startingPriceEgp?: number;
+  priceIsConfirmed?: boolean;
 }) {
-  const start = Math.min(...journey.tiers.map(tier => tier.startingEgp));
+  const configuredTierPrices = journey.tiers.map(tier => tier.startingEgp).filter((price): price is number => typeof price === "number");
+  const start = startingPriceEgp ?? Math.min(...configuredTierPrices);
 
-  return <article className={`${styles.card} ${styles.tripCard}`} style={{ "--world-accent": "#dc5e15", "--world-surface": "#30271c", "--world-ink": "#fff5e4" } as CSSProperties}>
+  return <article className={`${styles.card} ${styles.tripCard} ${styles.duneCard}`} style={{ "--world-accent": "#dc5e15", "--world-surface": "#30271c", "--world-ink": "#fff5e4" } as CSSProperties}>
     <Link className={styles.cardOverlay} href="/trips/dune-siwa" aria-label="Open the DUNE program and booking page" />
     <div className={styles.art}>
       <Image className={styles.worldCover} src={hero} alt={heroAlt} fill sizes="(max-width: 600px) 100vw, (max-width: 900px) 50vw, 33vw" quality={90} />
@@ -30,15 +33,9 @@ export function DuneTripCard({
     <div className={styles.cardBody}>
       <p className={styles.cardWindow}>6 days / 5 nights · White Desert & Siwa</p>
       <h3>DUNE</h3>
-      <p>White chalk, black hills and an oasis chapter. Two themed nights, with the proposed movie night in the program.</p>
-      <span className={styles.channels}>White Desert 2D/1N · Siwa 4D/3N · transit night. Seliyaa Huts, Standard or Deluxe; Taghaghien Standard, Lake View or Suite.</span>
-      <p className={styles.cardWindow}>Working estimate from {start.toLocaleString("en-US")} EGP / person. Final inclusions and price confirmed in your offer.</p>
-      <div className={styles.cardActions}>
-        <Link href="/trips/dune-siwa">Program & booking <span aria-hidden="true">→</span></Link>
-        <a href="/documents/travel/egypt/dune/Planet_Infinity_DUNE_6D5N_AR.pdf">DUNE PDF · عربي</a>
-        <a href="/documents/travel/egypt/dune/Planet_Infinity_DUNE_6D5N_EN.pdf">DUNE PDF · English</a>
-        {documentUrl ? <a href={documentUrl}>{documentLabel || "Trip details PDF"}</a> : null}
-      </div>
+      <p>{summary || "One White Desert night, three Siwa nights and two themed evenings."}</p>
+      <strong className={styles.dunePrice}><span>{priceIsConfirmed ? "Confirmed group price from / person" : "Starting estimate / person"}</span><span>{start.toLocaleString("en-US")} EGP</span></strong>
+      <div className={styles.cardActions}><Link href="/trips/dune-siwa">Program, PDF &amp; booking <span aria-hidden="true">→</span></Link></div>
     </div>
   </article>;
 }

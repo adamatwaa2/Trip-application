@@ -18,7 +18,7 @@ import type { DesertJourney } from "@/content/desert-journeys";
  * mentions seats, never shows a booking control, and never assumes two trips
  * are booked the same way. The detail page decides.
  */
-export function TripCard({ trip, journey, scheduleLabel }: { trip?: Trip; journey?: DesertJourney; scheduleLabel?: string }) {
+export function TripCard({ trip, journey, scheduleLabel, siwaRates }: { trip?: Trip; journey?: DesertJourney; scheduleLabel?: string; siwaRates?: { seliyaa?: number; taghaghien?: number } }) {
   if (!trip && !journey) return null;
   const title = journey?.title ?? trip!.title;
   const destination = journey?.destination ?? trip!.destination;
@@ -53,7 +53,7 @@ export function TripCard({ trip, journey, scheduleLabel }: { trip?: Trip; journe
 
         <div className="pi-card__foot">
           {journey?.variants?.length ? <div className="pi-card__journey-prices">{journey.variants.map(variant => <span key={variant.slug}><small>{variant.duration}</small><Price egp={variant.earlyBirdEgp ?? variant.startingEgp} unit={variant.earlyBirdEgp ? "early bird / person" : "per person"} />{variant.earlyBirdEgp ? <small>Regular {variant.startingEgp.toLocaleString("en-US")} EGP</small> : null}</span>)}</div>
-            : journey?.slug === "siwa-oasis" ? <div className="pi-card__journey-prices"><span><small>Seliyaa · from</small><Price egp={7400} unit="per person · estimate" /></span><span><small>Taghaghien Island · from</small><Price egp={9900} unit="per person · estimate" /></span></div>
+            : journey?.slug === "siwa-oasis" ? <div className="pi-card__journey-prices">{siwaRates?.seliyaa || siwaRates?.taghaghien ? <>{siwaRates.seliyaa ? <span><small>Seliyaa · confirmed offer</small><Price egp={siwaRates.seliyaa} unit="per person · from" /></span> : null}{siwaRates.taghaghien ? <span><small>Taghaghien Island · confirmed offer</small><Price egp={siwaRates.taghaghien} unit="per person · from" /></span> : null}</> : <span><small>Seliyaa & Taghaghien Island</small><strong>Price varies by room and occupancy</strong></span>}</div>
             : journey ? <Price egp={journey.tiers[0]?.startingEgp} unit="per person · estimate" />
             : <Price egp={trip!.priceEgp} usd={trip!.priceUsd} currency={trip!.currency} unit={trip!.priceUnit ?? "per person"} />}
           {journey ? <Pill tone="neutral">Choose options</Pill> : <AvailabilityPill state={trip!.availability} />}

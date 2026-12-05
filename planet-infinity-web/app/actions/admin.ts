@@ -30,7 +30,7 @@ import {
   type CatalogVisualTheme,
 } from "@/lib/catalog-visual-theme";
 import { normaliseRequestFormTheme, type RequestFormTheme } from "@/lib/request-form";
-import type { GalleryLayout } from "@/content/trips/types";
+import type { GalleryLayout, TripOptionGroup } from "@/content/trips/types";
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -120,6 +120,7 @@ type CatalogItemInput = {
   seatConfig?: unknown;
   bookingFormFields: BookingFormField[];
   requestFormFields: BookingFormField[];
+  optionGroups?: TripOptionGroup[];
   requestFormTheme?: RequestFormTheme;
   paymentProofRequired: boolean;
   inclusions: string[];
@@ -140,6 +141,62 @@ function textList(values: string[]) {
     .map((value) => text(value, 240))
     .filter(Boolean)
     .slice(0, 80);
+}
+
+function normaliseTripOptionGroups(groups: TripOptionGroup[] | undefined): TripOptionGroup[] | null {
+  if (!Array.isArray(groups) || groups.length > 20) return groups === undefined ? [] : null;
+  try {
+    if (JSON.stringify(groups).length > 50_000) return null;
+  } catch {
+    return null;
+  }
+  const groupIds = new Set<string>();
+  const result: TripOptionGroup[] = [];
+  for (const raw of groups as unknown[]) {
+    if (!raw || typeof raw !== "object") return null;
+    const group = raw as Partial<TripOptionGroup>;
+    const kinds = ["date", "package", "variant", "edition", "option"];
+    if (typeof group.id !== "string" || !/^[a-z0-9][a-z0-9_-]{0,79}$/.test(group.id) || groupIds.has(group.id)
+      || !kinds.includes(String(group.kind)) || typeof group.label !== "string" || !text(group.label, 120)
+      || !Array.isArray(group.choices) || group.choices.length > 100) return null;
+    groupIds.add(group.id);
+    const choiceIds = new Set<string>();
+    const choices: TripOptionGroup["choices"] = [];
+    for (const rawChoice of group.choices as unknown[]) {
+      if (!rawChoice || typeof rawChoice !== "object") return null;
+      const choice = rawChoice as Record<string, unknown>;
+      if (typeof choice.id !== "string" || !/^[a-z0-9][a-z0-9_-]{0,99}$/.test(choice.id) || choiceIds.has(choice.id)
+        || typeof choice.label !== "string" || !text(choice.label, 120)) return null;
+      choiceIds.add(choice.id);
+      const scheduledAt = typeof choice.scheduledAt === "string" ? choice.scheduledAt : undefined;
+      const returnAt = typeof choice.returnAt === "string" ? choice.returnAt : undefined;
+      if (group.kind === "date" && (!scheduledAt || !Number.isFinite(Date.parse(scheduledAt)))) return null;
+      if (scheduledAt && !Number.isFinite(Date.parse(scheduledAt))) return null;
+      if (returnAt && (!Number.isFinite(Date.parse(returnAt)) || !scheduledAt || Date.parse(returnAt) <= Date.parse(scheduledAt))) return null;
+      if (choice.priceEgp !== undefined && (typeof choice.priceEgp !== "number" || !Number.isFinite(choice.priceEgp) || choice.priceEgp < 0 || choice.priceEgp > 999_999_999)) return null;
+      if (choice.priceDeltaEgp !== undefined && (typeof choice.priceDeltaEgp !== "number" || !Number.isFinite(choice.priceDeltaEgp) || Math.abs(choice.priceDeltaEgp) > 999_999_999)) return null;
+      choices.push({
+        id: choice.id,
+        label: text(choice.label, 120),
+        ...(typeof choice.detail === "string" && text(choice.detail, 240) ? { detail: text(choice.detail, 240) } : {}),
+        ...(scheduledAt ? { scheduledAt: new Date(scheduledAt).toISOString() } : {}),
+        ...(returnAt ? { returnAt: new Date(returnAt).toISOString() } : {}),
+        ...(typeof choice.duration === "string" && text(choice.duration, 120) ? { duration: text(choice.duration, 120) } : {}),
+        ...(typeof choice.priceEgp === "number" ? { priceEgp: choice.priceEgp } : {}),
+        ...(typeof choice.priceDeltaEgp === "number" ? { priceDeltaEgp: choice.priceDeltaEgp } : {}),
+        ...(typeof choice.soldOut === "boolean" ? { soldOut: choice.soldOut } : {}),
+      });
+    }
+    result.push({
+      id: group.id,
+      kind: group.kind!,
+      label: text(group.label, 120),
+      ...(typeof group.hint === "string" && text(group.hint, 240) ? { hint: text(group.hint, 240) } : {}),
+      ...(group.kind === "date" ? { required: true } : typeof group.required === "boolean" ? { required: group.required } : {}),
+      choices,
+    });
+  }
+  return result;
 }
 
 function normaliseMedia(media: CatalogMediaInput): CatalogMediaInput | null {
@@ -300,6 +357,8 @@ export async function createCatalogItem(input: CatalogItemInput): Promise<Action
     return { ok: false, error: "Check the Trip Application questions and their options." };
   }
   const requestFormTheme = normaliseRequestFormTheme(input.requestFormTheme);
+  const optionGroups = input.kind === "trips" ? normaliseTripOptionGroups(input.optionGroups) : [];
+  if (input.kind === "trips" && optionGroups === null) return { ok: false, error: "Check the Book Now date choices. Each departure needs a valid date, unique ID, and a return after departure." };
 
   const supabase = await createClient();
   // A routine editor save must not erase an already configured price transition.
@@ -311,12 +370,20 @@ export async function createCatalogItem(input: CatalogItemInput): Promise<Action
     if (schedule) Object.assign(media, { priceSchedule: schedule });
     if (existing.media?.conceptPreview === true) Object.assign(media, { conceptPreview: true, launchStatus: "draft", planningWindow: media.planningWindow || existing.media.planningWindow });
   }
-  const parseDate = input.kind === "events" ? parseCairoDateTime : (value: string) => new Date(value);
-  const date = input.date ? parseDate(input.date) : null;
-  const endDate = input.endDate ? parseDate(input.endDate) : null;
+  const parseDate = parseCairoDateTime;
+  let date = input.date ? parseDate(input.date) : null;
+  let endDate = input.endDate ? parseDate(input.endDate) : null;
+  const dateChoices = optionGroups?.flatMap((group) => group.kind === "date" ? group.choices : []).filter((choice) => choice.scheduledAt && Number.isFinite(Date.parse(choice.scheduledAt))) ?? [];
+  if (input.kind === "trips" && dateChoices.length) {
+    const sortedDepartures = [...dateChoices].sort((left, right) => Date.parse(left.scheduledAt!) - Date.parse(right.scheduledAt!));
+    const firstDeparture = sortedDepartures.find((choice) => Date.parse(choice.scheduledAt!) > Date.now()) ?? sortedDepartures[0];
+    date = new Date(firstDeparture.scheduledAt!);
+    if (firstDeparture.returnAt) endDate = new Date(firstDeparture.returnAt);
+  }
   if (input.date && Number.isNaN(date?.getTime())) return { ok: false, error: "Enter a valid date and time." };
   if (input.endDate && Number.isNaN(endDate?.getTime())) return { ok: false, error: "Enter a valid end or return date and time." };
   if (input.kind === "events" && date && endDate && endDate <= date) return { ok: false, error: "The event must end after it starts. For an overnight event, choose the following date for the end time." };
+  if (input.kind === "trips" && date && endDate && endDate <= date) return { ok: false, error: "A trip return must be after departure." };
   const shared = {
     title: text(input.title, 160),
     slug: input.slug,
@@ -361,6 +428,7 @@ export async function createCatalogItem(input: CatalogItemInput): Promise<Action
           request_form_fields: requestFormFields ?? [],
           request_form_theme: requestFormTheme,
           payment_proof_required: input.paymentProofRequired,
+          options: optionGroups,
         }).eq("id", input.id!)
       : await supabase.from("trips").insert({
           ...shared,
@@ -383,6 +451,7 @@ export async function createCatalogItem(input: CatalogItemInput): Promise<Action
           request_form_fields: requestFormFields ?? [],
           request_form_theme: requestFormTheme,
           payment_proof_required: input.paymentProofRequired,
+          options: optionGroups,
         })
     : isUpdate
       ? await supabase.from("events").update({
@@ -408,7 +477,7 @@ export async function createCatalogItem(input: CatalogItemInput): Promise<Action
   if (input.id) revalidatePath(`/admin/${input.kind}/${input.id}`);
   revalidatePath(input.kind === "trips" ? "/trips" : "/events");
   revalidatePath(input.kind === "trips" ? `/trips/${input.slug}` : `/events/${input.slug}`);
-  if (input.kind === "events") revalidatePath(`/events/${input.slug}/book`);
+  revalidatePath(input.kind === "trips" ? `/trips/${input.slug}/book` : `/events/${input.slug}/book`);
   revalidatePath("/");
   revalidatePath("/trips");
   revalidatePath("/events");
