@@ -31,10 +31,8 @@ export function WhiteDesertOverview({ trips }: { trips: Trip[] }) {
       <Section tone="white" className="pi-trip-document-rail">
         <Container>
           <h2 className="pi-flow__heading">White &amp; Black Desert programs</h2>
-          <CatalogDocumentCard url="/documents/travel/egypt/white-desert/Planet_Infinity_White_Desert_Both_Programs_EN.pdf" label="Both programs · English" kind="trip" />
-          <CatalogDocumentCard url="/documents/travel/egypt/white-desert/Planet_Infinity_White_Desert_Both_Programs_AR.pdf" label="البرنامجين · عربي" kind="trip" />
           <CatalogDocumentCard url="/documents/travel/egypt/white-desert/Planet_Infinity_White_Desert_2_Days_1_Night_EN.pdf" label="2 days / 1 night · English" kind="trip" />
-          <CatalogDocumentCard url="/documents/travel/egypt/white-desert/Planet_Infinity_White_Desert_3_Days_2_Nights_AR.pdf" label="3 days / 2 nights · عربي" kind="trip" />
+          <CatalogDocumentCard url="/documents/travel/egypt/white-desert/White_Desert_3_Days_2_Nights_EN.pdf" label="3 days / 2 nights · English" kind="trip" />
         </Container>
       </Section>
       <Section tone="white" className="pi-trip-story">

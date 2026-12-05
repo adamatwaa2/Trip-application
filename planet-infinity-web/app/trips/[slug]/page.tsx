@@ -22,6 +22,7 @@ import { getSiteCopy } from "@/lib/site-copy";
 import { findDesertJourney } from "@/content/desert-journeys";
 import { DesertJourneyPage } from "@/components/DesertJourneyPage";
 import { WhiteDesertOverview } from "@/components/WhiteDesertOverview";
+import { DuneExperience } from "@/components/DuneWorldExperience";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -73,6 +74,10 @@ export default async function TripPage({ params }: Params) {
     return <WhiteDesertOverview trips={trips} />;
   }
   const journey = findDesertJourney(slug);
+  if (journey?.slug === "dune-siwa") {
+    const world = await getUpcomingWorld("dune-siwa", "trip");
+    if (world) return <DuneExperience world={world} />;
+  }
   if (journey) return <DesertJourneyPage journey={journey} />;
   const [{ trip, archived }, copy] = await Promise.all([getTripPageData(slug), getSiteCopy()]);
   if (archived) return <TripContinuityPage trip={archived} />;

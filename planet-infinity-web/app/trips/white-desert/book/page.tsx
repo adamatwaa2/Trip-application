@@ -50,8 +50,8 @@ export default async function WhiteDesertBookingPage() {
         </div>
         <section className="pi-trip-block" aria-label="White Desert program downloads">
           <h2>Download the program</h2>
-          <CatalogDocumentCard url="/documents/travel/egypt/white-desert/Planet_Infinity_White_Desert_Both_Programs_EN.pdf" label="Both programs · English PDF" kind="trip" />
-          <CatalogDocumentCard url="/documents/travel/egypt/white-desert/Planet_Infinity_White_Desert_Both_Programs_AR.pdf" label="البرنامجين · عربي PDF" kind="trip" />
+          <CatalogDocumentCard url="/documents/travel/egypt/white-desert/Planet_Infinity_White_Desert_2_Days_1_Night_EN.pdf" label="2 days / 1 night · English PDF" kind="trip" />
+          <CatalogDocumentCard url="/documents/travel/egypt/white-desert/White_Desert_3_Days_2_Nights_EN.pdf" label="3 days / 2 nights · English PDF" kind="trip" />
         </section>
       </Container>
     </Section>
