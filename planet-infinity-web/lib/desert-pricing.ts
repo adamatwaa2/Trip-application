@@ -1,6 +1,6 @@
 /** Integer piasters throughout. Client calculations are explanatory; the locked DB offer is authoritative. */
 export type DesertSelection = {
-  slug: string; mode: "group" | "private"; departureId: string; requestedDate: string;
+  slug: string; mode: "group" | "private" | "group-request"; departureId: string; requestedDate: string;
   travelers: number; tier: string; rooms: { occupancy: number; count: number }[];
   cairoTransfer: boolean; safariTravelers: number; djaraVehicles: number; payment: "full" | "deposit";
 };
@@ -13,7 +13,7 @@ export type DesertOffer = {
 };
 export type PriceLine = { label: string; quantity: number; unit: string; unitAmount: number; amount: number };
 export function validateDesertSelection(s: DesertSelection, now = Date.now()): string | null {
-  if (!s || !["group", "private"].includes(s.mode) || !["full", "deposit"].includes(s.payment)) return "Choose a valid booking type and payment option.";
+  if (!s || !["group", "private", "group-request"].includes(s.mode) || !["full", "deposit"].includes(s.payment)) return "Choose a valid booking type and payment option.";
   if (!Number.isInteger(s.travelers) || s.travelers < 1 || s.travelers > 40) return "Choose 1–40 travelers.";
   if (!Array.isArray(s.rooms) || !s.rooms.length || s.rooms.length > 4 || s.rooms.some(r => !Number.isInteger(r.occupancy) || r.occupancy < 1 || r.occupancy > 4 || !Number.isInteger(r.count) || r.count < 1 || r.count > 40)) return "Choose a valid room distribution.";
   if (s.rooms.reduce((n, r) => n + r.occupancy * r.count, 0) !== s.travelers) return "Room occupancy must match the number of travelers.";
@@ -23,8 +23,9 @@ export function validateDesertSelection(s: DesertSelection, now = Date.now()): s
   if (s.djaraVehicles && (s.slug !== "white-desert-3-days" || s.travelers < 4)) return "Djara requires the 3-day White Desert program and at least 4 travelers.";
   if (typeof s.tier !== "string" || !s.tier || s.tier.length > 80) return "Choose accommodation.";
   if (s.mode === "group" && (typeof s.departureId !== "string" || !s.departureId || s.departureId.length > 100)) return "Choose a confirmed group departure, or request your own dates.";
-  if (s.mode === "private" && (!/^\d{4}-\d{2}-\d{2}$/.test(s.requestedDate) || !Number.isFinite(Date.parse(s.requestedDate)) || new Date(s.requestedDate).toISOString().slice(0, 10) !== s.requestedDate || s.requestedDate < new Date(now).toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" }))) return "Choose a future preferred date.";
-  if (s.slug === "siwa-oasis" && s.mode === "private" && (s.requestedDate < "2026-12-24" || new Date(`${s.requestedDate}T12:00:00Z`).getUTCDay() !== 4)) return "Choose a Thursday departure from 24 December 2026 onward.";
+  if (s.mode === "group-request" && s.slug !== "siwa-oasis") return "Group-date requests are only available for Siwa.";
+  if ((s.mode === "private" || s.mode === "group-request") && (!/^\d{4}-\d{2}-\d{2}$/.test(s.requestedDate) || !Number.isFinite(Date.parse(s.requestedDate)) || new Date(s.requestedDate).toISOString().slice(0, 10) !== s.requestedDate || s.requestedDate < new Date(now).toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" }))) return "Choose a future preferred date.";
+  if (s.slug === "siwa-oasis" && (s.mode === "group-request" || s.mode === "private") && (s.requestedDate < "2026-12-24" || new Date(`${s.requestedDate}T12:00:00Z`).getUTCDay() !== 4)) return "Choose a Thursday departure from 24 December 2026 onward.";
   return null;
 }
 function money(value: number): number {

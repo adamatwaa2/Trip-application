@@ -47,16 +47,16 @@
 }
 .pi-tripcard--dune {
   overflow: hidden;
-  border: 1px solid #65513b;
-  background: linear-gradient(145deg, #292219, #191713 70%);
-  color: #f0e3cb;
-  box-shadow: inset 0 3px 0 #d7a273;
+  border: 1px solid #bd5a22;
+  background: #eee0c9;
+  color: #3e2c1b;
+  box-shadow: inset 0 3px 0 #dc5e15;
 }
-.pi-tripcard--dune .pi-card__body { background: linear-gradient(145deg, #292219, #191713); color: #f0e3cb; }
-.pi-tripcard--dune .pi-card__meta { color: #d7a273; }
-.pi-tripcard--dune .pi-card__title { color: #f4e6cf; }
-.pi-tripcard--dune .pi-card__summary { color: #c8b79e; }
-.pi-tripcard--dune .pi-card__foot { border-color: #65513b; color: #e7c49b; }
+.pi-tripcard--dune .pi-card__body { background: #eee0c9; color: #3e2c1b; }
+.pi-tripcard--dune .pi-card__meta { color: #a94316; }
+.pi-tripcard--dune .pi-card__title { color: #3e2c1b; }
+.pi-tripcard--dune .pi-card__summary { color: #5b4030; }
+.pi-tripcard--dune .pi-card__foot { border-color: #ddbea0; color: #a94316; }
 
 /* ---------- listing hero ---------- */
 .pi-listing-hero {

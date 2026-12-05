@@ -6,12 +6,12 @@
 .pi-desert-tiers>div{padding:var(--pi-s3);border:1px solid var(--pi-line);border-radius:var(--pi-r-card);background:var(--pi-ivory)}
 .pi-desert-tiers h3{font:700 var(--pi-h3)/1.3 var(--pi-display);margin:0}.pi-desert-tiers p{font-size:var(--pi-ui)}
 .pi-desert-journey .pi-booking{display:grid;gap:var(--pi-s2)}.pi-desert-journey .pi-booking h2{font:700 var(--pi-h3)/1.3 var(--pi-display)}
-.pi-desert-cards .pi-tripcard--dune{overflow:hidden;border:1px solid #65513b;background:linear-gradient(145deg,#292219,#191713 70%);color:#f0e3cb;box-shadow:inset 0 3px 0 #d7a273}
-.pi-desert-cards .pi-tripcard--dune .pi-card__body{background:linear-gradient(145deg,#292219,#191713);color:#f0e3cb}
-.pi-desert-cards .pi-tripcard--dune .pi-card__meta{color:#d7a273}
-.pi-desert-cards .pi-tripcard--dune .pi-card__title{color:#f4e6cf}
-.pi-desert-cards .pi-tripcard--dune .pi-card__summary{color:#c8b79e}
-.pi-desert-cards .pi-tripcard--dune .pi-card__foot{border-color:#65513b;color:#e7c49b}
+.pi-desert-cards .pi-tripcard--dune{overflow:hidden;border:1px solid #dc5e15;background:#eee0c9;color:#3e2c1b;box-shadow:inset 0 3px 0 #dc5e15}
+.pi-desert-cards .pi-tripcard--dune .pi-card__body{background:#eee0c9;color:#3e2c1b}
+.pi-desert-cards .pi-tripcard--dune .pi-card__meta{color:#a94316}
+.pi-desert-cards .pi-tripcard--dune .pi-card__title{color:#3e2c1b}
+.pi-desert-cards .pi-tripcard--dune .pi-card__summary{color:#5b4030}
+.pi-desert-cards .pi-tripcard--dune .pi-card__foot{border-color:#ddbea0;color:#a94316}
 .pi-desert-flow{max-width:var(--pi-max);margin:auto;padding-block:var(--pi-s4) var(--pi-s6)}
 .pi-desert-flow__grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(260px,1fr);gap:var(--pi-s4);align-items:start}
 .pi-desert-flow fieldset{border:1px solid var(--pi-line);border-radius:var(--pi-r-card);padding:var(--pi-s3);margin:0 0 var(--pi-s3);min-width:0}

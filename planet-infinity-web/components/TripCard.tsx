@@ -45,7 +45,7 @@ export function TripCard({ trip }: { trip: Trip }) {
         ) : null}
 
         <div className="pi-card__foot">
-          {isSiwa && trip.priceEgp == null ? <span className="pi-price">Starting from <span className="pi-price__amount">7,400</span><span className="pi-price__currency">EGP</span><span className="pi-price__unit">per person</span></span> : <Price egp={trip.priceEgp} usd={trip.priceUsd} currency={trip.currency} unit={trip.priceUnit ?? "per person"} />}
+          {isDune && trip.priceEgp == null ? <span className="pi-price">Starting from <span className="pi-price__amount">3,400</span><span className="pi-price__currency">EGP</span><span className="pi-price__unit">per person</span></span> : isSiwa && trip.priceEgp == null ? <span className="pi-price">Starting from <span className="pi-price__amount">7,400</span><span className="pi-price__currency">EGP</span><span className="pi-price__unit">per person</span></span> : <Price egp={trip.priceEgp} usd={trip.priceUsd} currency={trip.currency} unit={trip.priceUnit ?? "per person"} />}
           <AvailabilityPill state={trip.availability} />
         </div>
       </div>

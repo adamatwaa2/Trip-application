@@ -21,7 +21,7 @@ export async function submitDesertBooking(input: DesertBookingInput, inquiry: bo
     const invalid = validateDesertSelection(input.selection); if (invalid) return { ok: false as const, error: invalid };
     if (!journey.tiers.some(t => t.id === input.selection.tier)) return { ok: false as const, error: "Choose an accommodation option for this journey." };
     if (!Array.isArray(input.guests) || input.guests.length !== input.selection.travelers || input.guests.some(g => typeof g?.name !== "string" || g.name.trim().length < 2 || g.name.length > 120 || typeof g.phone !== "string" || !/^[+\d\s()-]{6,40}$/.test(g.phone))) return { ok: false as const, error: "Enter a name and mobile number for every traveler." };
-    if (inquiry || input.selection.mode === "private") {
+    if (inquiry || input.selection.mode === "private" || input.selection.mode === "group-request") {
       const inventory = await getDesertInventory(journey.slug);
       const result = await submitPublicRequest({ requestType: "trip", productId: inventory.tripId ?? undefined, subjectSlug: journey.slug, subjectTitle: journey.title,
         fullName: input.fullName, email: input.email, phone: input.phone, guestCount: input.selection.travelers,

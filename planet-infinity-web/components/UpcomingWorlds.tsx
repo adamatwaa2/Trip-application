@@ -53,7 +53,7 @@ export function UpcomingWorldGrid({worlds,title="Next on the horizon",id}:{world
  return <section id={id} className={styles.list} aria-label="Upcoming experiences"><div className={styles.wrap}>
   <header className={styles.listHead}><div><p className={styles.eyebrow}>Upcoming · In development</p><h2>{title}</h2></div><p>Explore the next worlds. Bookings are not open yet.</p></header>
   <div className={title === "Upcoming Events" ? styles.eventList : styles.grid}>{worlds.map(world=><Link className={title === "Upcoming Events" ? styles.eventRow : styles.card} data-world={world.slug} style={worldStyle(world)} href={upcomingHref(world)} key={world.slug}>
-   <WorldArtwork world={world}/><div className={styles.cardBody}><p className={styles.cardWindow}>{world.window}{world.window!=="Dates to be announced"?" · Planned":null}</p><h3>{world.title}</h3><p>{world.subtitle}</p><span className={styles.channels}>{world.channels.map(c=>c==="trips"?"Trip":c==="events"?"Event":"Theme").join(" · ")}</span><strong>Explore the concept <span aria-hidden="true">→</span></strong></div>
+   <WorldArtwork world={world}/><div className={styles.cardBody}><p className={styles.cardWindow}>{world.window}{world.window!=="Dates to be announced"?" · Planned":null}</p><h3>{world.title}</h3><p>{world.subtitle}</p><span className={styles.channels}>{world.channels.map(c=>c==="trips"?"Trip":c==="events"?"Event":"Theme").join(" · ")}</span><strong>{world.slug === "dune-siwa" ? "Starting from EGP 3,400 / person" : "Explore the concept"}<span aria-hidden="true">→</span></strong></div>
   </Link>)}</div>
  </div></section>;
 }
