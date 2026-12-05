@@ -12,6 +12,7 @@ import type { Trip } from "@/content/trips";
 export function WhiteDesertOverview({ trips }: { trips: Trip[] }) {
   const twoDay = trips.find(trip => trip.slug === "white-desert-2-days");
   const threeDay = trips.find(trip => trip.slug === "white-desert-3-days");
+  const newYear = trips.find(trip => trip.slug === "white-desert-new-year-2026");
   const hero = threeDay ?? twoDay;
   if (!hero) return null;
   const gallery = (hero.media.gallery ?? []).filter((image, index, images) => images.findIndex(candidate => candidate.src === image.src) === index);
@@ -47,13 +48,15 @@ export function WhiteDesertOverview({ trips }: { trips: Trip[] }) {
               {gallery.length ? <section className="pi-trip-block pi-trip-block--gallery"><Eyebrow>White Desert photography</Eyebrow><h2>See the desert before you go</h2><GalleryLightbox images={gallery.map(image => ({ src: image.src, alt: image.alt || "White and Black Desert, Egypt" }))} /></section> : null}
               <section className="pi-trip-block">
                 <Eyebrow>Trip options</Eyebrow>
-                <h2>Two simple choices</h2>
+                <h2>Choose your desert trip</h2>
                 <dl className="pi-trip-facts">
                   <div><dt>2 days / 1 night</dt><dd>EGP {twoDay?.priceEgp?.toLocaleString("en-EG") ?? "3,900"} per person</dd></div>
                   <div><dt>3 days / 2 nights</dt><dd>EGP {threeDay?.priceEgp?.toLocaleString("en-EG") ?? "6,500"} per person</dd></div>
+                  {newYear ? <div><dt>New Year’s Eve · {newYear.departureDate ?? "31 December 2026"} · 3 days / 2 nights</dt><dd>EGP {newYear.priceEgp?.toLocaleString("en-EG") ?? "8,400"} Early Bird per person</dd></div> : null}
                   <div><dt>Cairo transport</dt><dd>Round-trip transport included</dd></div>
                 </dl>
-                <p>Both trips include round-trip transportation from Cairo. The displayed price is the full per-person package price.</p>
+                <p>All group trips include round-trip transportation from Cairo. The displayed price is the full per-person package price.</p>
+                {newYear ? <p className="pi-white-desert-special-note"><strong>New Year’s special:</strong> celebrate under the stars, with Djara Cave included for the 31 December departure only.</p> : null}
               </section>
             </div>
             <aside className="pi-trip-aside">

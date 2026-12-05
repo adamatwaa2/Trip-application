@@ -13,16 +13,18 @@ export const dynamic = "force-dynamic";
 const choices = [
   { slug: "white-desert-3-days", date: "17 December 2026", duration: "3 days / 2 nights" },
   { slug: "white-desert-2-days", date: "18 December 2026", duration: "2 days / 1 night" },
+  { slug: "white-desert-new-year-2026", date: "31 December 2026", duration: "3 days / 2 nights", special: true },
 ] as const;
 
-function DepartureChoice({ trip, date, duration }: { trip: Trip; date: string; duration: string }) {
+function DepartureChoice({ trip, date, duration, special = false }: { trip: Trip; date: string; duration: string; special?: boolean }) {
   return (
     <article className="pi-card pi-card--booking-choice">
-      <p className="pi-card__meta">White &amp; Black Desert</p>
+      <p className="pi-card__meta">{special ? "New Year’s special · group trip" : "White &amp; Black Desert"}</p>
       <h2 className="pi-card__title">{trip.departureDate ?? date}</h2>
       <p>{trip.duration ?? duration}</p>
+      {special ? <p>New Year’s Eve stargazing, with Djara Cave included for this departure only.</p> : null}
       <div className="pi-card__foot">
-        <Price egp={trip.priceEgp} currency={trip.currency} unit={trip.priceUnit ?? "per person"} />
+        <Price egp={trip.priceEgp} currency={trip.currency} unit={special ? "per person · Early Bird" : trip.priceUnit ?? "per person"} />
       </div>
       <ButtonLink href={`/trips/${trip.slug}/book`}>Book this date</ButtonLink>
     </article>
@@ -46,7 +48,7 @@ export default async function WhiteDesertBookingPage() {
         <h1 className="pi-flow__heading">Choose your departure</h1>
         <p>Pick a date to see its duration and continue to the booking form.</p>
         <div className="pi-desert-cards">
-          {available.map(({ choice, trip }) => <DepartureChoice key={trip.id} trip={trip} date={choice.date} duration={choice.duration} />)}
+          {available.map(({ choice, trip }) => <DepartureChoice key={trip.id} trip={trip} date={choice.date} duration={choice.duration} special={"special" in choice && choice.special} />)}
         </div>
         <section className="pi-trip-block" aria-label="White Desert program downloads">
           <h2>Download the program</h2>

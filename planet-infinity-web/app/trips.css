@@ -45,6 +45,12 @@
   color: var(--pi-ember);
   white-space: nowrap;
 }
+.pi-white-desert-special-note {
+  margin-top: 20px;
+  padding: 16px 18px;
+  border-inline-start: 3px solid var(--pi-ember);
+  background: color-mix(in srgb, var(--pi-ember) 7%, white);
+}
 .pi-tripcard--dune {
   overflow: hidden;
   border: 1px solid #65513b;
