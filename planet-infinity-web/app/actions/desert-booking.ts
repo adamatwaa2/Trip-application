@@ -4,7 +4,7 @@ import { priceDesertBooking, validateDesertSelection, type DesertSelection } fro
 import { getDesertInventory } from "@/lib/desert-inventory";
 import { createServiceClient, isSupabaseServiceConfigured } from "@/lib/supabase/service";
 import { submitPublicRequest } from "./requests";
-import { isValidWeeklyDepartureDate } from "@/lib/weekly-departures";
+import { isValidConfiguredDepartureChoice, isValidWeeklyDepartureDate } from "@/lib/weekly-departures";
 
 const PAYMENT_PROOF_BUCKET = "payment-proofs";
 const PAYMENT_PROOF_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
@@ -53,14 +53,20 @@ export async function submitDesertBooking(input: DesertBookingInput, inquiry: bo
       || typeof input.notes !== "string" || input.notes.length > 2000) return { ok: false as const, error: "Enter your contact details and accept the policies." };
     const invalid = validateDesertSelection(input.selection); if (invalid) return { ok: false as const, error: invalid };
     const siwaGroupRequest = input.selection.slug === "siwa-oasis" && input.selection.mode === "group" && !input.selection.departureId;
-    if (input.selection.slug === "siwa-oasis" && (input.selection.mode === "private" || siwaGroupRequest)) {
-      const inventory = await getDesertInventory("siwa-oasis");
+    if (input.selection.mode === "private" || siwaGroupRequest) {
+      const inventory = await getDesertInventory(input.selection.slug);
+      const dateChoices = inventory.departureChoices.filter(choice => choice.tripSlug === input.selection.slug);
+      if (dateChoices.length && !isValidConfiguredDepartureChoice(input.selection.requestedDate, input.selection.dateChoiceId ?? "", dateChoices)) {
+        return { ok: false as const, error: "Choose an upcoming departure from the dates currently listed on the booking page." };
+      }
+      if (input.selection.slug === "siwa-oasis" && !dateChoices.length) {
       const storedWeeklyDay = inventory.weeklyDepartureDay;
       const weeklyDay = storedWeeklyDay ?? journey.weeklyDepartureDay ?? "thursday";
       const weeklyStart = inventory.weeklyDepartureStartDate ?? journey.weeklyDepartureStartDate;
       if (weeklyDay === "none") return { ok: false as const, error: "No Siwa departure dates are currently open. Please contact us or check back later." };
       if (!isValidWeeklyDepartureDate(input.selection.requestedDate, weeklyDay, new Date(), weeklyStart)) {
         return { ok: false as const, error: `Choose a future ${weeklyDay} date for the Siwa request.` };
+      }
       }
     }
     if (!journey.tiers.some(t => t.id === input.selection.tier)) return { ok: false as const, error: "Choose an accommodation option for this journey." };

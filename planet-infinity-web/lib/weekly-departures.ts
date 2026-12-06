@@ -12,6 +12,28 @@ export function cairoToday(now = new Date()) {
   return `${value.year}-${value.month}-${value.day}`;
 }
 
+export function cairoDateFromTimestamp(value: string): string | null {
+  const timestamp = Date.parse(value);
+  if (!Number.isFinite(timestamp)) return null;
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit",
+  }).formatToParts(new Date(timestamp));
+  const fields = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  return fields.year && fields.month && fields.day ? `${fields.year}-${fields.month}-${fields.day}` : null;
+}
+
+export function isValidConfiguredDepartureChoice(
+  value: string,
+  choiceId: string,
+  choices: readonly { id: string; scheduledAt?: string; soldOut?: boolean }[],
+  now = Date.now(),
+) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || !choiceId) return false;
+  const choice = choices.find(item => item.id === choiceId && item.soldOut !== true);
+  const timestamp = choice?.scheduledAt ? Date.parse(choice.scheduledAt) : Number.NaN;
+  return Number.isFinite(timestamp) && timestamp > now && cairoDateFromTimestamp(choice!.scheduledAt!) === value;
+}
+
 export function nextWeeklyDepartureDates(day: WeeklyDepartureDay, count = 8, now = new Date(), notBefore?: string | null): string[] {
   if (day === "none" || !Number.isInteger(count) || count < 1 || count > 52) return [];
   const today = cairoToday(now);

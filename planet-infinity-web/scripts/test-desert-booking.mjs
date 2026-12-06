@@ -5,9 +5,15 @@ import ts from 'typescript';
 import { priceDesertBooking, validateDesertSelection } from '../lib/desert-pricing.ts';
 import { DESERT_JOURNEYS, DESERT_CARD_JOURNEYS, WHITE_DESERT_JOURNEY } from '../content/desert-journeys.ts';
 import { paymobChargeBreakdown } from '../lib/paymob/fee.ts';
-import { nextWeeklyDepartureDates, isValidWeeklyDepartureDate } from '../lib/weekly-departures.ts';
+import { cairoDateFromTimestamp, nextWeeklyDepartureDates, isValidConfiguredDepartureChoice, isValidWeeklyDepartureDate } from '../lib/weekly-departures.ts';
 
 const now = Date.parse('2026-11-28T12:00:00Z');
+const configuredDates = [{id:'thursday-1',scheduledAt:'2026-12-10T02:00:00+02:00'},{id:'closed',scheduledAt:'2026-12-17T02:00:00+02:00',soldOut:true}];
+assert.equal(cairoDateFromTimestamp(configuredDates[0].scheduledAt),'2026-12-10');
+assert.equal(isValidConfiguredDepartureChoice('2026-12-10','thursday-1',configuredDates,now),true);
+assert.equal(isValidConfiguredDepartureChoice('2026-12-10','closed',configuredDates,now),false);
+assert.equal(isValidConfiguredDepartureChoice('2026-12-11','thursday-1',configuredDates,now),false);
+assert.equal(isValidConfiguredDepartureChoice('2026-12-18','missing',configuredDates,now),false);
 assert.deepEqual(paymobChargeBreakdown(300000), { basePiasters: 300000, feePiasters: 7500, totalPiasters: 307500 });
 assert.deepEqual(paymobChargeBreakdown(1), { basePiasters: 1, feePiasters: 0, totalPiasters: 1 });
 assert.deepEqual(paymobChargeBreakdown(20), { basePiasters: 20, feePiasters: 1, totalPiasters: 21 });

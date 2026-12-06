@@ -39,7 +39,7 @@ export default async function TripBookingPage({ params, searchParams }: Params &
   const journey = findDesertJourney(slug);
   if (journey) {
     const [inventory, search] = await Promise.all([getDesertInventory(slug), searchParams]);
-    return <Section tone="white"><Container><Breadcrumbs trail={[{ label: "Travel", href: "/trips" }, { label: journey.title, href: `/trips/${slug}` }, { label: "Your journey" }]} /><h1 className="pi-flow__heading">{journey.title}</h1><DesertBookingFlow journey={journey} offers={inventory.offers} serviceAvailable={!inventory.unavailable} inquiryOnly={search.inquiry === "1"} initialProgram={search.program} weeklyDepartureDay={inventory.weeklyDepartureDay ?? journey.weeklyDepartureDay} weeklyDepartureStartDate={inventory.weeklyDepartureStartDate ?? journey.weeklyDepartureStartDate} /></Container></Section>;
+    return <Section tone="white"><Container><Breadcrumbs trail={[{ label: "Travel", href: "/trips" }, { label: journey.title, href: `/trips/${slug}` }, { label: "Your journey" }]} /><h1 className="pi-flow__heading">{journey.title}</h1><DesertBookingFlow journey={journey} offers={inventory.offers} departureChoices={inventory.departureChoices} serviceAvailable={!inventory.unavailable} inquiryOnly={search.inquiry === "1"} initialProgram={search.program} weeklyDepartureDay={inventory.weeklyDepartureDay ?? journey.weeklyDepartureDay} weeklyDepartureStartDate={inventory.weeklyDepartureStartDate ?? journey.weeklyDepartureStartDate} /></Container></Section>;
   }
   const trip = await getTripBySlug(slug);
   if (!trip && slug === "pirates-red-sea") {
