@@ -1,5 +1,6 @@
 export type DesertJourney = {
   slug: string; title: string; destination: string; duration: string; summary: string;
+  startingPrice?: number;
   hero: string; gallery: string[]; tiers: { id: string; label: string; startingEgp?: number; property?: string }[];
   days: { title: string; body: string }[]; included: string[]; excluded: string[];
   variants?: { slug: string; title: string; duration: string; startingEgp: number; earlyBirdEgp?: number; summary: string }[];
@@ -9,7 +10,7 @@ export type DesertJourney = {
 const photos = "/media/dune/destinations/";
 export const DESERT_JOURNEYS: DesertJourney[] = [
   {
-    slug: "dune-siwa", title: "DUNE — White Desert × Siwa", destination: "Western Desert, Egypt", duration: "6 days / 5 nights",
+    slug: "dune-siwa", title: "DUNE — White Desert × Siwa", destination: "Western Desert, Egypt", duration: "6 days / 5 nights", startingPrice: 13400,
     summary: "White chalk, black hills and an oasis chapter. Two themed nights, each with its own rhythm.",
     hero: photos + "white-desert.webp", gallery: ["white-desert", "black-desert", "siwa-oasis", "siwa-shali"],
     tiers: [{ id: "seliyaa-huts", label: "Seliyaa Huts", startingEgp: 13400 }, { id: "seliyaa-standard", label: "Seliyaa Standard", startingEgp: 13500 }, { id: "seliyaa-deluxe", label: "Seliyaa Deluxe", startingEgp: 14700 }, { id: "taghaghien-standard", label: "Taghaghien Standard", startingEgp: 15900 }, { id: "taghaghien-lake", label: "Taghaghien Lake View", startingEgp: 17000 }, { id: "taghaghien-suite", label: "Taghaghien Suite", startingEgp: 18400 }],

@@ -15,6 +15,7 @@ import { Section } from "@/components/Section";
 import { CTA } from "@/content/cta";
 import { getCrossListedTrips, getListedEvents } from "@/content/source";
 import { getSiteCopy } from "@/lib/site-copy";
+import { WhiteDesertCombinedCard } from "@/components/WhiteDesertCombinedCard";
 
 export function generateMetadata() { return getPageSeoMetadata("/events", "Events", "Beach sessions, movie nights and full-moon parties from Planet Infinity Entertainment."); }
 
@@ -51,7 +52,8 @@ export default async function EventsPage() {
 
           {hasItems ? (
             <Grid columns={3}>
-              {sharedTrips.map((trip) => (
+              <WhiteDesertCombinedCard trips={sharedTrips} />
+              {sharedTrips.filter(trip => !trip.slug.startsWith("white-desert-")).map((trip) => (
                 <TripCard key={`trip-${trip.id}`} trip={trip} />
               ))}
               {upcoming.map((event) => (

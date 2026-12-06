@@ -8,12 +8,13 @@ import {AssembleExperience} from "./AssembleExperience";
 import {DuneExperience} from "./DuneWorldExperience";
 import {ArenaExperience} from "./ArenaExperience";
 import {PiratesExperience} from "./PiratesExperience";
+import { getTripBySlug } from "@/content/source";
+import { findDesertJourney } from "@/content/desert-journeys";
 
 function worldStyle(world:UpcomingWorld): CSSProperties {
  return {"--world-accent":world.accent,"--world-surface":world.surface,"--world-ink":world.ink} as CSSProperties;
 }
 function WorldArtwork({world}:{world:UpcomingWorld}) {
- if(world.slug==="dune-siwa")return <div className={styles.art} aria-hidden="true"><img className={styles.worldCover} src="/media/dune/destinations/white-desert-night.webp" alt=""/><span className={styles.artWord}>DUNE</span></div>;
  if(world.slug==="pirates-red-sea")return <div className={`${styles.art} ${styles.piratesPreview}`} aria-hidden="true"><img src="/media/pirates/pirates-original-parchment-logo.webp" alt="" width={738} height={150}/><span>A boat. A crew. A story worth chasing.</span></div>;
  return <div className={styles.art} data-motif={world.motif} aria-hidden="true">
   {world.hero?<img className={styles.worldCover} src={world.hero} alt=""/>:null}
@@ -48,12 +49,14 @@ function WorldArtwork({world}:{world:UpcomingWorld}) {
   </svg><span className={styles.artWord}>{world.title}</span>
  </div>;
 }
-export function UpcomingWorldGrid({worlds,title="Next on the horizon",id}:{worlds:UpcomingWorld[];title?:string;id?:string}) {
+export async function UpcomingWorldGrid({worlds,title="Next on the horizon",id}:{worlds:UpcomingWorld[];title?:string;id?:string}) {
  if(!worlds.length)return null;
+ const duneTrip = worlds.some(world => world.slug === "dune-siwa") ? await getTripBySlug("dune-siwa") : undefined;
+ const dunePrice = duneTrip?.priceEgp ?? findDesertJourney("dune-siwa")?.startingPrice ?? 13400;
  return <section id={id} className={styles.list} aria-label="Upcoming experiences"><div className={styles.wrap}>
   <header className={styles.listHead}><div><p className={styles.eyebrow}>Upcoming · In development</p><h2>{title}</h2></div><p>Explore the next worlds. Bookings are not open yet.</p></header>
   <div className={title === "Upcoming Events" ? styles.eventList : styles.grid}>{worlds.map(world=><Link className={title === "Upcoming Events" ? styles.eventRow : styles.card} data-world={world.slug} style={worldStyle(world)} href={upcomingHref(world)} key={world.slug}>
-   <WorldArtwork world={world}/><div className={styles.cardBody}><p className={styles.cardWindow}>{world.window}{world.window!=="Dates to be announced"?" · Planned":null}</p><h3>{world.title}</h3><p>{world.subtitle}</p><span className={styles.channels}>{world.channels.map(c=>c==="trips"?"Trip":c==="events"?"Event":"Theme").join(" · ")}</span><strong>Explore the concept <span aria-hidden="true">→</span></strong></div>
+   <WorldArtwork world={world}/><div className={styles.cardBody}><p className={styles.cardWindow}>{world.window}{world.window!=="Dates to be announced"?" · Planned":null}</p><h3>{world.title}</h3><p>{world.subtitle}</p><span className={styles.channels}>{world.channels.map(c=>c==="trips"?"Trip":c==="events"?"Event":"Theme").join(" · ")}</span><strong>{world.slug === "dune-siwa" ? `Starting from EGP ${dunePrice.toLocaleString("en-EG")} / person` : "Explore the concept"}<span aria-hidden="true">→</span></strong></div>
   </Link>)}</div>
  </div></section>;
 }

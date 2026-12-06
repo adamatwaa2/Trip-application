@@ -18,14 +18,18 @@ export default async function ExplorePage() {
   ]);
   const tripCount = tripsAreDemo ? 0 : trips.length;
   const eventCount = eventsAreDemo ? 0 : events.length;
-  const exploreTrips = tripsAreDemo ? [] : trips.map((trip) => ({
-    slug: trip.slug,
-    title: trip.title,
-    kicker: trip.destination,
-    href: `/trips/${trip.slug}`,
-    background: trip.media.hero,
-    theme: trip.media.visualTheme,
-  }));
+  const whiteDesertTrips = trips.filter(trip => trip.slug.startsWith("white-desert-"));
+  const exploreTrips = tripsAreDemo ? [] : [
+    ...trips.filter(trip => !trip.slug.startsWith("white-desert-")).map((trip) => ({
+      slug: trip.slug,
+      title: trip.title,
+      kicker: trip.destination,
+      href: `/trips/${trip.slug}`,
+      background: trip.media.hero,
+      theme: trip.media.visualTheme,
+    })),
+    ...(whiteDesertTrips.length ? [{ slug: "white-desert", title: "White & Black Desert", kicker: "2 days EGP 3,900 · 3 days EGP 6,500", href: "/trips/white-desert", background: whiteDesertTrips[0].media.hero, theme: whiteDesertTrips[0].media.visualTheme }] : []),
+  ];
   const exploreEvents = eventsAreDemo ? [] : events.map((event) => ({
     slug: event.slug,
     title: event.title,

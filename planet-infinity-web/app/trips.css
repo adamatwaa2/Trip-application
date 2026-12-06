@@ -31,6 +31,88 @@
 .pi-card__flags {
   margin: 0;
 }
+.pi-white-desert-prices p {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 14px;
+  margin: 0;
+  padding: 8px 0;
+  border-top: 1px solid var(--pi-line);
+  font-size: var(--pi-ui-small);
+}
+.pi-white-desert-prices strong {
+  color: var(--pi-ember);
+  white-space: nowrap;
+}
+.pi-white-desert-special-note {
+  margin-top: 20px;
+  padding: 16px 18px;
+  border-inline-start: 3px solid var(--pi-ember);
+  background: color-mix(in srgb, var(--pi-ember) 7%, white);
+}
+.pi-white-desert-booking-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: var(--pi-s3);
+  margin-block: var(--pi-s4) var(--pi-s5);
+}
+.pi-white-desert-booking-choice {
+  display: flex;
+  min-width: 0;
+  min-height: 280px;
+  flex-direction: column;
+  gap: var(--pi-s2);
+  padding: var(--pi-s3);
+  border: 1px solid var(--pi-line);
+  border-radius: var(--pi-r-card);
+  background: #fff;
+  color: var(--pi-ink);
+  box-shadow: 0 12px 32px rgba(15, 30, 40, .07);
+}
+.pi-white-desert-booking-choice--special {
+  border-color: color-mix(in srgb, var(--pi-gold) 72%, var(--pi-line));
+  box-shadow: inset 0 4px 0 var(--pi-gold), 0 12px 32px rgba(15, 30, 40, .08);
+}
+.pi-white-desert-booking-choice .pi-card__meta { color: var(--pi-ember); }
+.pi-white-desert-booking-choice h2 { margin: 0; font-size: var(--pi-h3); line-height: 1.2; }
+.pi-white-desert-booking-choice > p:not(.pi-card__meta) { margin: 0; color: var(--pi-soft); line-height: 1.55; }
+.pi-white-desert-booking-choice .pi-card__foot { margin-top: auto; padding-top: var(--pi-s2); border-top: 1px solid var(--pi-line); }
+.pi-white-desert-booking-choice > .pi-btn { width: 100%; justify-content: center; }
+.pi-white-desert-booking-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pi-s4);
+  margin-block: var(--pi-s3) var(--pi-s4);
+  padding: var(--pi-s3);
+  border: 1px solid color-mix(in srgb, var(--pi-gold) 72%, var(--pi-line));
+  border-radius: var(--pi-r-card);
+  background: #fffdf6;
+}
+.pi-white-desert-booking-summary h2 { margin: 4px 0 10px; font-size: var(--pi-h3); }
+.pi-white-desert-booking-summary p:not(.pi-card__meta) { margin: 4px 0 0; color: var(--pi-soft); line-height: 1.5; }
+.pi-white-desert-booking-summary .pi-price { flex: 0 0 auto; color: var(--pi-ink); }
+@media (max-width: 900px) {
+  .pi-white-desert-booking-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .pi-white-desert-booking-choices { grid-template-columns: 1fr; }
+  .pi-white-desert-booking-summary { align-items: flex-start; flex-direction: column; gap: var(--pi-s2); }
+}
+.pi-tripcard--dune {
+  overflow: hidden;
+  border: 1px solid #65513b;
+  background: linear-gradient(145deg, #292219, #191713 70%);
+  color: #f0e3cb;
+  box-shadow: inset 0 3px 0 #d7a273;
+}
+.pi-tripcard--dune .pi-card__body { background: linear-gradient(145deg, #292219, #191713); color: #f0e3cb; }
+.pi-tripcard--dune .pi-card__meta { color: #d7a273; }
+.pi-tripcard--dune .pi-card__title { color: #f4e6cf; }
+.pi-tripcard--dune .pi-card__summary { color: #c8b79e; }
+.pi-tripcard--dune .pi-card__foot { border-color: #65513b; color: #e7c49b; }
 
 /* ---------- listing hero ---------- */
 .pi-listing-hero {

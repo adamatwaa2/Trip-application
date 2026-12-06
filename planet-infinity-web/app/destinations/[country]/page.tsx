@@ -10,6 +10,10 @@ import { DestinationPhoto, LandOnlyNote, ProgramCard } from "@/components/Travel
 import { DESTINATIONS, TRAVEL_PROGRAMS, findDestination } from "@/content/travel-catalog";
 import { GeorgiaPrograms } from "@/components/GeorgiaPrograms";
 import { DesertJourneyCards } from "@/components/DesertJourneyPage";
+import { WhiteDesertCombinedCard } from "@/components/WhiteDesertCombinedCard";
+import { getListedTrips } from "@/content/source";
+
+export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ country: string }> };
 
@@ -32,6 +36,7 @@ export default async function DestinationPage({ params }: Props) {
   if (!destination) notFound();
 
   const programs = TRAVEL_PROGRAMS.filter((program) => program.destination === destination.slug);
+  const whiteDesertTrips = destination.slug === "egypt" ? (await getListedTrips()).trips : [];
 
   return (
     <div className={`pi-country-page pi-country-${destination.slug}`}>
@@ -69,6 +74,7 @@ export default async function DestinationPage({ params }: Props) {
           {destination.slug === "morocco" ? <MoroccoCollectionNote/> : null}
           {destination.slug === "egypt" ? <DesertJourneyCards /> : null}
           <div className="pi-program-grid">
+            {destination.slug === "egypt" ? <WhiteDesertCombinedCard trips={whiteDesertTrips} /> : null}
             {programs.filter(program => destination.slug !== "egypt" || !["siwa", "white-black-desert"].includes(program.slug)).map((program) => <ProgramCard key={program.slug} program={program} destination={destination} />)}
           </div>
           {programs.some((program) => program.status === "enquiry") ? <LandOnlyNote /> : null}

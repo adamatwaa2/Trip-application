@@ -21,7 +21,8 @@ import { getTripBySlug } from "@/content/source";
 import { getSiteCopy } from "@/lib/site-copy";
 import { findDesertJourney } from "@/content/desert-journeys";
 import { DesertJourneyPage } from "@/components/DesertJourneyPage";
-import { getDesertInventory } from "@/lib/desert-inventory";
+import { WhiteDesertOverview } from "@/components/WhiteDesertOverview";
+import { DuneExperience } from "@/components/DuneWorldExperience";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -35,20 +36,9 @@ const getTripPageData = cache(async (slug: string) => {
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
+  if (slug === "white-desert") return { title: "White & Black Desert", description: "Choose a 2-day or 3-day White and Black Desert journey, or join the New Year’s Eve special with Djara Cave.", alternates: { canonical: "/trips/white-desert" } };
   const journey = findDesertJourney(slug);
-  if (journey) {
-    const inventory = await getDesertInventory(slug);
-    const usesOldDuneNightImage = slug === "dune-siwa" && inventory.media?.hero?.endsWith("white-desert-night.webp");
-    const hero = usesOldDuneNightImage ? journey.hero : inventory.media?.hero ?? journey.hero;
-    const heroAlt = usesOldDuneNightImage ? "White Desert, Egypt" : inventory.media?.heroAlt ?? journey.destination;
-    return {
-    title: journey.title,
-    description: journey.summary,
-    alternates: { canonical: `/trips/${slug}` },
-    openGraph: { title: `${journey.title} · Planet Infinity`, description: journey.summary, url: `/trips/${slug}`, images: [{ url: hero, width: 1200, height: 800, alt: heroAlt }] },
-    twitter: { card: "summary_large_image", title: `${journey.title} · Planet Infinity`, description: journey.summary, images: [hero] },
-  };
-  }
+  if (journey) return { title: journey.title, description: journey.summary, alternates: { canonical: `/trips/${slug}` } };
   if (slug === "school-hunt-dahab") return { title: "Seniors Hunt · Schools & Youth Crew", description: "Bring your school to a proposed Dahab championship, or join the youth crew and create experiences with your classmates.", alternates: { canonical: "/trips/school-hunt-dahab" } };
   const { trip, archived } = await getTripPageData(slug);
   if (archived) return { title: archived.title, description: archived.summary, alternates: { canonical: `/trips/${slug}` } };
@@ -77,12 +67,16 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function TripPage({ params }: Params) {
   const { slug } = await params;
+  if (slug === "white-desert") {
+    const departures = await Promise.all([getTripBySlug("white-desert-3-days"), getTripBySlug("white-desert-2-days"), getTripBySlug("white-desert-new-year-2026")]);
+    const trips = departures.filter((trip): trip is NonNullable<typeof trip> => Boolean(trip));
+    if (!trips.length) notFound();
+    return <WhiteDesertOverview trips={trips} />;
+  }
   const journey = findDesertJourney(slug);
-  // DUNE has its own legacy editorial experience. Keep /trips/dune-siwa on
-  // that page instead of letting the general desert journey renderer take it.
-  if (slug === "dune-siwa") {
+  if (journey?.slug === "dune-siwa") {
     const world = await getUpcomingWorld("dune-siwa", "trip");
-    if (world) return <UpcomingExperiencePage world={world} />;
+    if (world) return <DuneExperience world={world} />;
   }
   if (journey) return <DesertJourneyPage journey={journey} />;
   const [{ trip, archived }, copy] = await Promise.all([getTripPageData(slug), getSiteCopy()]);
@@ -106,6 +100,7 @@ export default async function TripPage({ params }: Params) {
   const facts = [
     ["Destination", trip.destination],
     ["Duration", trip.duration],
+    ...(trip.slug.startsWith("white-desert-") ? [["Departure date", trip.departureDate], ["Return date", trip.returnDate]] as const : []),
     ["Meeting point", trip.meetingPoint],
     ["Departure", trip.departureTime],
     ["Return", trip.returnTime],

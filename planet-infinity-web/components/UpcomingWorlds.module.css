@@ -20,8 +20,17 @@
 .cardBody>p:not(.cardWindow){font:400 14px/1.7 var(--font-jakarta),sans-serif;margin:0}
 .channels{display:block;font:600 11px/1.7 var(--font-jakarta),sans-serif;margin-top:18px;color:#52636d}
 .cardBody strong{display:flex;justify-content:space-between;gap:12px;font:700 13px/1.6 var(--font-jakarta),sans-serif;margin-top:22px;padding-top:16px;border-top:1px solid var(--pi-line,#dce6ec)}
-.tripCard{height:100%;display:grid;grid-template-rows:auto 1fr;position:relative}.tripCard .art{aspect-ratio:16/10}.tripCard .cardBody{display:flex;flex-direction:column;padding:20px}.tripCard .cardBody h3{font-size:24px}.tripCard .cardBody>p:not(.cardWindow){font-size:13px}.cardOverlay{position:absolute;inset:0;z-index:1;border-radius:20px}.cardOverlay:focus-visible{outline:3px solid var(--pi-ember,#dc5e15);outline-offset:5px}.cardActions{position:relative;z-index:2;display:grid;gap:8px;margin-top:auto;padding-top:14px}.cardActions a{color:var(--pi-ink,#0f1e28);font:700 12px/1.6 var(--font-jakarta),sans-serif;text-underline-offset:3px}.cardActions a:first-child{display:flex;justify-content:space-between;border-top:1px solid var(--pi-line,#dce6ec);padding-top:12px;margin-top:4px}
-.duneCard .worldCover{opacity:1}.duneCard .art svg{opacity:.35}.duneCard .cardBody{background:#30271c;color:#fff5e4}.duneCard .cardWindow{color:#ed9b48}.duneCard .cardBody>p:not(.cardWindow){color:#e7dac5}.duneCard .dunePrice{display:grid;gap:2px;margin:14px 0 0;padding:12px 14px;border:1px solid rgba(239,184,111,.32);border-radius:12px;background:rgba(220,94,21,.12);color:#fff5e4}.duneCard .dunePrice span:first-child{font:600 10px/1.4 var(--font-jakarta),sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#dfb985}.duneCard .dunePrice span:last-child{font:700 23px/1.1 var(--font-clash),sans-serif}.duneCard .cardActions a{color:#fff5e4}.duneCard .cardActions a:first-child{border-color:rgba(239,184,111,.25)}
+.card[data-world="dune-siwa"]{background:linear-gradient(145deg,#292219,#191713 70%);border-color:#65513b;color:#f0e3cb!important;box-shadow:inset 0 3px 0 #d7a273}
+.card[data-world="dune-siwa"]:hover{border-color:#d7a273;box-shadow:inset 0 3px 0 #d7a273,0 12px 30px #19171330}
+.card[data-world="dune-siwa"] .art{background:#201a14;color:#e7c49b}
+.card[data-world="dune-siwa"] .worldCover{opacity:.48;filter:saturate(.72)}
+.card[data-world="dune-siwa"] .art::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#191713d9,transparent 72%);pointer-events:none}
+.card[data-world="dune-siwa"] .artWord{font-family:var(--font-clash),sans-serif;letter-spacing:.13em;text-transform:uppercase;color:#f4e6cf;text-shadow:0 2px 16px #17130f}
+.card[data-world="dune-siwa"] .cardWindow{color:#d7a273}
+.card[data-world="dune-siwa"] .cardBody h3{color:#f0e3cb}
+.card[data-world="dune-siwa"] .cardBody>p:not(.cardWindow){color:#c8b79e}
+.card[data-world="dune-siwa"] .channels{color:#b5a28a}
+.card[data-world="dune-siwa"] .cardBody strong{border-color:#65513b;color:#e7c49b}
 .page{background:var(--pi-ivory,#fdf8f1);color:var(--pi-ink,#0f1e28);overflow-x:clip;font-family:var(--font-jakarta),sans-serif}
 .hero{background:var(--world-surface);color:var(--world-ink);position:relative;isolation:isolate;min-height:610px;display:grid;align-items:center;overflow:hidden}
 .hero>.art{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;z-index:-1}

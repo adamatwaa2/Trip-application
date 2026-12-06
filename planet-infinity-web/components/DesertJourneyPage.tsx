@@ -14,30 +14,32 @@ import { getDesertInventory } from "@/lib/desert-inventory";
 import { nextWeeklyDepartureDates, weeklyDepartureLabel, type WeeklyDepartureDay } from "@/lib/weekly-departures";
 import "@/app/desert-journeys.css";
 
-export async function DesertJourneyCards() {
-  const inventories = await Promise.all(DESERT_CARD_JOURNEYS.map(journey => getDesertInventory(journey.slug)));
-  const duneIndex = DESERT_CARD_JOURNEYS.findIndex(journey => journey.slug === "dune-siwa");
-  const dune = DESERT_CARD_JOURNEYS[duneIndex];
-  const duneInventory = inventories[duneIndex];
-  const storedDuneHero = duneInventory.media?.hero;
+export async function DesertJourneyCards({ excludeSlugs = [] }: { excludeSlugs?: string[] } = {}) {
+  const cardJourneys = DESERT_CARD_JOURNEYS.filter(journey => !excludeSlugs.includes(journey.slug));
+  const inventories = await Promise.all(cardJourneys.map(journey => getDesertInventory(journey.slug)));
+  const duneIndex = cardJourneys.findIndex(journey => journey.slug === "dune-siwa");
+  const dune = duneIndex >= 0 ? cardJourneys[duneIndex] : undefined;
+  const duneInventory = duneIndex >= 0 ? inventories[duneIndex] : undefined;
+  const storedDuneHero = duneInventory?.media?.hero;
   const duneHero = storedDuneHero ?? "/media/dune/destinations/white-desert-night.webp";
   const approvedDuneRates = (duneInventory?.offers ?? []).flatMap(offer => offer.rates.map(rate => rate.perPerson / 100)).filter(rate => Number.isFinite(rate) && rate > 0);
   const duneStartingPrice = approvedDuneRates.length ? Math.min(...approvedDuneRates) : undefined;
-  const siwa = DESERT_CARD_JOURNEYS.find(journey => journey.slug === "siwa-oasis");
-  const siwaInventory = inventories[DESERT_CARD_JOURNEYS.findIndex(journey => journey.slug === "siwa-oasis")];
+  const siwaIndex = cardJourneys.findIndex(journey => journey.slug === "siwa-oasis");
+  const siwa = siwaIndex >= 0 ? cardJourneys[siwaIndex] : undefined;
+  const siwaInventory = siwaIndex >= 0 ? inventories[siwaIndex] : undefined;
   const minimumSiwaRate = (propertyPrefix: string) => {
     const rates = (siwaInventory?.offers ?? []).flatMap(offer => offer.rates.filter(rate => rate.tier.startsWith(propertyPrefix)).map(rate => rate.perPerson / 100)).filter(rate => Number.isFinite(rate) && rate > 0);
     return rates.length ? Math.min(...rates) : undefined;
   };
   const siwaRates = { seliyaa: minimumSiwaRate("seliyaa"), taghaghien: minimumSiwaRate("taghaghien") };
-  const storedSiwaSchedule = siwaInventory.weeklyDepartureDay;
-  const siwaSchedule = storedSiwaSchedule && storedSiwaSchedule !== "none" ? storedSiwaSchedule : siwa?.weeklyDepartureDay ?? "none";
-  const siwaStart = siwaInventory.weeklyDepartureStartDate ?? siwa?.weeklyDepartureStartDate;
+  const storedSiwaSchedule = siwaInventory?.weeklyDepartureDay;
+  const siwaSchedule = storedSiwaSchedule ?? siwa?.weeklyDepartureDay ?? "none";
+  const siwaStart = siwaInventory?.weeklyDepartureStartDate ?? siwa?.weeklyDepartureStartDate;
   const firstDate = nextWeeklyDepartureDates(siwaSchedule, 1, new Date(), siwaStart)[0];
   const firstDateLabel = firstDate ? new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", dateStyle: "medium" }).format(new Date(`${firstDate}T12:00:00+02:00`)) : "";
   return <div className="pi-desert-cards">
     {dune && duneInventory ? <div key={dune.slug} className="pi-tripcard-wrap"><DuneTripCard journey={dune} hero={duneHero ?? dune.hero} heroAlt={duneInventory.media?.heroAlt ?? "White Desert at night, Egypt"} summary={duneInventory.media?.admin?.shortDescription} startingPriceEgp={duneStartingPrice} priceIsConfirmed={duneInventory.offers.length > 0} /></div> : null}
-    {DESERT_CARD_JOURNEYS.map((journey, index) => journey.slug === "dune-siwa" ? null : <div key={journey.slug} className="pi-tripcard-wrap"><TripCard journey={{ ...journey, hero: inventories[index].media?.hero ?? journey.hero }} scheduleLabel={journey.slug === "siwa-oasis" && siwaSchedule !== "none" ? `${weeklyDepartureLabel(siwaSchedule)} · requests from ${firstDateLabel}` : undefined} siwaRates={journey.slug === "siwa-oasis" ? siwaRates : undefined} /></div>)}
+    {cardJourneys.map((journey, index) => journey.slug === "dune-siwa" ? null : <div key={journey.slug} className="pi-tripcard-wrap"><TripCard journey={{ ...journey, hero: inventories[index].media?.hero ?? journey.hero }} scheduleLabel={journey.slug === "siwa-oasis" && siwaSchedule !== "none" ? `${weeklyDepartureLabel(siwaSchedule)} · requests from ${firstDateLabel}` : undefined} siwaRates={journey.slug === "siwa-oasis" ? siwaRates : undefined} /></div>)}
   </div>;
 }
 export async function DesertJourneyPage({ journey }: { journey: DesertJourney }) {
@@ -46,7 +48,7 @@ export async function DesertJourneyPage({ journey }: { journey: DesertJourney })
   const isSiwa = journey.slug === "siwa-oasis";
   const storedWeeklyDepartureDay = inventory.weeklyDepartureDay;
   const weeklyDepartureDay = isSiwa
-    ? storedWeeklyDepartureDay && storedWeeklyDepartureDay !== "none" ? storedWeeklyDepartureDay : journey.weeklyDepartureDay ?? "thursday"
+    ? storedWeeklyDepartureDay ?? journey.weeklyDepartureDay ?? "thursday"
     : storedWeeklyDepartureDay ?? journey.weeklyDepartureDay ?? "none";
   const weeklyDepartureStartDate = inventory.weeklyDepartureStartDate ?? journey.weeklyDepartureStartDate;
   const requestedDates = nextWeeklyDepartureDates(weeklyDepartureDay as WeeklyDepartureDay, 4, new Date(), weeklyDepartureStartDate);
