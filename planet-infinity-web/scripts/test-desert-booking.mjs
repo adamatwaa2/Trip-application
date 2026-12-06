@@ -42,6 +42,11 @@ assert.ok(validateDesertSelection({...selection,travelers:4.5},now));
 assert.ok(validateDesertSelection({...selection,mode:'private',requestedDate:'2026-01-01'},now));
 assert.equal(validateDesertSelection({...selection,mode:'private',requestedDate:'2027-01-01'},now),null);
 const siwa={...selection,slug:'siwa-oasis',tier:'seliyaa-standard',travelers:5,rooms:[{occupancy:2,count:1},{occupancy:3,count:1}],safariTravelers:2};
+const siwaGroupRequest={...siwa,mode:'group',departureId:'',requestedDate:'2026-12-03',travelers:2,rooms:[{occupancy:2,count:1}]};
+assert.equal(validateDesertSelection(siwaGroupRequest,now),null);
+assert.ok(validateDesertSelection({...siwaGroupRequest,requestedDate:'2026-11-27'},now));
+assert.ok(validateDesertSelection({...selection,departureId:'',requestedDate:'2026-12-03'},now));
+assert.throws(()=>priceDesertBooking(siwaGroupRequest,offer,now),/confirmation/);
 assert.equal(priceDesertBooking(siwa,{...offer,capacity:8,rates:[{tier:siwa.tier,occupancy:2,perPerson:790000},{tier:siwa.tier,occupancy:3,perPerson:780000}],safari:150000},now).total,4220000);
 for(let n=1;n<=40;n++) {
   const q=priceDesertBooking({...selection,travelers:n,rooms:[{occupancy:1,count:n}],payment:'deposit'},{...offer,capacity:40,rates:[{tier:'camp',occupancy:1,perPerson:12345}],depositPercent:33},now);

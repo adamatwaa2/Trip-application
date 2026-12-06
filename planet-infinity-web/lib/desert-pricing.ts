@@ -25,8 +25,9 @@ export function validateDesertSelection(s: DesertSelection, now = Date.now()): s
   if (s.cairoTransfer && !["white-desert-2-days", "white-desert-3-days"].includes(s.slug)) return "The Cairo transfer add-on is available only for White Desert programs.";
   if (s.djaraVehicles && (s.slug !== "white-desert-3-days" || s.travelers < 4)) return "Djara requires the 3-day White Desert program and at least 4 travelers.";
   if (typeof s.tier !== "string" || !s.tier || s.tier.length > 80) return "Choose accommodation.";
-  if (s.mode === "group" && (typeof s.departureId !== "string" || !s.departureId || s.departureId.length > 100)) return "Choose a confirmed group departure, or request your own dates.";
-  if (s.mode === "private" && (!/^\d{4}-\d{2}-\d{2}$/.test(s.requestedDate) || !Number.isFinite(Date.parse(s.requestedDate)) || new Date(s.requestedDate).toISOString().slice(0, 10) !== s.requestedDate || s.requestedDate <= cairoToday(new Date(now)))) return "Choose a future preferred date.";
+  const siwaGroupRequest = s.slug === "siwa-oasis" && s.mode === "group" && !s.departureId;
+  if (s.mode === "group" && !siwaGroupRequest && (typeof s.departureId !== "string" || !s.departureId || s.departureId.length > 100)) return "Choose a confirmed group departure, or request your own dates.";
+  if ((s.mode === "private" || siwaGroupRequest) && (!/^\d{4}-\d{2}-\d{2}$/.test(s.requestedDate) || !Number.isFinite(Date.parse(s.requestedDate)) || new Date(s.requestedDate).toISOString().slice(0, 10) !== s.requestedDate || s.requestedDate <= cairoToday(new Date(now)))) return "Choose a future preferred date.";
   return null;
 }
 function money(value: number): number {
