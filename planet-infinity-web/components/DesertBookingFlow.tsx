@@ -4,7 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import { submitDesertBooking } from "@/app/actions/desert-booking";
 import type { DesertJourney } from "@/content/desert-journeys";
 import type { DesertDepartureChoice } from "@/lib/desert-inventory";
-import { priceDesertBooking, validateDesertSelection, type DesertOffer, type DesertSelection, type PriceLine } from "@/lib/desert-pricing";
+import { defaultDesertBookingMode, priceDesertBooking, validateDesertSelection, type DesertOffer, type DesertSelection, type PriceLine } from "@/lib/desert-pricing";
 import { PolicyAcceptance } from "./PolicyAcceptance";
 import { PaymentProofStep, type PaymentProofValue } from "./PaymentProofStep";
 import { Button } from "./Button";
@@ -20,7 +20,7 @@ export function DesertBookingFlow({ journey, offers, departureChoices = [], inqu
     ? weeklyDepartureDay ?? journey.weeklyDepartureDay ?? "thursday"
     : weeklyDepartureDay;
   const hasDefaultOffers = offers.some(o => !o.tripSlug || o.tripSlug === defaultProgram);
-  const [selection, setSelection] = useState<DesertSelection>({ slug: defaultProgram, mode: hasDefaultOffers && !inquiryOnly ? "group" : "private", departureId: "", requestedDate: "", dateChoiceId: "", travelers: 2, tier: journey.tiers[0].id, rooms: [{ occupancy: 2, count: 1 }], cairoTransfer: false, safariTravelers: 0, djaraVehicles: 0, payment: "full" });
+  const [selection, setSelection] = useState<DesertSelection>({ slug: defaultProgram, mode: defaultDesertBookingMode(journey.slug, hasDefaultOffers, inquiryOnly), departureId: "", requestedDate: "", dateChoiceId: "", travelers: 2, tier: journey.tiers[0].id, rooms: [{ occupancy: 2, count: 1 }], cairoTransfer: false, safariTravelers: 0, djaraVehicles: 0, payment: "full" });
   const [step, setStep] = useState(0);
   const [guest, setGuest] = useState({ fullName: "", email: "", phone: "", notes: "", consent: false, website: "" });
   const [roster, setRoster] = useState([{ name: "", phone: "" }, { name: "", phone: "" }]);

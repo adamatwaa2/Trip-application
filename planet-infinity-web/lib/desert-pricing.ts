@@ -15,6 +15,10 @@ export type DesertOffer = {
   tripSlug?: string;
 };
 export type PriceLine = { label: string; quantity: number; unit: string; unitAmount: number; amount: number };
+export function defaultDesertBookingMode(slug: string, hasGroupOffer: boolean, inquiryOnly: boolean): "group" | "private" {
+  if (slug === "siwa-oasis") return "group";
+  return hasGroupOffer && !inquiryOnly ? "group" : "private";
+}
 export function validateDesertSelection(s: DesertSelection, now = Date.now()): string | null {
   if (!s || !["group", "private"].includes(s.mode) || !["full", "deposit"].includes(s.payment)) return "Choose a valid booking type and payment option.";
   if (!Number.isInteger(s.travelers) || s.travelers < 1 || s.travelers > 40) return "Choose 1–40 travelers.";

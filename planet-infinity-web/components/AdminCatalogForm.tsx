@@ -29,6 +29,7 @@ import {
   type CatalogVisualTheme,
 } from "@/lib/catalog-visual-theme";
 import type { GalleryLayout, TripChoice, TripOptionGroup } from "@/content/trips/types";
+import { bookNowDepartureChoices, bookNowDepartureError } from "@/lib/trip-departures";
 import { AdminAudioLibrary } from "@/components/AdminAudioLibrary";
 
 const GUIDE_SEAT = 1;
@@ -636,17 +637,18 @@ export function AdminCatalogForm({
       onSubmit={(event) => {
         event.preventDefault();
         setMessage(null);
-        if (isTrip && departureChoices.some((choice) => !choice.scheduledAt || !Number.isFinite(Date.parse(choice.scheduledAt)) || (choice.returnAt && Date.parse(choice.returnAt) <= Date.parse(choice.scheduledAt!)))) {
+        const configuredDepartureChoices = bookNowDepartureChoices(departureChoices);
+        if (isTrip && bookNowDepartureError(configuredDepartureChoices)) {
           setMessage({ tone: "error", text: "Complete each Book Now departure date and make sure every return is after its departure." });
           return;
         }
-        const dateGroup: TripOptionGroup | null = departureChoices.length ? {
+        const dateGroup: TripOptionGroup | null = configuredDepartureChoices.length ? {
           id: initialDepartureGroup?.id ?? "departure",
           kind: "date",
           label: departureGroupLabel.trim() || "Choose a departure date",
           ...(departureGroupHint.trim() ? { hint: departureGroupHint.trim() } : {}),
           required: true,
-          choices: departureChoices.map((choice) => ({
+          choices: [...configuredDepartureChoices].sort((left, right) => Date.parse(left.scheduledAt!) - Date.parse(right.scheduledAt!)).map((choice) => ({
             ...choice,
             label: choice.label.trim() || new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", dateStyle: "long" }).format(new Date(choice.scheduledAt!)),
           })),
@@ -736,6 +738,7 @@ export function AdminCatalogForm({
         });
       }}
     >
+      {isTrip ? <a className="pi-btn pi-btn--secondary" href="#book-now-departure-dates">Manage dates guests see after Book Now ↓</a> : null}
       <fieldset className="pi-admin-form__section">
         <legend>Core details</legend>
         <label>
@@ -870,9 +873,9 @@ export function AdminCatalogForm({
       </fieldset>
 
       {isTrip ? (
-        <fieldset className="pi-admin-form__section">
+        <fieldset id="book-now-departure-dates" className="pi-admin-form__section">
           <legend>Book Now departure dates</legend>
-          <p className="pi-admin-help">These are the exact date choices guests see after they press Book Now. Add, edit, or remove departures here; the single departure field above is for the trip card and overview. Siwa and desert trips also use the approved departure editor below for room rates and payment.</p>
+          <p className="pi-admin-help">These are the exact date choices every guest sees after pressing Book Now. Add, edit, close, or remove them here. For a weekly Siwa schedule, use the weekday and first date above; a saved exact list replaces that weekly list. The single trip date above only controls the card and overview.</p>
           <label>
             Date selector heading
             <input maxLength={120} value={departureGroupLabel} onChange={(event) => setDepartureGroupLabel(event.target.value)} />
@@ -891,7 +894,7 @@ export function AdminCatalogForm({
                 </label>
                 <label>
                   Departure (Cairo time)
-                  <input required type="datetime-local" value={choice.scheduledAt ? cairoDateTimeInput(choice.scheduledAt) : ""} onChange={(event) => setDepartureChoices((current) => current.map((entry, entryIndex) => entryIndex === index ? { ...entry, scheduledAt: cairoDateTimeIso(event.target.value) } : entry))} />
+                  <input type="datetime-local" value={choice.scheduledAt ? cairoDateTimeInput(choice.scheduledAt) : ""} onChange={(event) => setDepartureChoices((current) => current.map((entry, entryIndex) => entryIndex === index ? { ...entry, scheduledAt: cairoDateTimeIso(event.target.value) } : entry))} />
                 </label>
                 <label>
                   Return (Cairo time) <span className="opt">Optional</span>
