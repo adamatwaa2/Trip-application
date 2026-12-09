@@ -27,7 +27,7 @@ export type DesertCatalogMedia = {
   };
 };
 
-export type DesertDepartureChoice = Pick<TripChoice, "id" | "label" | "detail" | "scheduledAt" | "returnAt" | "soldOut"> & { tripSlug: string; available: boolean };
+export type DesertDepartureChoice = Pick<TripChoice, "id" | "label" | "detail" | "scheduledAt" | "returnAt" | "soldOut"> & { tripSlug: string; groupId: string; available: boolean };
 
 const safeCatalogMedia = (value: unknown): DesertCatalogMedia | null => {
   if (!value || typeof value !== "object") return null;
@@ -106,7 +106,8 @@ export const getDesertInventory = cache(async (slug: string): Promise<{ tripId: 
       return groups.flatMap(rawGroup => {
         if (!rawGroup || typeof rawGroup !== "object") return [];
         const group = rawGroup as Record<string, unknown>;
-        if (group.kind !== "date" || !Array.isArray(group.choices)) return [];
+        if (group.kind !== "date" || typeof group.id !== "string" || !group.id || !Array.isArray(group.choices)) return [];
+        const groupId = group.id.slice(0, 100);
         return group.choices.slice(0, 100).flatMap(rawChoice => {
           if (!rawChoice || typeof rawChoice !== "object") return [];
           const choice = rawChoice as Record<string, unknown>;
@@ -114,7 +115,7 @@ export const getDesertInventory = cache(async (slug: string): Promise<{ tripId: 
           const scheduledAt = new Date(choice.scheduledAt).toISOString();
           const returnAt = typeof choice.returnAt === "string" && Number.isFinite(Date.parse(choice.returnAt)) ? new Date(choice.returnAt).toISOString() : undefined;
           return [{
-            id: choice.id.slice(0, 100), label: choice.label.slice(0, 120), tripSlug, scheduledAt, available: Date.parse(scheduledAt) > Date.now(),
+            id: choice.id.slice(0, 100), groupId, label: choice.label.slice(0, 120), tripSlug, scheduledAt, available: Date.parse(scheduledAt) > Date.now(),
             ...(typeof choice.detail === "string" ? { detail: choice.detail.slice(0, 240) } : {}),
             ...(returnAt ? { returnAt } : {}), ...(typeof choice.soldOut === "boolean" ? { soldOut: choice.soldOut } : {}),
           } satisfies DesertDepartureChoice];

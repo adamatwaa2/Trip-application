@@ -733,12 +733,14 @@ export function AdminCatalogForm({
           if (!item) resetNewItem();
           setMessage({
             tone: "success",
-            text: `${label[0].toUpperCase()}${label.slice(1)} ${item ? "updated" : "created"}.`,
+            text: isTrip && configuredDepartureChoices.length
+              ? "Trip and " + configuredDepartureChoices.length + " Book Now date" + (configuredDepartureChoices.length === 1 ? "" : "s") + " saved."
+              : label[0].toUpperCase() + label.slice(1) + " " + (item ? "updated" : "created") + ".",
           });
         });
       }}
     >
-      {isTrip ? <a className="pi-btn pi-btn--secondary" href="#book-now-departure-dates">Manage dates guests see after Book Now ↓</a> : null}
+      {isTrip ? <a className="pi-btn pi-btn--secondary" href="#book-now-departure-dates">Edit Book Now dates guests can choose ↓</a> : null}
       <fieldset className="pi-admin-form__section">
         <legend>Core details</legend>
         <label>
@@ -874,8 +876,8 @@ export function AdminCatalogForm({
 
       {isTrip ? (
         <fieldset id="book-now-departure-dates" className="pi-admin-form__section">
-          <legend>Book Now departure dates</legend>
-          <p className="pi-admin-help">These are the exact date choices every guest sees after pressing Book Now. Add, edit, close, or remove them here. For a weekly Siwa schedule, use the weekday and first date above; a saved exact list replaces that weekly list. The single trip date above only controls the card and overview.</p>
+          <legend>Book Now dates · guest departure choices</legend>
+          <p className="pi-admin-help">These are the exact dates guests can choose after pressing Book Now. Add a date, update its departure and return, mark it sold out, or remove it, then save the trip. This editor works for every trip. For a recurring Siwa Thursday schedule, use the weekday and first date above; an exact list here replaces the weekly list. The single trip date above only controls the card and overview.</p>
           <label>
             Date selector heading
             <input maxLength={120} value={departureGroupLabel} onChange={(event) => setDepartureGroupLabel(event.target.value)} />
@@ -918,6 +920,8 @@ export function AdminCatalogForm({
           ))}
           <button className="pi-btn pi-btn--secondary" type="button" onClick={() => setDepartureChoices((current) => [...current, { id: `departure-${crypto.randomUUID()}`, label: "", detail: "" }])}>Add a Book Now date</button>
           {departureChoices.length === 0 ? <p className="pi-admin-help">No Book Now dates are configured. Add upcoming departures above; guests will not be offered arbitrary dates.</p> : null}
+          {message ? <p className={message.tone === "success" ? "pi-admin-success" : "pi-admin-error"} aria-live="polite">{message.text}</p> : null}
+          <button className="pi-admin-button pi-admin-button--save" type="submit" disabled={pending || uploading}>{pending ? "Saving…" : "Save trip and dates"}</button>
         </fieldset>
       ) : null}
 
@@ -1483,7 +1487,7 @@ export function AdminCatalogForm({
       </fieldset>
 
       <fieldset className="pi-admin-form__section"><legend>Background music · small sound button</legend><p className="pi-admin-help">Visitors see only a small sound button. No player panel, track name or SoundCloud branding. Upload a song once, reuse it below, or paste a direct audio link. SoundCloud and Spotify page links cannot play in this mode.</p><AdminAudioLibrary value={backgroundAudio} onChange={setBackgroundAudio}/><UploadControl kind="audio" label="Upload / replace song" disabled={uploading} onFiles={(files)=>uploadFiles(files.slice(0,1),"audio",url=>setBackgroundAudio(url))}/>{backgroundAudio?<><audio src={backgroundAudio} controls preload="metadata"/><button type="button" onClick={()=>setBackgroundAudio("")}>Remove song</button></>:<p className="pi-admin-help">No direct audio selected.</p>}<p className="pi-admin-hint">Playback is attempted on entry and retried on the first interaction if the browser blocks sound. Save after changing the song.</p></fieldset>
-      {message ? (
+      {!isTrip && message ? (
         <p
           className={
             message.tone === "success" ? "pi-admin-success" : "pi-admin-error"

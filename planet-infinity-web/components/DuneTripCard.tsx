@@ -21,7 +21,7 @@ export function DuneTripCard({
   priceIsConfirmed?: boolean;
 }) {
   const configuredTierPrices = journey.tiers.map(tier => tier.startingEgp).filter((price): price is number => typeof price === "number");
-  const start = startingPriceEgp ?? Math.min(...configuredTierPrices);
+  const start = startingPriceEgp ?? journey.startingPrice ?? Math.min(...configuredTierPrices);
 
   return <article className={`${styles.card} ${styles.tripCard} ${styles.duneCard}`} style={{ "--world-accent": "#dc5e15", "--world-surface": "#30271c", "--world-ink": "#fff5e4" } as CSSProperties}>
     <Link className={styles.cardOverlay} href="/trips/dune-siwa" aria-label="Open the DUNE program and booking page" />
@@ -34,7 +34,7 @@ export function DuneTripCard({
       <p className={styles.cardWindow}>6 days / 5 nights · White Desert & Siwa</p>
       <h3>DUNE</h3>
       <p>{summary || "One White Desert night, three Siwa nights and two themed evenings."}</p>
-      <strong className={styles.dunePrice}><span>{priceIsConfirmed ? "Confirmed group price from / person" : "Starting estimate / person"}</span><span>{start.toLocaleString("en-US")} EGP</span></strong>
+      <strong className={styles.dunePrice}><span>{priceIsConfirmed ? "Confirmed group price from / person" : "Starting from / person · final rate confirmed by room"}</span><span>{start.toLocaleString("en-US")} EGP</span></strong>
       <div className={styles.cardActions}><Link href="/trips/dune-siwa">Program, PDF &amp; booking <span aria-hidden="true">→</span></Link></div>
     </div>
   </article>;

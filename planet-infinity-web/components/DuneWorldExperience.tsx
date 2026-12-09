@@ -56,7 +56,7 @@ export async function DuneExperience({ world }: { world: UpcomingWorld }) {
 
     <section className={styles.requestSection} id="dune-booking"><div className={styles.wrap}>
       <p className={styles.eyebrow}>DUNE booking</p><h2>Choose your date and stay.</h2>
-      <DesertBookingFlow journey={journey} offers={inventory.offers} serviceAvailable={!inventory.unavailable}/>
+      <DesertBookingFlow journey={journey} offers={inventory.offers} departureChoices={inventory.departureChoices} serviceAvailable={!inventory.unavailable}/>
     </div></section>
 
     <DuneDestinations/>

@@ -11,6 +11,7 @@ import {
   isSupabaseServiceConfigured,
 } from "@/lib/supabase/service";
 import { DEFAULT_SEAT_VEHICLE_ID } from "@/content/trips";
+import { cairoDateFromTimestamp, isValidWeeklyDepartureDate, type WeeklyDepartureDay } from "@/lib/weekly-departures";
 
 const REQUEST_STATUSES = ["pending", "accepted", "rejected", "confirmed"] as const;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -214,11 +215,24 @@ function validatePublicRequest(input: PublicRequestInput): string | null {
   return null;
 }
 
-function validateTripDateSelections(options: unknown, selections: Record<string, unknown> | undefined, departureAt?: unknown): string | null {
+function validateTripDateSelections(options: unknown, selections: Record<string, unknown> | undefined, departureAt?: unknown, media?: unknown, scheduledAt?: string): string | null {
   if (!Array.isArray(options)) return null;
   const dateGroups = options.filter((rawGroup) => rawGroup && typeof rawGroup === "object" && (rawGroup as { kind?: unknown }).kind === "date");
-  if (!dateGroups.length && typeof departureAt === "string" && (!Number.isFinite(Date.parse(departureAt)) || Date.parse(departureAt) <= Date.now())) {
-    return "This departure has passed. Please choose a future date.";
+  if (!dateGroups.length) {
+    const mediaRecord = media && typeof media === "object" ? media as Record<string, unknown> : {};
+    const weeklyDay = mediaRecord.weeklyDepartureDay;
+    const validDays = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+    if (typeof weeklyDay === "string" && validDays.includes(weeklyDay)) {
+      const requestedDate = scheduledAt ? cairoDateFromTimestamp(scheduledAt) : null;
+      const firstDate = typeof mediaRecord.weeklyDepartureStartDate === "string" ? mediaRecord.weeklyDepartureStartDate : undefined;
+      if (!requestedDate || !isValidWeeklyDepartureDate(requestedDate, weeklyDay as Exclude<WeeklyDepartureDay, "none">, new Date(), firstDate)) {
+        return "Choose a future date from the weekly group schedule.";
+      }
+      return null;
+    }
+    if (typeof departureAt === "string" && (!Number.isFinite(Date.parse(departureAt)) || Date.parse(departureAt) <= Date.now())) {
+      return "This departure has passed. Please choose a future date.";
+    }
   }
   const selected = selections?.selected;
   const selectedValues = selected && typeof selected === "object" && !Array.isArray(selected)
@@ -281,9 +295,9 @@ export async function submitPublicRequest(input: PublicRequestInput): Promise<Re
   const supabase = await createClient();
   let selections = input.selections ?? {};
   if (input.requestType === "trip" && UUID.test(input.productId ?? "")) {
-    const { data: trip, error: tripError } = await supabase.from("trips").select("options, departure_at").eq("id", input.productId!).eq("is_published", true).maybeSingle();
+    const { data: trip, error: tripError } = await supabase.from("trips").select("options, departure_at, media").eq("id", input.productId!).eq("is_published", true).maybeSingle();
     if (tripError || !trip) return { ok: false, error: "This trip is not available. Refresh and try again." };
-    const dateError = validateTripDateSelections(trip.options, selections, trip.departure_at);
+    const dateError = validateTripDateSelections(trip.options, selections, trip.departure_at, trip.media, scheduledAt);
     if (dateError) return { ok: false, error: dateError };
   }
   if (input.requestType === "event" && UUID.test(input.productId ?? "")) {
@@ -372,10 +386,13 @@ export async function submitPublicTripBooking(input: PublicTripBookingInput): Pr
     console.error("[submitPublicTripBooking]", error);
     return { ok: false, error: publicBookingError(error?.message) };
   }
+  const paymobSelected = input.selections?.preferredPaymentMethod === "paymob";
   after(async () => {
     await sendAdminPush({
-      title: "New booking awaiting verification",
-      body: `${data[0].booking_number} has a payment receipt to review.`,
+      title: paymobSelected ? "New booking awaiting Paymob payment" : "New booking awaiting receipt verification",
+      body: paymobSelected
+        ? `${data[0].booking_number} is ready for secure Paymob payment.`
+        : `${data[0].booking_number} has a payment receipt to review.`,
       url: "/admin/bookings",
     });
   });

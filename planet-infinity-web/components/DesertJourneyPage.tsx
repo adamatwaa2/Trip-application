@@ -23,7 +23,7 @@ export async function DesertJourneyCards({ excludeSlugs = [] }: { excludeSlugs?:
   const storedDuneHero = duneInventory?.media?.hero;
   const duneHero = storedDuneHero ?? "/media/dune/destinations/white-desert-night.webp";
   const approvedDuneRates = (duneInventory?.offers ?? []).flatMap(offer => offer.rates.map(rate => rate.perPerson / 100)).filter(rate => Number.isFinite(rate) && rate > 0);
-  const duneStartingPrice = approvedDuneRates.length ? Math.min(...approvedDuneRates) : undefined;
+  const duneStartingPrice = approvedDuneRates.length ? Math.min(...approvedDuneRates) : dune?.startingPrice;
   const siwaIndex = cardJourneys.findIndex(journey => journey.slug === "siwa-oasis");
   const siwa = siwaIndex >= 0 ? cardJourneys[siwaIndex] : undefined;
   const siwaInventory = siwaIndex >= 0 ? inventories[siwaIndex] : undefined;

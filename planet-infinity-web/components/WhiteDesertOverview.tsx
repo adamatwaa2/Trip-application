@@ -8,14 +8,24 @@ import { CatalogThemeFrame } from "@/components/CatalogThemeFrame";
 import { CatalogDocumentCard } from "@/components/CatalogDocumentCard";
 import { GalleryLightbox } from "@/components/GalleryLightbox";
 import type { Trip } from "@/content/trips";
+import { WHITE_DESERT_JOURNEY } from "@/content/desert-journeys";
+import type { DesertDepartureChoice } from "@/lib/desert-inventory";
 
-export function WhiteDesertOverview({ trips }: { trips: Trip[] }) {
+function dateList(choices: DesertDepartureChoice[], tripSlug: string) {
+  const labels = choices
+    .filter(choice => choice.tripSlug === tripSlug && choice.available && choice.soldOut !== true)
+    .map(choice => new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", weekday: "short", day: "numeric", month: "short" }).format(new Date(choice.scheduledAt ?? "")));
+  return labels.length ? labels.join(" · ") : "New dates will appear here when published.";
+}
+
+export function WhiteDesertOverview({ trips, departureChoices = [] }: { trips: Trip[]; departureChoices?: DesertDepartureChoice[] }) {
   const twoDay = trips.find(trip => trip.slug === "white-desert-2-days");
   const threeDay = trips.find(trip => trip.slug === "white-desert-3-days");
-  const newYear = trips.find(trip => trip.slug === "white-desert-new-year-2026");
   const hero = threeDay ?? twoDay;
   if (!hero) return null;
   const gallery = (hero.media.gallery ?? []).filter((image, index, images) => images.findIndex(candidate => candidate.src === image.src) === index);
+  const twoDayPrice = WHITE_DESERT_JOURNEY.variants?.find(variant => variant.slug === "white-desert-2-days");
+  const threeDayPrice = WHITE_DESERT_JOURNEY.variants?.find(variant => variant.slug === "white-desert-3-days");
 
   return (
     <CatalogThemeFrame theme={hero.media.visualTheme} kind="trip">
@@ -50,20 +60,20 @@ export function WhiteDesertOverview({ trips }: { trips: Trip[] }) {
                 <Eyebrow>Trip options</Eyebrow>
                 <h2>Choose your desert trip</h2>
                 <dl className="pi-trip-facts">
-                  <div><dt>2 days / 1 night</dt><dd>EGP {twoDay?.priceEgp?.toLocaleString("en-EG") ?? "3,900"} per person</dd></div>
-                  <div><dt>3 days / 2 nights</dt><dd>EGP {threeDay?.priceEgp?.toLocaleString("en-EG") ?? "6,500"} per person</dd></div>
-                  {newYear ? <div><dt>New Year’s Eve · {newYear.departureDate ?? "31 December 2026"} · 3 days / 2 nights</dt><dd>EGP {newYear.priceEgp?.toLocaleString("en-EG") ?? "8,400"} Early Bird per person</dd></div> : null}
-                  <div><dt>Cairo transport</dt><dd>Round-trip transport included</dd></div>
+                  <div><dt>2 days / 1 night</dt><dd>Early Bird EGP {twoDayPrice?.earlyBirdEgp?.toLocaleString("en-US") ?? twoDay?.priceEgp?.toLocaleString("en-US") ?? "3,900"} · Regular EGP {twoDayPrice?.startingEgp?.toLocaleString("en-US") ?? "4,600"} per person</dd></div>
+                  <div><dt>3 days / 2 nights</dt><dd>Early Bird EGP {threeDayPrice?.earlyBirdEgp?.toLocaleString("en-US") ?? threeDay?.priceEgp?.toLocaleString("en-US") ?? "6,500"} · Regular EGP {threeDayPrice?.startingEgp?.toLocaleString("en-US") ?? "7,450"} per person</dd></div>
+                  <div><dt>Cairo transport</dt><dd>EGP 900 per person only when it is not already included in the selected offer</dd></div>
                 </dl>
-                <p>All group trips include round-trip transportation from Cairo. The displayed price is the full per-person package price.</p>
-                {newYear ? <p className="pi-white-desert-special-note"><strong>New Year’s special:</strong> celebrate under the stars, with Djara Cave included for the 31 December departure only.</p> : null}
+                <p><strong>2 days / 1 night group dates:</strong> {dateList(departureChoices, "white-desert-2-days")}</p>
+                <p><strong>3 days / 2 nights group dates:</strong> {dateList(departureChoices, "white-desert-3-days")}</p>
+                <p>Availability, room and transport details are confirmed with your offer before payment. Cairo transport is never charged twice.</p>
               </section>
             </div>
             <aside className="pi-trip-aside">
               <div className="pi-booking">
                 <p className="pi-eyebrow">Choose a departure</p>
                 <h2>Find your desert dates</h2>
-                <p>See the 17 and 18 December departures and the 31 December New Year’s special before continuing to the booking form.</p>
+                <p>Choose either duration, then select one of its currently listed group dates in the same booking form.</p>
                 <ButtonLink href="/trips/white-desert/book">Book Now</ButtonLink>
                 <ButtonLink href="/travel-enquiry?program=white-black-desert" variant="secondary">Request a private trip</ButtonLink>
               </div>

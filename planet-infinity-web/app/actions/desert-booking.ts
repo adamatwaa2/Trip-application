@@ -53,12 +53,21 @@ export async function submitDesertBooking(input: DesertBookingInput, inquiry: bo
       || typeof input.notes !== "string" || input.notes.length > 2000) return { ok: false as const, error: "Enter your contact details and accept the policies." };
     const invalid = validateDesertSelection(input.selection); if (invalid) return { ok: false as const, error: invalid };
     const siwaGroupRequest = input.selection.slug === "siwa-oasis" && input.selection.mode === "group" && !input.selection.departureId;
-    if (input.selection.mode === "private" || siwaGroupRequest) {
+    const configuredGroupRequest = input.selection.mode === "group" && !input.selection.departureId && Boolean(input.selection.dateChoiceId);
+    const groupDateRequest = siwaGroupRequest || configuredGroupRequest;
+    if (["dune-siwa", "siwa-oasis"].includes(input.selection.slug) && input.selection.mode !== "group") {
+      return { ok: false as const, error: input.selection.slug === "dune-siwa" ? "DUNE is a group trip. Choose the January group date." : "Siwa is a group trip. Choose a Thursday date." };
+    }
+    if (input.selection.mode === "private" || groupDateRequest) {
       const inventory = await getDesertInventory(input.selection.slug);
       const dateChoices = inventory.departureChoices.filter(choice => choice.tripSlug === input.selection.slug);
       if (dateChoices.length && !isValidConfiguredDepartureChoice(input.selection.requestedDate, input.selection.dateChoiceId ?? "", dateChoices)) {
         return { ok: false as const, error: "Choose an upcoming departure from the dates currently listed on the booking page." };
       }
+      if (input.selection.slug === "dune-siwa" && (!dateChoices.length || !input.selection.dateChoiceId)) {
+        return { ok: false as const, error: "DUNE has no open group date configured. Refresh the page and contact the team." };
+      }
+      if (configuredGroupRequest && !dateChoices.length) return { ok: false as const, error: "That group date is not configured. Refresh the page and choose a published date." };
       if (input.selection.slug === "siwa-oasis" && !dateChoices.length) {
       const storedWeeklyDay = inventory.weeklyDepartureDay;
       const weeklyDay = storedWeeklyDay ?? journey.weeklyDepartureDay ?? "thursday";
@@ -71,11 +80,13 @@ export async function submitDesertBooking(input: DesertBookingInput, inquiry: bo
     }
     if (!journey.tiers.some(t => t.id === input.selection.tier)) return { ok: false as const, error: "Choose an accommodation option for this journey." };
     if (!Array.isArray(input.guests) || input.guests.length !== input.selection.travelers || input.guests.some(g => typeof g?.name !== "string" || g.name.trim().length < 2 || g.name.length > 120 || typeof g.phone !== "string" || !/^[+\d\s()-]{6,40}$/.test(g.phone))) return { ok: false as const, error: "Enter a name and mobile number for every traveler." };
-    if (inquiry || input.selection.mode === "private" || siwaGroupRequest) {
+    if (inquiry || input.selection.mode === "private" || groupDateRequest) {
       const inventory = await getDesertInventory(journey.slug);
+      const dateChoice = inventory.departureChoices.find(choice => choice.tripSlug === input.selection.slug && choice.id === input.selection.dateChoiceId);
       const result = await submitPublicRequest({ requestType: "trip", productId: inventory.tripId ?? undefined, subjectSlug: journey.slug, subjectTitle: journey.title,
+        scheduledAt: dateChoice?.scheduledAt ?? input.selection.requestedDate,
         fullName: input.fullName, email: input.email, phone: input.phone, guestCount: input.selection.travelers,
-        termsAccepted: true, notes: input.notes, selections: { kind: "desert-journey-inquiry", ...input.selection, guestRoster: input.guests, priceStatus: "Quote and availability require review; no payment authorized" } });
+        termsAccepted: true, notes: input.notes, selections: { kind: "desert-journey-inquiry", ...input.selection, ...(dateChoice ? { selected: { [dateChoice.groupId]: dateChoice.id } } : {}), guestRoster: input.guests, requestKind: groupDateRequest ? "group-booking-request" : "trip-inquiry", priceStatus: "Starting price shown; final room price and availability require review; no payment authorized" } });
       return result.ok ? { ok: true as const, reference: result.requestNumber } : result;
     }
     if (!/^[0-9a-f-]{36}$/i.test(input.requestKey) || !isSupabaseServiceConfigured()) return { ok: false as const, error: "Online booking is temporarily unavailable. Please send an inquiry." };

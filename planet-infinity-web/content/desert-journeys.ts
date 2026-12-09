@@ -36,7 +36,7 @@ export const DESERT_JOURNEYS: DesertJourney[] = [
     ], included: ["Proposed desert program from Bahariya", `${days - 1} camping ${days === 2 ? "night" : "nights"}`, "Final guiding, meals, permits and equipment listed in your confirmed offer"], excluded: ["Cairo transport unless explicitly included or selected", ...(days === 3 ? ["Djara Cave vehicle extension unless confirmed and selected"] : []), "Items not listed in your written proposal"],
   })),
   {
-    slug: "siwa-oasis", title: "Siwa Oasis", destination: "Siwa, Egypt", duration: "4 days / 3 nights",
+    slug: "siwa-oasis", title: "Siwa Oasis", destination: "Siwa, Egypt", duration: "4 days / 3 nights", startingPrice: 7400,
     summary: "Salt lakes, old streets and time to slow down. Choose Seliyaa or Taghaghien Island Resort.",
     hero: photos + "siwa-oasis.webp", gallery: ["siwa-oasis", "siwa-shali"],
     tiers: [

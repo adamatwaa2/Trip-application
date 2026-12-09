@@ -18,6 +18,7 @@ import { MediaBlock } from "@/components/MediaBlock";
 import { Section } from "@/components/Section";
 import { TripBookingModule } from "@/components/TripBookingModule";
 import { getTripBySlug } from "@/content/source";
+import { getDesertInventory } from "@/lib/desert-inventory";
 import { getSiteCopy } from "@/lib/site-copy";
 import { findDesertJourney } from "@/content/desert-journeys";
 import { DesertJourneyPage } from "@/components/DesertJourneyPage";
@@ -68,10 +69,13 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function TripPage({ params }: Params) {
   const { slug } = await params;
   if (slug === "white-desert") {
-    const departures = await Promise.all([getTripBySlug("white-desert-3-days"), getTripBySlug("white-desert-2-days"), getTripBySlug("white-desert-new-year-2026")]);
+    const [departures, inventory] = await Promise.all([
+      Promise.all([getTripBySlug("white-desert-3-days"), getTripBySlug("white-desert-2-days")]),
+      getDesertInventory("white-desert"),
+    ]);
     const trips = departures.filter((trip): trip is NonNullable<typeof trip> => Boolean(trip));
     if (!trips.length) notFound();
-    return <WhiteDesertOverview trips={trips} />;
+    return <WhiteDesertOverview trips={trips} departureChoices={inventory.departureChoices} />;
   }
   const journey = findDesertJourney(slug);
   if (journey?.slug === "dune-siwa") {

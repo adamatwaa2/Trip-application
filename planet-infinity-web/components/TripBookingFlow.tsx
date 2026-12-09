@@ -453,11 +453,12 @@ export function TripBookingFlow({ trip }: { trip: Trip }) {
                   <dd>{paymentProof.method === "instapay" ? "InstaPay" : "Vodafone Cash"} · {paymentProof.fileName}</dd>
                 </div>
               ) : null}
-              {paymentMethod === "paymob" ? <div><dt>Payment</dt><dd>Secure online payment via Paymob</dd></div> : null}
             </dl>
             <p className="pi-flow__hint">
               {trip.bookingMode === "booking"
-                ? "Review the details above. The next step lets you pay securely with Paymob here or upload an InstaPay / Vodafone Cash receipt."
+                ? paymentMethod === "paymob"
+                  ? "Review your total above. The next step opens secure Paymob checkout with its 2.5% fee included."
+                  : "The next step sends your booking and uploaded InstaPay / Vodafone Cash receipt for verification."
                 : "This sends your application for review. No booking is created until our team accepts it."}
             </p>
           </>

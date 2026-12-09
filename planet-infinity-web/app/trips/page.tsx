@@ -45,7 +45,7 @@ export default async function TripsPage() {
       <Section tone="white" id="existing-trips">
         <Container>
           <div className="pi-travel-heading"><div><h2>{temporarilyUnavailable ? "Explore trips" : copy.trips_title}</h2>{!temporarilyUnavailable ? <p>{copy.trips_lede}</p> : null}</div></div>
-          <DesertJourneyCards excludeSlugs={["dune-siwa"]} />
+          <DesertJourneyCards excludeSlugs={["white-desert"]} />
           {usingDemoData ? (
             <div className="pi-demo-banner" role="note">
               <strong>These are architecture test cases, not real trips.</strong>{" "}
