@@ -12,6 +12,7 @@ import { PiratesBookingFrame, PiratesBookingSoon } from "@/components/PiratesBoo
 import { findDesertJourney, isWhiteDesertDurationSlug } from "@/content/desert-journeys";
 import { getDesertInventory } from "@/lib/desert-inventory";
 import { DesertBookingFlow } from "@/components/DesertBookingFlow";
+import { cairoDateFromTimestamp, isValidConfiguredDepartureChoice } from "@/lib/weekly-departures";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -36,14 +37,20 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
  */
 export default async function TripBookingPage({ params, searchParams }: Params & { searchParams: Promise<{ departure?: string; inquiry?: string; program?: string }> }) {
   const { slug } = await params;
-  if (isWhiteDesertDurationSlug(slug)) {
+  const isNewYearWhiteDesert = slug === "white-desert-new-year-2026";
+  if (isWhiteDesertDurationSlug(slug) || isNewYearWhiteDesert) {
     const [trip, search] = await Promise.all([getTripBySlug(slug), searchParams]);
     if (!trip) notFound();
+    if (isNewYearWhiteDesert && !search.departure) redirect("/trips/white-desert/book");
     const dateGroup = trip.optionGroups?.find((group) => group.kind === "date" && group.required !== false);
-    const departure = dateGroup?.choices.find((choice) => choice.id === search.departure && !choice.soldOut && choice.scheduledAt && Date.parse(choice.scheduledAt) > 0);
+    const departure = dateGroup?.choices.find((choice) => choice.id === search.departure && isValidConfiguredDepartureChoice(cairoDateFromTimestamp(choice.scheduledAt ?? "") ?? "", choice.id, dateGroup.choices));
     if (!dateGroup || !departure || trip.bookingMode !== "booking") redirect("/trips/white-desert/book");
     const dateLabel = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date(departure.scheduledAt!));
-    return <CatalogThemeFrame theme={trip.media.visualTheme} kind="trip"><Section tone="white" className="pi-catalog-booking"><Container><Breadcrumbs trail={[{ label: "Home", href: "/" }, { label: "Travel", href: "/trips" }, { label: "White & Black Desert", href: "/trips/white-desert" }, { label: "Book this departure" }]} /><h1 className="pi-flow__heading">{trip.title}</h1><aside className="pi-white-desert-selected-departure"><p><strong>{dateLabel}</strong> · {departure.detail ?? "Group departure"}</p><p>{trip.priceEgp?.toLocaleString("en-US")} EGP per person · Early Bird</p></aside><TripBookingFlow trip={trip} initialSelection={{ [dateGroup.id]: departure.id }} /></Container></Section></CatalogThemeFrame>;
+    const summary = isNewYearWhiteDesert ? <aside className="pi-white-desert-booking-summary" aria-label="New Year’s special details">
+      <div><p className="pi-card__meta">New Year’s special · {dateLabel}</p><h2>{trip.duration ?? "3 days / 2 nights"}</h2><p>Cairo departure at 7:00 AM. Return to Cairo on {trip.returnDate ?? "2 January 2027"}.</p><p>Two camping nights, New Year’s Eve stargazing and Djara Cave are included for this departure only.</p></div>
+      <Price egp={trip.priceEgp} currency={trip.currency} unit="per person · New Year special" size="large" />
+    </aside> : <aside className="pi-white-desert-selected-departure"><p><strong>{dateLabel}</strong> · {departure.detail ?? "Group departure"}</p><p>{trip.priceEgp?.toLocaleString("en-US")} EGP per person · Early Bird</p></aside>;
+    return <CatalogThemeFrame theme={trip.media.visualTheme} kind="trip"><Section tone="white" className="pi-catalog-booking"><Container><Breadcrumbs trail={[{ label: "Home", href: "/" }, { label: "Travel", href: "/trips" }, { label: "White & Black Desert", href: "/trips/white-desert" }, { label: "Book this departure" }]} /><h1 className="pi-flow__heading">{trip.title}</h1>{summary}<TripBookingFlow trip={trip} initialSelection={{ [dateGroup.id]: departure.id }} /></Container></Section></CatalogThemeFrame>;
   }
   const journey = findDesertJourney(slug);
   if (journey) {
@@ -75,10 +82,6 @@ export default async function TripBookingPage({ params, searchParams }: Params &
           ]}
         />
         <h1 className="pi-flow__heading">{trip.title}</h1>
-        {slug === "white-desert-new-year-2026" ? <aside className="pi-white-desert-booking-summary" aria-label="New Year’s special details">
-          <div><p className="pi-card__meta">New Year’s special · {trip.departureDate ?? "31 December 2026"}</p><h2>{trip.duration ?? "3 days / 2 nights"}</h2><p>Cairo departure at 7:00 AM. Return to Cairo on {trip.returnDate ?? "2 January 2027"}.</p><p>Two camping nights, New Year’s Eve stargazing and Djara Cave are included for this departure only.</p></div>
-          <Price egp={trip.priceEgp} currency={trip.currency} unit="per person · Early Bird" size="large" />
-        </aside> : null}
         <TripBookingFlow trip={trip} />
         </Container>
       </Section>

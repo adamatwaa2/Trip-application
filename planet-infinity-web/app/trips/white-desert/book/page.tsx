@@ -17,11 +17,12 @@ const DATE_FORMAT = new Intl.DateTimeFormat("en-GB", {
 });
 
 export default async function WhiteDesertBookingPage() {
-  const [twoDay, threeDay] = await Promise.all([
+  const [twoDay, threeDay, newYear] = await Promise.all([
     getTripBySlug("white-desert-2-days"),
     getTripBySlug("white-desert-3-days"),
+    getTripBySlug("white-desert-new-year-2026"),
   ]);
-  const trips = [twoDay, threeDay].filter((trip): trip is Trip => Boolean(trip));
+  const trips = [twoDay, threeDay, newYear].filter((trip): trip is Trip => Boolean(trip));
   const departures = trips.flatMap((trip) => (trip.optionGroups ?? []).flatMap((group) =>
     group.kind === "date" ? group.choices
       .filter((choice) => !choice.soldOut && Boolean(choice.scheduledAt) && Date.parse(choice.scheduledAt!) > Date.now())
@@ -43,11 +44,12 @@ export default async function WhiteDesertBookingPage() {
         {departures.length ? <div className="pi-white-desert-departures">
           {departures.map(({ trip, choice }) => {
             const date = DATE_FORMAT.format(new Date(choice.scheduledAt!));
+            const newYearSpecial = trip.slug === "white-desert-new-year-2026";
             return <Link className="pi-white-desert-departure" href={`/trips/${trip.slug}/book?departure=${encodeURIComponent(choice.id)}`} key={`${trip.id}-${choice.id}`}>
               <span className="pi-white-desert-departure__duration">{trip.duration}</span>
               <strong>{date}</strong>
               <span>{choice.detail ?? "Group departure"}</span>
-              <span className="pi-white-desert-departure__price">{trip.priceEgp?.toLocaleString("en-US")} EGP per person · Early Bird</span>
+              <span className="pi-white-desert-departure__price">{trip.priceEgp?.toLocaleString("en-US")} EGP per person · {newYearSpecial ? "New Year special · Djara Cave included" : "Early Bird"}</span>
               <span className="pi-white-desert-departure__action">Book this date ↗</span>
             </Link>;
           })}
