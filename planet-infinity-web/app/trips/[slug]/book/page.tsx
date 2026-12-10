@@ -9,7 +9,7 @@ import { Price } from "@/components/Price";
 import { getTripBySlug } from "@/content/source";
 import { getUpcomingWorld } from "@/lib/upcoming-catalog";
 import { PiratesBookingFrame, PiratesBookingSoon } from "@/components/PiratesBookingFrame";
-import { findDesertJourney } from "@/content/desert-journeys";
+import { findDesertJourney, isWhiteDesertDurationSlug } from "@/content/desert-journeys";
 import { getDesertInventory } from "@/lib/desert-inventory";
 import { DesertBookingFlow } from "@/components/DesertBookingFlow";
 
@@ -34,8 +34,17 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
  *
  * Nothing here submits, saves or charges anything.
  */
-export default async function TripBookingPage({ params, searchParams }: Params & { searchParams: Promise<{ inquiry?: string; program?: string }> }) {
+export default async function TripBookingPage({ params, searchParams }: Params & { searchParams: Promise<{ departure?: string; inquiry?: string; program?: string }> }) {
   const { slug } = await params;
+  if (isWhiteDesertDurationSlug(slug)) {
+    const [trip, search] = await Promise.all([getTripBySlug(slug), searchParams]);
+    if (!trip) notFound();
+    const dateGroup = trip.optionGroups?.find((group) => group.kind === "date" && group.required !== false);
+    const departure = dateGroup?.choices.find((choice) => choice.id === search.departure && !choice.soldOut && choice.scheduledAt && Date.parse(choice.scheduledAt) > 0);
+    if (!dateGroup || !departure || trip.bookingMode !== "booking") redirect("/trips/white-desert/book");
+    const dateLabel = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date(departure.scheduledAt!));
+    return <CatalogThemeFrame theme={trip.media.visualTheme} kind="trip"><Section tone="white" className="pi-catalog-booking"><Container><Breadcrumbs trail={[{ label: "Home", href: "/" }, { label: "Travel", href: "/trips" }, { label: "White & Black Desert", href: "/trips/white-desert" }, { label: "Book this departure" }]} /><h1 className="pi-flow__heading">{trip.title}</h1><aside className="pi-white-desert-selected-departure"><p><strong>{dateLabel}</strong> · {departure.detail ?? "Group departure"}</p><p>{trip.priceEgp?.toLocaleString("en-US")} EGP per person · Early Bird</p></aside><TripBookingFlow trip={trip} initialSelection={{ [dateGroup.id]: departure.id }} /></Container></Section></CatalogThemeFrame>;
+  }
   const journey = findDesertJourney(slug);
   if (journey) {
     const [inventory, search] = await Promise.all([getDesertInventory(slug), searchParams]);

@@ -1,22 +1,32 @@
+import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CatalogDocumentCard } from "@/components/CatalogDocumentCard";
 import { Container } from "@/components/Container";
-import { DesertBookingFlow } from "@/components/DesertBookingFlow";
 import { Section } from "@/components/Section";
-import { WHITE_DESERT_JOURNEY } from "@/content/desert-journeys";
-import { getDesertInventory } from "@/lib/desert-inventory";
+import type { Trip } from "@/content/trips";
+import { getTripBySlug } from "@/content/source";
 
 export const dynamic = "force-dynamic";
 
-export default async function WhiteDesertBookingPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ program?: string; inquiry?: string }>;
-}) {
-  const [inventory, search] = await Promise.all([
-    getDesertInventory("white-desert"),
-    searchParams,
+const DATE_FORMAT = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Africa/Cairo",
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
+export default async function WhiteDesertBookingPage() {
+  const [twoDay, threeDay] = await Promise.all([
+    getTripBySlug("white-desert-2-days"),
+    getTripBySlug("white-desert-3-days"),
   ]);
+  const trips = [twoDay, threeDay].filter((trip): trip is Trip => Boolean(trip));
+  const departures = trips.flatMap((trip) => (trip.optionGroups ?? []).flatMap((group) =>
+    group.kind === "date" ? group.choices
+      .filter((choice) => !choice.soldOut && Boolean(choice.scheduledAt) && Date.parse(choice.scheduledAt!) > Date.now())
+      .map((choice) => ({ trip, choice })) : [],
+  )).sort((a, b) => Date.parse(a.choice.scheduledAt!) - Date.parse(b.choice.scheduledAt!));
 
   return (
     <Section tone="white" className="pi-catalog-booking">
@@ -28,16 +38,20 @@ export default async function WhiteDesertBookingPage({
           { label: "Choose a departure" },
         ]} />
         <p className="pi-eyebrow">Bahariya · White & Black Desert</p>
-        <h1 className="pi-flow__heading">Choose your program and date</h1>
-        <p>Pick either duration, then choose one of that program’s published group departures. Rooms, places and transport are confirmed before payment.</p>
-        <DesertBookingFlow
-          journey={WHITE_DESERT_JOURNEY}
-          offers={inventory.offers}
-          departureChoices={inventory.departureChoices}
-          serviceAvailable={!inventory.unavailable}
-          inquiryOnly={search.inquiry === "1"}
-          initialProgram={search.program}
-        />
+        <h1 className="pi-flow__heading">Choose a departure date</h1>
+        <p>Choose one of the listed dates to open its booking form directly.</p>
+        {departures.length ? <div className="pi-white-desert-departures">
+          {departures.map(({ trip, choice }) => {
+            const date = DATE_FORMAT.format(new Date(choice.scheduledAt!));
+            return <Link className="pi-white-desert-departure" href={`/trips/${trip.slug}/book?departure=${encodeURIComponent(choice.id)}`} key={`${trip.id}-${choice.id}`}>
+              <span className="pi-white-desert-departure__duration">{trip.duration}</span>
+              <strong>{date}</strong>
+              <span>{choice.detail ?? "Group departure"}</span>
+              <span className="pi-white-desert-departure__price">{trip.priceEgp?.toLocaleString("en-US")} EGP per person · Early Bird</span>
+              <span className="pi-white-desert-departure__action">Book this date ↗</span>
+            </Link>;
+          })}
+        </div> : <p className="pi-white-desert-no-dates" role="status">No upcoming departures are published. Check back for new dates or <Link href="/contact">contact the team</Link>.</p>}
         <section className="pi-trip-block" aria-label="White Desert program downloads">
           <h2>Download the program</h2>
           <CatalogDocumentCard url="/documents/travel/egypt/white-desert/Planet_Infinity_White_Desert_2_Days_1_Night_EN.pdf" label="2 days / 1 night · English PDF" kind="trip" />

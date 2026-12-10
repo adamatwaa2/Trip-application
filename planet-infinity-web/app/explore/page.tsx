@@ -5,6 +5,7 @@ import { getCrossListedTrips, getListedEvents, getListedTrips } from "@/content/
 import { planetInfinityBuilds } from "@/content/explore-builds";
 import { getSiteCopy } from "@/lib/site-copy";
 import { getSitePresentation, getPageSeoMetadata } from "@/lib/site-presentation";
+import { isWhiteDesertDurationSlug } from "@/content/desert-journeys";
 
 export function generateMetadata() { return getPageSeoMetadata("/explore", "Explore", "Meet Planet Infinity Entertainment: travel, events and community experiences."); }
 
@@ -18,9 +19,9 @@ export default async function ExplorePage() {
   ]);
   const tripCount = tripsAreDemo ? 0 : trips.length;
   const eventCount = eventsAreDemo ? 0 : events.length;
-  const whiteDesertTrips = trips.filter(trip => trip.slug.startsWith("white-desert-"));
+  const whiteDesertTrips = trips.filter(trip => isWhiteDesertDurationSlug(trip.slug));
   const exploreTrips = tripsAreDemo ? [] : [
-    ...trips.filter(trip => !trip.slug.startsWith("white-desert-")).map((trip) => ({
+    ...trips.filter(trip => !isWhiteDesertDurationSlug(trip.slug)).map((trip) => ({
       slug: trip.slug,
       title: trip.title,
       kicker: trip.destination,

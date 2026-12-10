@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, type CSSProperties } from "react";
 import type { PlanetEvent } from "@/content/events";
 import type { Trip } from "@/content/trips";
+import { isWhiteDesertDurationSlug } from "@/content/desert-journeys";
 import { HeroVideo } from "./HeroVideo";
 
 type DeckItem = { id: string; href: string; title: string; eyebrow: string; image?: string; imageAlt: string; video?: string };
@@ -41,9 +42,9 @@ function ExperienceDeck({ label, items, tone }: { label: string; items: DeckItem
 }
 
 export function HomeExperienceDecks({ trips, events }: { trips: Trip[]; events: PlanetEvent[] }) {
-  const whiteDesert = trips.filter(trip => trip.slug.startsWith("white-desert-"));
+  const whiteDesert = trips.filter(trip => isWhiteDesertDurationSlug(trip.slug));
   const tripItems: DeckItem[] = [
-    ...trips.filter(trip => !trip.slug.startsWith("white-desert-")).map((trip) => ({ id: trip.id, href: `/trips/${trip.slug}`, title: trip.title, eyebrow: trip.destination, image: trip.media.hero, imageAlt: trip.media.heroAlt ?? "", video: trip.media.video })),
+    ...trips.filter(trip => !isWhiteDesertDurationSlug(trip.slug)).map((trip) => ({ id: trip.id, href: `/trips/${trip.slug}`, title: trip.title, eyebrow: trip.destination, image: trip.media.hero, imageAlt: trip.media.heroAlt ?? "", video: trip.media.video })),
     ...(whiteDesert.length ? [{ id: "white-desert-combined", href: "/trips/white-desert", title: "White & Black Desert", eyebrow: "2 days EGP 3,900 · 3 days EGP 6,500", image: whiteDesert[0].media.hero, imageAlt: whiteDesert[0].media.heroAlt ?? "White and Black Desert, Egypt" }] : []),
   ];
   const eventItems: DeckItem[] = events.map((event) => ({ id: event.id, href: event.media.linkedTripSlug ? `/trips/${event.media.linkedTripSlug}` : `/events/${event.slug}`, title: event.title, eyebrow: event.category, image: event.media.hero, imageAlt: event.media.heroAlt ?? "", video: event.media.video }));

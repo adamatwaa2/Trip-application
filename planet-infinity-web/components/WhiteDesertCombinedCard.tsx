@@ -27,7 +27,7 @@ export function WhiteDesertCombinedCard({ trips }: { trips: Trip[] }) {
         <div className="pi-card__flags pi-white-desert-prices" aria-label="Package prices">
           {departures.map(trip => {
             const variant = WHITE_DESERT_JOURNEY.variants?.find(item => item.slug === trip.slug);
-            return <p key={trip.id}><span>{trip.duration}</span><strong>{variant ? "Early Bird " + (variant.earlyBirdEgp ?? variant.startingEgp).toLocaleString("en-US") + " EGP · Regular " + variant.startingEgp.toLocaleString("en-US") + " EGP / person" : "Price confirmed with offer"}</strong></p>;
+            return <p key={trip.id}><span>{trip.duration}</span><strong>{variant ? `Early Bird ${ (variant.earlyBirdEgp ?? variant.startingEgp).toLocaleString("en-US")} EGP / person` : "Price confirmed with offer"}</strong></p>;
           })}
         </div>
       </div>

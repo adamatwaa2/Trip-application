@@ -16,6 +16,7 @@ import { CTA } from "@/content/cta";
 import { getCrossListedTrips, getListedEvents } from "@/content/source";
 import { getSiteCopy } from "@/lib/site-copy";
 import { WhiteDesertCombinedCard } from "@/components/WhiteDesertCombinedCard";
+import { isWhiteDesertDurationSlug } from "@/content/desert-journeys";
 
 export function generateMetadata() { return getPageSeoMetadata("/events", "Events", "Beach sessions, movie nights and full-moon parties from Planet Infinity Entertainment."); }
 
@@ -53,8 +54,8 @@ export default async function EventsPage() {
           {hasItems ? (
             <Grid columns={3}>
               <WhiteDesertCombinedCard trips={sharedTrips} />
-              {sharedTrips.filter(trip => !trip.slug.startsWith("white-desert-")).map((trip) => (
-                <TripCard key={`trip-${trip.id}`} trip={trip} />
+              {sharedTrips.filter(trip => !isWhiteDesertDurationSlug(trip.slug)).map((trip) => (
+                <TripCard key={`trip-${trip.id}`} trip={trip} scheduleLabel={trip.slug === "white-desert-new-year-2026" && trip.departureDate ? `New Year’s Eve · ${trip.departureDate}` : undefined} />
               ))}
               {upcoming.map((event) => (
                 <EventCard key={event.id} event={event} />

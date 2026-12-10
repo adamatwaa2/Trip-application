@@ -38,12 +38,15 @@ import { trackMetaCustomEvent, trackMetaEvent } from "@/lib/meta-pixel";
  *
  * A step that does not apply is never rendered and never counted.
  */
-export function TripBookingFlow({ trip }: { trip: Trip }) {
-  const steps = useMemo(() => bookingSteps(trip), [trip]);
+export function TripBookingFlow({ trip, initialSelection }: { trip: Trip; initialSelection?: SelectionState }) {
+  const steps = useMemo(() => {
+    const configured = bookingSteps(trip);
+    return initialSelection ? configured.filter((configuredStep) => configuredStep !== "selection") : configured;
+  }, [trip, initialSelection]);
   const [stepIndex, setStepIndex] = useState(0);
   const [done, setDone] = useState(false);
 
-  const [selection, setSelection] = useState<SelectionState>({});
+  const [selection, setSelection] = useState<SelectionState>(() => initialSelection ?? {});
   const [guestEmail, setGuestEmail] = useState("");
   const [guests, setGuests] = useState<{ name: string; phone: string }[]>([]);
   const [guestNotes, setGuestNotes] = useState("");

@@ -17,7 +17,7 @@ import { getListedTrips } from "@/content/source";
 import { getSiteCopy } from "@/lib/site-copy";
 import { DesertJourneyCards } from "@/components/DesertJourneyPage";
 import { WhiteDesertCombinedCard } from "@/components/WhiteDesertCombinedCard";
-import { findDesertJourney } from "@/content/desert-journeys";
+import { findDesertJourney, isWhiteDesertDurationSlug } from "@/content/desert-journeys";
 
 export function generateMetadata() { return getPageSeoMetadata("/trips", "Travel", "Planet Infinity trips and experiences — desert and sea, camping and stargazing, long roads and short escapes."); }
 
@@ -60,8 +60,8 @@ export default async function TripsPage() {
             <Grid columns={3}>
               {temporarilyUnavailable ? <TripContinuityCards /> : null}
               <WhiteDesertCombinedCard key="white-desert-combined" trips={trips} />
-              {trips.filter(trip => !findDesertJourney(trip.slug) && !trip.slug.startsWith("white-desert-")).map((trip) => (
-                <TripCard key={trip.id} trip={trip} />
+              {trips.filter(trip => !findDesertJourney(trip.slug) && !isWhiteDesertDurationSlug(trip.slug)).map((trip) => (
+                <TripCard key={trip.id} trip={trip} scheduleLabel={trip.slug === "white-desert-new-year-2026" && trip.departureDate ? `New Year’s Eve · ${trip.departureDate}` : undefined} />
               ))}
             </Grid>
           ) : (
